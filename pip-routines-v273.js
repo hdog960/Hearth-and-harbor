@@ -10,7 +10,7 @@ const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const ROUTES={
  town:[
   {start:0,x:790,y:898,title:'Quiet village hours',icon:'🌙',prop:'lantern',note:'Pip watches the sleepy streets'},
-  {start:360,x:680,y:896,title:'Clover meadow play',icon:'🍀',prop:'clover',note:'Finding shapes in the leaves'},
+  {start:360,x:640,y:824,title:'Clover meadow play',icon:'🍀',prop:'clover',note:'Finding shapes in the leaves'},
   {start:720,x:733,y:821,title:'Story circle by the garden',icon:'📖',prop:'book',note:'An afternoon of little tales'},
   {start:1080,x:790,y:898,title:'Lantern walk',icon:'✨',prop:'lantern',note:'Winding down with the village lights'}
  ],

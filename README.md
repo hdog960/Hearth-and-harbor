@@ -1,5 +1,14 @@
 # Hearth & Harbor v3.0 — Generations: Chosen Growing Years
 
+## v3.0.1 fixes (no new features, same save key)
+
+- **Six of Pip's features respond to taps again.** Buttons for the bedtime ritual, neighbor walks, home help, Little Dreams, independent projects and mentor guides (`pr273`, `pn275`, `ph276`, `pd277`, `pi278`, `pm279`) were never forwarded by `game.js`, so tapping them did nothing. A new test fails if any module button is left unrouted.
+- **Poppy's Daybook is styled again.** `household-v23.css` had been accidentally unlinked since v2.4.1, so the activity list showed as plain grey text.
+- **Offline play works again.** `sw.js` hadn't been registered since the v0.7 rewrite. It now registers on the live HTTPS site and precaches the exact `?v=` files the page loads, so the first visit no longer downloads everything twice.
+- **Pip's morning meadow spot** moved off the Meadow Net stand, so Pip and the sign no longer overlap.
+
+Verified: 1,444/1,444 Node tests, plus headless-Chrome checks of the Daybook, town view, button routing and an offline reload. Not yet checked on a physical iPhone.
+
 **Our agreed creative review milestone is here.** Pip's existing optional childhood growth now has a distinct, *never automatic*, early-teen chapter called **The Next Little Horizon**. After an Independent Child milestone, seven more village days and substantial genuine memories with Wren, the Friendship Corner, Poppy and their real cottage, you can choose whether Pip is ready to grow. The two directions—**Explore with Curiosity** and **Grow Through Kindness**—affect Pip's original character artwork, scale, cottage growth chart, self-directed creative routine, existing dream project themes and truthful Connections Atlas family history. Adult romance, jobs, school, artificial relationship rewards, new family claims, accounts and save resets are not introduced.
 
 **Also fixed:** the game's main input handler now correctly forwards the **old** `pg280-*` growth buttons, which had been disconnected, as well as the new `pg300-*` decision controls. Every previous childhood stage is preserved on the original `hearth-harbor-save-v1` key.

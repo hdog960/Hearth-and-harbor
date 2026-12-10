@@ -30,7 +30,7 @@ test('actual old world position remains grounded at first load and after reopeni
 test('movement between real routine spots animates rather than teleporting',()=>{
  const a=P.plan(360,null),b=P.plan(395,null),c=P.plan(435,null);
  assert.equal(a.moving,true);assert.equal(b.moving,true);assert.equal(c.moving,false);
- assert.ok(a.x>b.x&&b.x>c.x);assert.equal(c.x,680);
+ assert.ok(a.x>b.x&&b.x>c.x);assert.equal(c.x,640); // v3.0.1: moved off the Meadow Net stand (was 680)
 });
 test('daily route changes character position and physical tap hitbox',()=>{
  const f=fixture();assert.equal(f.pip.hit(790,855,'town'),true);
