@@ -264,7 +264,7 @@ test('actual game observes all genuine first hobby paths, unchanged save, home c
   "heirlooms.completed(activeResidence,id,'hobby',true,state.day)",
   "heirlooms.comfort('player')","heirlooms.comfort(home)",
   "heirlooms.draw(ctx,'player')","heirlooms.draw(ctx,activeResidence)",
-  "btn('✦ The Heirloom Cabinet','hl37-board')",
+  "act:'hl37-board'",
   "if(action.startsWith('hl37-'))"])
  assert.ok(g.includes(needle),needle);
 });

@@ -202,9 +202,9 @@ test('iPhone PWA loads the new module before Pip and renders real pixel props',(
  for(const f of ['pip-home-rhythms-v288.js','pip-home-rhythms-v288.css'])assert.ok(sw.includes("'./"+f+"'"));
  assert.match(sw,/hearth-harbor-v300-chosen-generations/);
  assert.ok(html.includes('pip-home-help-v276.js?v=2.8.8'));
- assert.ok(html.includes('pip-routines-v273.js?v=3.0'));
- assert.ok(html.includes('little-sprouts-v272.js?v=3.0'));
- assert.ok(html.includes('game.js?v=3.0'));
+ assert.ok(/pip-routines-v273\.js\?v=3\.\d/.test(html));
+ assert.ok(/little-sprouts-v272\.js\?v=3\.\d/.test(html));
+ assert.ok(/game\.js\?v=3\.\d/.test(html));
  assert.match(game,/littleSprouts\.homeRhythms\.drawHome/);
  assert.match(routines,/api\.adjustHomePose\?\.\(actual\)/);
  assert.match(home,/api\.onSharedHomeCompleted\?\.\(record\)/);

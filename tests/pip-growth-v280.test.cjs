@@ -66,10 +66,12 @@ test('fewer than two independent kinds of learning cannot unlock the first chapt
  const f=fixture();first(f);f.c().skills.garden=0;
  assert.equal(f.pip.growth.progress().chapters[0].ready,false);
 });
-test('household chores must be on two genuine different days for chapter one',()=>{
- const f=fixture();first(f);f.c().homeHelps=[{day:3,kind:'read'},{day:3,kind:'tidy'}];
- assert.equal(f.pip.growth.progress().counts.home,1);
+test('household chores are still genuinely required for chapter one (v3.1: one real day)',()=>{
+ const f=fixture();first(f);f.c().homeHelps=[];
+ assert.equal(f.pip.growth.progress().counts.home,0);
  assert.equal(f.pip.growth.celebrate(1),false);
+ f.c().homeHelps=[{day:3,kind:'read'},{day:3,kind:'tidy'}];
+ assert.equal(f.pip.growth.progress().counts.home,1);
 });
 test('a missing bedtime memory blocks stage one even if the other goals are completed',()=>{
  const f=fixture();first(f);f.c().evenings=[];
@@ -77,7 +79,7 @@ test('a missing bedtime memory blocks stage one even if the other goals are comp
 });
 test('lifetime villager encounters, not a remote menu, satisfy the actual neighbor requirement',()=>{
  const f=fixture();first(f);
- f.c().mentor.counts.bea=0;f.c().mentor.counts.jun=1;
+ f.c().mentor.counts.bea=0;f.c().mentor.counts.jun=0; // v3.1: one real encounter is enough, none is not
  assert.equal(f.pip.growth.celebrate(1),false);
 });
 test('opening the milestone Daybook and reading progress do not automatically age Pip',()=>{

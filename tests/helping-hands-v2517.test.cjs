@@ -200,7 +200,7 @@ test('full game loads new actions, resident sprite choreography, save schema and
   'helpingHands.draw(ctx',
   'helpingHands.active()',
   'helpingHands.update(dt)',
-  "btn('🌷 Helping Hands · Together at Home','hh-board')"
+  "act:'hh-board'"
  ])assert.ok(game.includes(part),'Missing integration: '+part);
  assert.ok(index.indexOf('helping-hands-v2517.js')<index.indexOf('game.js'));
  for(const asset of ['helping-hands-v2517.js','helping-hands-v2517.css']){

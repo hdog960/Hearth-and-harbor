@@ -29,7 +29,7 @@ test('service worker caches everything index.html loads, including the favicon',
  const refs=[...index.matchAll(/(?:src|href)="([^"?#]+)/g)].map(m=>m[1]);
  const missing=refs.filter(r=>!sw.includes("'./"+r+"'"));
  assert.deepEqual(missing,[]);
- assert.match(sw,/const CACHE='hearth-harbor-v301-connected-pip-daybook'/);
+ assert.match(sw,/const CACHE='hearth-harbor-v3[0-9]+-[a-z-]+'/);
 });
 
 test('service worker precaches the exact ?v= URLs and falls back ignoring ?v= offline',()=>{

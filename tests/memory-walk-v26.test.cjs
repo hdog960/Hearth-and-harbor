@@ -252,7 +252,7 @@ test('existing game hooks real town touches, placed artwork, public menu and sou
  for(const x of ["const SAVE='hearth-harbor-save-v1'","window.HearthMemoryWalk.clean(raw.memoryWalk)",
   "window.HearthMemoryWalk.setup({","memoryWalk.draw(ctx,{season:state.season,tick})",
   "memoryWalk.hit(wx,wy)","memoryWalk.visit(remembered.id)",
-  "btn('🌿 Village Memory Walk · v2.6','mw26-board')",
+  "act:'mw26-board'",
   "if(action.startsWith('mw26-'))"])
  assert.ok(s.includes(x),x);
 });

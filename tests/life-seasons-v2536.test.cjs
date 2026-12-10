@@ -246,7 +246,7 @@ test('actual game uses existing calendar transition and genuine house action pat
   "lifeSeasons.completed(activeResidence,n.id,kind,true,state.day)",
   "lifeSeasons.wisdom(activeResidence,s.mentor,s.learner,true,state.day)",
   "lifeSeasons.draw(ctx,activeResidence)","lifeSeasons.chapter(o.id)===2",
-  "lifeSeasons.comfort(home)","btn('🍂 Seasons of Life · Birthdays','ls36-board')",
+  "lifeSeasons.comfort(home)","act:'ls36-board'",
   "if(action.startsWith('ls36-'))"])assert.ok(g.includes(needle),needle);
 });
 test('interactive birthday book shows all six adults and real calendar, toggle and celebration actions',()=>{

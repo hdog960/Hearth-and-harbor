@@ -216,7 +216,7 @@ test('actual game completion paths use real once-per-day guards, existing home c
   "if(once)roommateProjects.recordAction(activeResidence,n.id,kind,true,state.day)",
   "if(once)roommateProjects.recordAction(activeResidence,id,kind,true,state.day)",
   "roommateProjects.comfort(home)","roommateProjects.drawWall(ctx,activeResidence)",
-  "if(action.startsWith('rm29-'))","btn('💗 Together at Home · Roommate Projects','rm29-board')"])
+  "if(action.startsWith('rm29-'))","act:'rm29-board'"])
  assert.ok(s.includes(t),t);
 });
 test('old save, actual independent schedules and household relationship systems remain intact',()=>{

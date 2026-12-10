@@ -1,0 +1,62 @@
+/* Hearth & Harbor v3.1 — tester saves.
+ * Hidden from normal play: Menu → tap the "About" line five times (or open the game with ?debug).
+ * Loading a tester save first copies the player's real save aside; "Return to my own save" puts it back. */
+(function(root){'use strict';
+const KEY='hearth-harbor-save-v1',BACKUP='hearth-harbor-save-v1-before-test',FLAG='hearth-harbor-tester-preset';
+const everyone=v=>({mabel:v,rosie:v,oliver:v,jun:v,bea:v,finn:v});
+const NEIGHBORS=['mabel','rosie','oliver','jun','bea','finn'];
+
+function settled(){
+ return {name:'Poppy',day:12,season:1,minute:9*60,coins:1800,hearts:24,seenWelcome:true,
+  needs:{hunger:82,fun:76,social:72,energy:88},relations:everyone(42),met:NEIGHBORS.slice()};
+}
+function pipAtHome(){
+ const s=settled();s.day=14;
+ s.youngResidents={pip:{guardian:'player',guardianDay:6,days:[3,4,5],
+  memories:[{day:3,kind:'story',choiceMask:3},{day:4,kind:'garden',choiceMask:5},{day:5,kind:'art',choiceMask:6}],
+  skills:{story:2,garden:2,art:2},needs:{confidence:62,joy:70,curiosity:68}}};
+ return s;
+}
+function teenReady(){
+ // Same history the v3.0 regression test proves is genuinely eligible for "The Next Little Horizon".
+ const s=settled();s.day=27;s.minute=850;s.coins=2400;
+ const peers=[{day:4,kind:'story',first:0,last:0},{day:5,kind:'color',first:1,last:0},{day:6,kind:'nature',first:0,last:1},
+  {day:7,kind:'story',first:0,last:1},{day:8,kind:'color',first:1,last:1},{day:9,kind:'nature',first:0,last:0}];
+ s.youngResidents={
+  pip:{guardian:'player',guardianDay:2,days:[1,2],
+   memories:[{day:1,kind:'story',choiceMask:3},{day:2,kind:'garden',choiceMask:5},{day:3,kind:'art',choiceMask:6}],
+   skills:{story:7,art:7,garden:7},needs:{confidence:62,joy:67,curiosity:72},
+   growth:{stage:2,firstDay:14,secondDay:20},
+   familyBond:{chapters:[{id:1,day:17,choice:0},{id:2,day:19,choice:1}]},
+   homeEchoes:{records:[{day:15,kind:'story',homeKind:'read',choice:0,peer:peers[0]},{day:16,kind:'color',homeKind:'hobby',choice:1,peer:peers[1]}]}},
+  wren:{friendships:peers,club:{foundation:peers.slice(0,3),chapters:[
+   {kind:'story',day:11,first:0,last:1,source:peers[0]},{kind:'color',day:12,first:1,last:0,source:peers[1]}],revisits:[]}}
+ };
+ return s;
+}
+const PRESETS=[
+ {id:'fresh',icon:'🌱',title:'Brand-new game',note:'Day 1, as a new player sees it.',build:()=>({})},
+ {id:'settled',icon:'🏡',title:'Settled in',note:'Day 12, summer, 1,800 coins, friendly with every neighbor.',build:settled},
+ {id:'pip',icon:'🧒',title:'Pip just moved in',note:'Day 14, Pip lives with Poppy after three real outings.',build:pipAtHome},
+ {id:'teen',icon:'🌟',title:'Teen chapter ready',note:'Day 27, Pip and Wren history complete; the teen choice can be made at home.',build:teenReady}
+];
+function hasBackup(){try{return localStorage.getItem(BACKUP)!==null}catch(e){return false}}
+function current(){try{return localStorage.getItem(FLAG)||''}catch(e){return ''}}
+// Returns the preset's raw save after copying the real save aside; game.js applies it (cleanSave → save → reload),
+// because the running game re-saves its own state when the page hides and would otherwise overwrite a direct write.
+function load(id,currentRaw){
+ const p=PRESETS.find(x=>x.id===id);if(!p)return null;
+ try{if(!hasBackup())localStorage.setItem(BACKUP,currentRaw||localStorage.getItem(KEY)||'{}');localStorage.setItem(FLAG,id)}catch(e){return null}
+ return p.build();
+}
+function restore(){
+ try{const b=localStorage.getItem(BACKUP);if(b===null)return null;localStorage.removeItem(BACKUP);localStorage.removeItem(FLAG);return JSON.parse(b)||{}}catch(e){return null}
+}
+function panel(esc=s=>s){
+ const on=current();
+ return '<section class="tester-panel"><h3>🧪 Tester saves</h3><p>Jump straight to a point in the game to test it. Your own save is kept safe and can be restored.</p>'+
+  PRESETS.map(p=>'<button class="hub-card" data-act="tester-load" data-id="'+p.id+'"><span class="hub-icon">'+p.icon+'</span><span><b>'+esc(p.title)+(on===p.id?' · loaded':'')+'</b><small>'+esc(p.note)+'</small></span></button>').join('')+
+  (hasBackup()?'<button class="btn" data-act="tester-restore">↩ Return to my own save</button>':'')+'</section>';
+}
+root.HearthTester={PRESETS,load,restore,hasBackup,current,panel,teenReady,pipAtHome,settled};
+})(window);

@@ -160,7 +160,7 @@ test('iPhone load order, offline assets, menu and wall interaction are all wired
  assert.ok(html.indexOf('family-atlas-v271.js')<html.indexOf('game.js'));
  assert.match(html,/v=2\.8\.3/);assert.match(sw,/hearth-harbor-v283-family-seasons/);
  assert.match(css,/:focus-visible/);assert.match(css,/@media\(max-width:380px\)/);assert.match(css,/prefers-reduced-motion/);
- for(const hook of ['window.HearthFamilyAtlas.setup({','familyAtlas.portrait(activeResidence,portraitIndex)','familyPortraits.hit(activeResidence,wx,wy)','familyAtlas.handle(action,id)',"btn('🌳 Connections Atlas','fa271-board')"])assert.ok(game.includes(hook),hook);
+ for(const hook of ['window.HearthFamilyAtlas.setup({','familyAtlas.portrait(activeResidence,portraitIndex)','familyPortraits.hit(activeResidence,wx,wy)','familyAtlas.handle(action,id)',"act:'fa271-board'"])assert.ok(game.includes(hook),hook);
  assert.doesNotMatch(game,/fp27-board'\)\}\}/);
 });
 test('read-only atlas has no added service, timer, network connection or independent storage key',()=>{

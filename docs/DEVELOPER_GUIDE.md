@@ -1,0 +1,75 @@
+# Hearth & Harbor — Developer Guide (v3.1)
+
+This replaces the old `CLAUDE_DEVELOPER_HANDOFF.md` (now in `docs/history/`). It describes the game as it actually is.
+
+## What it is
+
+A static browser game deployed free on GitHub Pages and played mostly on iPhone (Safari or Home Screen app). No build step and no npm packages: `index.html` loads plain CSS and JS files with `defer`, in a fixed order, ending with `game.js`.
+
+## Layout
+
+- `index.html`: the page, bottom bar and the ordered list of every stylesheet and script. **Order matters**: modules register on `window` before `game.js` uses them.
+- `game.js`: the core (about 300 KB). State, save sanitizing (`cleanSave`), rendering, walking and pathfinding (`findPath`, `isWalkable`), scenes (`goScene`), the action router (`handleAction`), and the hub screens.
+- `*-vNNN.js` / `*-vNNN.css`: about 70 feature modules (Pip, Wren, festivals, households and so on). Each exposes `window.HearthSomething` with `clean()` for its save data and `setup(api)` for behavior. The number is the release that added it, not a version to bump.
+- `hubs-v31.js` / `hubs-v31.css`: rendering helpers for the hub screens (cards, sections, back button).
+- `tester-v31.js`: the tester saves.
+- `sw.js`: offline support. It is registered by `game.js` on HTTPS only and works network-first, so updates arrive whenever the phone is online.
+- `tests/*.test.cjs`: Node regression tests (no dependencies). `tests/browser-smoke.cjs` drives real Chrome.
+
+## Rules that keep the game working
+
+1. **Never rename the save key** `hearth-harbor-save-v1`. New save fields must be optional and sanitized in `cleanSave`.
+2. **`cleanSave` runs at script start.** Anything it calls must already exist at that point: no `const` defined further down in `game.js`. A v3.1 draft broke this and every load silently started a new game. `tests/hubs-goals-v31.test.cjs` and the browser smoke test guard against it.
+3. **Every button goes through `handleAction`** in `game.js`. Buttons use `data-act="prefix-name"`. If a module renders a button, `handleAction` must forward that prefix (usually to `littleSprouts.handle` for Pip modules). `tests/action-routing-v301.test.cjs` fails if any button is unrouted. Six Pip features were dead for weeks before this existed.
+4. **One home per feature.** New features get exactly one card in one hub (`people`, `familyHub`, `albumHub`, `householdHub`, `collectHub`, `journal` or `menu` in `game.js`). Don't add another list of buttons. `tests/hubs-goals-v31.test.cjs` fails on duplicates.
+5. **No version numbers in player-facing text.** The version appears once, in the Menu footer.
+6. **Real play only.** Rewards, memories and milestones come from completed in-world activities, not from opening a screen. The Pip modules check that presence and dates are genuine.
+7. **Doorways must land on open ground.** `goScene` calls `snapPlayerToOpenGround()`. Keep it if you add scenes.
+
+## Hubs at a glance
+
+| Bottom bar | Function | Contents |
+|---|---|---|
+| Home | `ownDaybook()` (at home) | Plan activities, Arrange cottage, Cook, Household hub, Family hub |
+| People | `people()` | Neighbor rows (About → `neighborPage(id)`, Find), Friendship, Neighbors' lives |
+| Family | `familyHub()` | Pip's Daybook, Family Album (`albumHub()`), Seasons of Life, Family Roots |
+| Collect | `collectHub()` | Museum, Field Guide, Meadow Net, Pond Almanac, Grove, Trail Album |
+| Journal | `journal()` | Today's 3 goals, First steps, Village goals, Around town |
+| Menu | `menu()` | Your look, saves, tester saves (hidden) |
+
+Household (`householdHub()`) is reached from Home, from the residence Daybook and from the Menu while visiting a home. Opening a feature from a hub adds a "‹ Back" button automatically (`showModal` tracks `hubReturn`).
+
+Two nav buttons keep their old element ids: `decorateBtn` is now **Family** and `styleBtn` is now **Collect**.
+
+## Daily goals
+
+`DAILY_POOL` in `game.js` lists eight goals, each reading an existing counter (chats, fish, insects, dishes cooked, café shifts, harvests, home activities, Pip outings). Each morning picks three with a seeded shuffle. Progress is the counter's rise since the day's snapshot, so goals can only be met by playing. Rewards are 25 coins each, plus a 20-coin bonus for all three. The Journal button shows a dot when something can be claimed.
+
+## Testing
+
+```bash
+for js in *.js; do node --check "$js" || exit 1; done
+node --test tests/*.test.cjs                 # ~1,450 tests, a few seconds
+python3 -m http.server 8000 &                # then, with Chrome and playwright(-core) available:
+node tests/browser-smoke.cjs http://localhost:8000/
+```
+
+CI (`.github/workflows/cozy-qa.yml`) runs all three on every push to `main`.
+
+**Debug hook:** open the game with `?debug` in the address to get `window.HearthDebug` (state, `handleAction`, pathfinding helpers) and the tester saves. Without `?debug` nothing is exposed.
+
+**Tester saves:** Menu → tap the footer line five times. Presets live in `tester-v31.js`. Loading one goes through `cleanSave` → `save()` → reload, because the running game re-saves itself when the page hides and would overwrite a direct localStorage write.
+
+## Releasing
+
+1. Make the change and add or adjust tests.
+2. Bump `?v=` on every file you changed in `index.html`, and change `CACHE` in `sw.js` (keep older cache names as extra constants, since tests reference them).
+3. Run all three checks above.
+4. Push to `main`. GitHub Pages publishes in about a minute. On iPhone, close and reopen the Home Screen app.
+
+## Known gaps (as of v3.1)
+
+- **Little to buy.** There are only 8 furniture items, so coins pile up after the first few days. More furniture and outfits (with original pixel art) is the most needed content.
+- **Never tested on a real iPhone** by the developers. Touch targets, Safari quirks and long sessions need a real-device pass.
+- **`game.js` is very large.** Split it gradually, with tests, and only when touching an area anyway.
+- Some feature screens still use the older inline style, inconsistent with the hubs.

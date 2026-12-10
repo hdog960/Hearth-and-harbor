@@ -193,7 +193,7 @@ test('real game connects Chronicle to moves, real activities, Studio, saves, sce
  for(const token of ["window.HearthHouseholdChronicle.clean(raw.householdChronicle)","window.HearthHouseholdChronicle.setup({",
   "chronicle.collect();","chronicle.comfort(home)","chronicle.comfort('player')",
   "chronicle.draw(ctx,activeResidence)","chronicle.draw(ctx,'player')",
-  "btn('📖 Household Chronicle','hc32-board')",
+  "act:'hc32-board'",
   "if(action.startsWith('hc32-'))"])
   assert.ok(s.includes(token),token);
 });

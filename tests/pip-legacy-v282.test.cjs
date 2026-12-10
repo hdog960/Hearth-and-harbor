@@ -271,7 +271,7 @@ test('earned family comforts are bounded and tied to actual valid dated records'
 });
 test('a directly openable journal is functional, informative and offers real Daybook work',()=>{
  const f=fixture();f.handoff.board();
- assert.match(f.modal,/Our Little Legacy Shelf/);
+ assert.match(f.modal,/Legacy Shelf/);
  assert.match(f.modal,/pl282-plan/);
  assert.match(f.modal,/Home & Town/);
  assert.equal(f.saves,0);
@@ -311,7 +311,7 @@ test('the true home-completion hook and illustrated wall are wired into original
  assert.match(game,/littleSprouts\.familyLegacy\.complete\(kind,once,state\.day\)/);
  assert.match(game,/littleSprouts\.familyLegacy\.draw\(ctx,tick\)/);
  assert.match(game,/littleSprouts\.familyLegacy\.bonus/);
- assert.match(game,/Our Little Legacy Shelf/);
+ assert.match(game,/Legacy Shelf/);
  assert.match(child,/familyLegacy\.pose\(\)/);
  assert.match(child,/familyLegacy\.panel\(\)/);
  assert.match(game,/const SAVE='hearth-harbor-save-v1'/);

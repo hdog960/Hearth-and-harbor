@@ -215,7 +215,7 @@ test('game integrates real daily hobby and aspiration pathways and offline respo
   "homeAspirations.recordAction(id,'hobby'",
   'finishHobbySession(n)',
   "functionalHomes.reward(id,activeResidence,'hobby'",
-  "btn('🎨 Little Passions Studio','hs-board')"
+  "act:'hs-board'"
  ])assert.ok(game.includes(part),part);
  assert.ok(html.indexOf('hobby-studio-v2518.js')<html.indexOf('game.js'));
  for(const asset of ['hobby-studio-v2518.js','hobby-studio-v2518.css']){

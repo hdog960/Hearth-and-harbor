@@ -197,7 +197,7 @@ test('all three services connect to actual in-world affordances and game action 
  for(const term of ['HearthVillageTrades.clean(raw.villageTrades)','HearthVillageTrades.setup({',
   "put('tradeboard',479,957", "if(type==='tradeboard')", "if(action==='trade-board')return trades.board()",
   "if(action.startsWith('trade-'))return trades.handle(action,id)", "trades.station('oliver')","trades.station('rosie')",
-  "btn('🧺 Village Trades & Kindness','trade-board')"]){
+  "act:'trade-board'"]){
   assert.ok(game.includes(term),term);
  }
 });

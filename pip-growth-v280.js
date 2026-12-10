@@ -11,32 +11,33 @@ const STAGES=[
  {name:'Independent Child',title:'Ready for Bigger Adventures',icon:'⭐',scale:.92,color:'#b6a1c6'},
  {name:'Young Teen',title:'The Next Little Horizon',icon:'🪁',scale:1.045,color:'#a4c5b8'}
 ];
+// v3.1: requirement chains shortened so most players actually reach each stage; every goal still needs real play.
 const CHAPTERS=[
  {name:'Finding My Own Feet',icon:'🌼',description:'Pip grows more capable through shared care, learning and the people of Maplewood.',
   goals:[
-   {key:'practice',min:4,label:'Four genuine childhood learning sessions'},
+   {key:'practice',min:3,label:'Three genuine childhood learning sessions'},
    {key:'kinds',min:2,label:'Learn through at least two kinds of activity'},
-   {key:'home',min:2,label:'Help Poppy on two different days'},
-   {key:'neighbors',min:2,label:'Share two real neighbor-visit days'},
+   {key:'home',min:1,label:'Help Poppy around the home'},
+   {key:'neighbors',min:1,label:'Share a real neighbor visit'},
    {key:'evenings',min:1,label:'Complete one cozy bedtime memory'}
   ]},
  {name:'Ready for Bigger Adventures',icon:'⭐',description:'A more independent chapter earned through deeper interests and many genuine relationships.',
   goals:[
-   {key:'practice',min:12,label:'Twelve real learning sessions'},
+   {key:'practice',min:8,label:'Eight real learning sessions'},
    {key:'kindsAdvanced',min:3,label:'Practice all three activities at least twice'},
-   {key:'home',min:4,label:'Help with four different days of household life'},
+   {key:'home',min:3,label:'Help with three different days of household life'},
    {key:'neighborKinds',min:2,label:'Get to know two different actual villagers'},
-   {key:'evenings',min:3,label:'Complete three bedtime rituals'},
-   {key:'projects',min:3,label:'Join three real independent projects'},
+   {key:'evenings',min:2,label:'Complete two bedtime rituals'},
+   {key:'projects',min:2,label:'Join two real independent projects'},
    {key:'finishedDreams',min:1,label:'Earn both chapters of a chosen childhood dream'}
   ]},
  {name:'The Next Little Horizon',icon:'🪁',description:'An entirely optional early-teen chapter, chosen together after Pip has built both village friendships and a real life at home.',
   goals:[
-   {key:'postIndependentDays',min:7,label:'Let seven village days pass after Pip becomes an Independent Child'},
-   {key:'peerDays',min:5,label:'Complete five genuine Pip and Wren friendship outings'},
-   {key:'clubChapters',min:2,label:'Make two different real Friendship Corner chapters'},
-   {key:'homeStories',min:2,label:'Bring two genuine earlier friendship stories home'},
-   {key:'familyBond',min:2,label:'Share two earned Poppy and Pip family-bond chapters'}
+   {key:'postIndependentDays',min:3,label:'Let three village days pass after Pip becomes an Independent Child'},
+   {key:'peerDays',min:3,label:'Complete three genuine Pip and Wren friendship outings'},
+   {key:'clubChapters',min:1,label:'Make a real Friendship Corner chapter'},
+   {key:'homeStories',min:1,label:'Bring a genuine earlier friendship story home'},
+   {key:'familyBond',min:1,label:'Share an earned Poppy and Pip family-bond chapter'}
   ]}
 ];
 const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);

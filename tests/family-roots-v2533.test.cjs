@@ -212,7 +212,7 @@ test('old saves keep original key while actual game routes real action completio
   "if(once&&kind==='chat')familyRoots.completedChat(activeResidence,n.id,true,state.day)",
   "if(once&&kind==='chat')familyRoots.completedChat(activeResidence,id,true,state.day)",
   "familyRoots.draw(ctx,activeResidence)","familyRoots.handle(action,id)",
-  "btn('🌿 Family Roots & Connections','fr33-board')"])
+  "act:'fr33-board'"])
  assert.ok(g.includes(x),x);
 });
 test('family book and original art load on iPhones offline and do not use new services',()=>{

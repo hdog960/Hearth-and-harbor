@@ -138,7 +138,7 @@ function setup(api){
     '<p class="mw26-hint">'+spot.reminder+'</p>';
    return '<article class="mw26-card"><div class="mw26-art">'+spot.icon+'</div><div class="mw26-cardbody"><h3>'+spot.name+'</h3><small>'+spot.site+' · '+(e?'✓ Installed':'Awaiting village stories')+'</small><p>'+spot.intro+'</p>'+actions+'</div></article>';
   }).join('');
-  api.showModal?.('memory-walk','<section class="mw26-book"><header class="mw26-hero"><small>THE VILLAGE WE GROW · v2.6</small><h2>🌿 The Village Memory Walk</h2>'+
+  api.showModal?.('memory-walk','<section class="mw26-book"><header class="mw26-hero"><small>THE VILLAGE WE GROW</small><h2>🌿 The Village Memory Walk</h2>'+
    '<p>Homes make memories. Maplewood shares them. Restore real village places, complete genuine household stories, and walk to three original public displays to preserve what happened here.</p>'+
    '<b>'+total()+'/3 permanent story installations</b></header><div class="mw26-progress"><i style="width:'+(total()/3*100)+'%"></i></div><div class="mw26-grid">'+cards+'</div>'+
    (total()===3?'<p class="mw26-finale">✦ The Village Story Tree now blooms by the town square. Your memories have become part of the place.</p>':'')+

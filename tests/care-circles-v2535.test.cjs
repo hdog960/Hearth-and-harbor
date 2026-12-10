@@ -250,7 +250,7 @@ test('actual guided and autonomous completion hooks, comfort and scene art exist
   "careCircles.completed(activeResidence,id,kind,true,state.day)",
   "careCircles.completed(activeResidence,n.id,kind,true,state.day)",
   "careCircles.comfort(home)","careCircles.draw(ctx,activeResidence)",
-  "btn('💗 Little Acts of Care','cc35-board')",
+  "act:'cc35-board'",
   "if(action.startsWith('cc35-'))"])
   assert.ok(g.includes(term),term);
 });

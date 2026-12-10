@@ -207,7 +207,7 @@ test('full game connects optional schedules to real in-room movement and complet
   "window.HearthHouseholdSchedules.setup({",
   "schedules.peek(activeResidence,id)","schedules.completed(activeResidence,id,r.action)",
   "if(action==='hp27-board')","schedules.handle(action,id,activeResidence)",
-  "btn('🗓️ Plan everyone’s day','hp27-board')",
+  "act:'hp27-board'",
   "residentAutoEnabled(n.id)||r.planned"])assert.ok(g.includes(a),a);
  assert.match(g,/function finishAutonomousAction\(n,kind\)/);
  assert.match(g,/function runHouseholdAction\(id,kind\)/);

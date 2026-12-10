@@ -80,18 +80,18 @@ test('long genuine history unlocks but does not automatically claim the new chap
  assert.match(f.g.panel(),/Talk about growing into the teen years/);
  assert.equal(f.c.growth.stage,2);
 });
-test('seven days must pass after independently earned stage two, with no timer auto-claim',()=>{
- const f=fixture({day:26});assert.equal(f.g.progress().counts.postIndependentDays,6);
+test('three days must pass after independently earned stage two, with no timer auto-claim (v3.1, was seven)',()=>{
+ const f=fixture({day:22});assert.equal(f.g.progress().counts.postIndependentDays,2);
  assert.equal(f.g.consider(),false);
- f.setDay(27);assert.equal(f.g.consider(),true);
+ f.setDay(23);assert.equal(f.g.consider(),true);
  assert.equal(f.c.growth.stage,2);assert.equal(f.saves,0);
 });
 test('each earned experience is individually required, not a Daybook click',()=>{
  for(const config of [
-  {wrenData:{friendships:peers.slice(0,4),club:wren.club}},
-  {wrenData:{friendships:peers,club:{foundation:peers.slice(0,3),chapters:wren.club.chapters.slice(0,1)}}},
-  {echoesData:{records:echoes.records.slice(0,1)}},
-  {bondData:{chapters:bond.chapters.slice(0,1)}}]){
+  {wrenData:{friendships:peers.slice(0,2),club:{foundation:peers.slice(0,2),chapters:[]}}},
+  {wrenData:{friendships:peers,club:{foundation:peers.slice(0,3),chapters:[]}}},
+  {echoesData:{records:[]}},
+  {bondData:{chapters:[]}}]){
   const f=fixture(config);assert.equal(f.g.consider(),false);
   assert.equal(f.saves,0);
  }
@@ -229,11 +229,11 @@ test('the real iPhone game includes both historical and new milestone action rou
  assert.match(child,/growth\.advance\?\.\(\)/);
  assert.match(game,/littleSprouts\.growth\.visual\(\)\.scale/);
  assert.match(game,/littleSprouts\.growth\.drawWall\(ctx,tick\)/);
- assert.ok(html.includes('pip-growth-v280.js?v=3.0'));
- assert.ok(html.includes('pip-routines-v273.js?v=3.0'));
- assert.ok(html.includes('pip-projects-v278.js?v=3.0'));
- assert.ok(html.includes('little-sprouts-v272.js?v=3.0'));
- assert.ok(html.includes('game.js?v=3.0'));
+ assert.ok(/pip-growth-v280\.js\?v=3\.\d/.test(html));
+ assert.ok(/pip-routines-v273\.js\?v=3\.\d/.test(html));
+ assert.ok(/pip-projects-v278\.js\?v=3\.\d/.test(html));
+ assert.ok(/little-sprouts-v272\.js\?v=3\.\d/.test(html));
+ assert.ok(/game\.js\?v=3\.\d/.test(html));
  assert.match(sw,/hearth-harbor-v300-chosen-generations/);
  assert.match(game,/const SAVE='hearth-harbor-save-v1'/);
 });

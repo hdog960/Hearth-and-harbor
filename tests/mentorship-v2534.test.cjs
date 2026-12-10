@@ -244,7 +244,7 @@ test('actual game uses real guided, autonomous and completed hobby studio paths 
   "mentorship.completed(activeResidence,id,kind,true,state.day)",
   "mentorship.completed(activeResidence,id,'hobby',true,state.day)",
   "mentorship.draw(ctx,activeResidence)",
-  "btn('🎓 Passing It On · Mentorship','mt34-board')",
+  "act:'mt34-board'",
   "if(action.startsWith('mt34-'))"])assert.ok(g.includes(key),key);
 });
 test('original save and other genuine family gameplay remain available',()=>{

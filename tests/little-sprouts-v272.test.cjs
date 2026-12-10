@@ -103,11 +103,11 @@ test('leaving the child location interrupts an unfinished activity without rewar
  f.setScene('home');assert.equal(f.sprout.page(),false);
  assert.equal(f.sprout.status().memories.length,0);assert.equal(f.saves,0);
 });
-test('guardian invitation requires at least three distinct real days and all three kinds of care',()=>{
- const f=fixture();for(const kind of ['story','art','garden'])complete(f,kind);
+test('guardian invitation requires at least two distinct real days and all three kinds of care (v3.1, was three)',()=>{
+ const f=fixture();for(const kind of ['story','art'])complete(f,kind);
  assert.equal(f.sprout.guardian(),false);
- f.state.day=6;complete(f,'story');assert.equal(f.sprout.guardian(),false);
- f.state.day=7;complete(f,'art');
+ f.state.day=6;complete(f,'story');assert.equal(f.sprout.status().ready,false); // two days, but garden never shared
+ f.state.day=7;complete(f,'garden');
  assert.equal(f.sprout.status().ready,true);assert.equal(f.sprout.status().careDays,3);
 });
 test('forged days list without real diverse memories never unlocks guardian choice',()=>{
@@ -175,6 +175,6 @@ test('iPhone loads Pip scripts before core and caches sprites, Atlas and UI offl
  assert.match(game,/littleSprouts\.hit\(wx,wy,'town'\)/);
  assert.match(game,/littleSprouts\.draw\(ctx,\{scene,tick,drawSprite/);
  assert.match(game,/littleSprouts\.tick\(elapsed\)/);
- assert.match(game,/btn\('🌱 Pip & Little Sprouts','ls272-book'\)/);
+ assert.match(game,/act:'ls272-book'/);
  assert.match(game,/const SAVE='hearth-harbor-save-v1'/);
 });
