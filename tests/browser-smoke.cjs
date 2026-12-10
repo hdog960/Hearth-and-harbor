@@ -17,6 +17,8 @@ const fail=[];const check=(ok,msg)=>{console.log((ok?'  ✓ ':'  ✗ ')+msg);if(
  const load=async()=>{await page.waitForLoadState('load');await page.waitForFunction(()=>window.HearthDebug&&document.getElementById('loading').classList.contains('hidden'),null,{timeout:30000})};
  await page.goto(url,{waitUntil:'load'});await load();await settle(500);
  check(errors.length===0,'page loads without script errors'+(errors.length?': '+errors.join(' | '):''));
+ await page.waitForFunction(()=>window.HearthPixel?.ready,null,{timeout:15000}).catch(()=>{});
+ check(await page.evaluate(()=>!!window.HearthPixel?.ready),'pixel-art sprite sheets load');
  // Save round trip — catches a save that silently resets on load.
  await page.evaluate(()=>{const s=HearthDebug.state;s.coins=4321;s.name='Smoke';HearthDebug.save()});
  await page.reload({waitUntil:'load'});await load();

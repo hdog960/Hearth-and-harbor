@@ -1,4 +1,4 @@
-# Hearth & Harbor — Developer Guide (v3.1)
+# Hearth & Harbor — Developer Guide (v3.2)
 
 This replaces the old `CLAUDE_DEVELOPER_HANDOFF.md` (now in `docs/history/`). It describes the game as it actually is.
 
@@ -40,6 +40,22 @@ A static browser game deployed free on GitHub Pages and played mostly on iPhone 
 Household (`householdHub()`) is reached from Home, from the residence Daybook and from the Menu while visiting a home. Opening a feature from a hub adds a "‹ Back" button automatically (`showModal` tracks `hubReturn`).
 
 Two nav buttons keep their old element ids: `decorateBtn` is now **Family** and `styleBtn` is now **Collect**.
+
+## Art (v3.2 overhaul, in progress)
+
+All new art is real pixel art, drawn by code in `tools/art/` from one shared palette, and packed into PNG sprite sheets in `assets/art/`.
+
+- `tools/art/kit.py`: the palette and drawing tools (pixels, lines, ellipses, ASCII stamps, outlines, palette swaps, sheet packing).
+- `tools/art/characters.py`: one adult and one child body in layers (body, face, outfit, hair). It covers 4 outfits × 5 hairstyles × 3 directions × 4 walk frames, plus happy and surprised faces. Skin, hair and outfit use special **key colours** that `pixel-art-v32.js` swaps for each character's own colours at runtime, so the player's look and every neighbour's colours still work.
+- `tools/art/town.py`, `tools/art/home.py`: buildings (4 roof colours plus signs), trees, shrubs, flowers, flowerbeds, benches, lamps, fences, the stall, picnic table, noticeboard, arch, and all cottage furniture. Each sprite matches its object's old footprint.
+- `python3 tools/art/build.py` rebuilds every sheet plus `pixel-art-manifest.js` (frame rectangles, anchors, palette). Commit the PNGs and the manifest.
+- `tools/art/preview.py` saves an enlarged contact sheet with real colours, which helps when editing.
+
+`pixel-art-v32.js` loads the sheets and draws everything at **1 art pixel = 3 game units**. `resize()` snaps the zoom so each art pixel covers a whole number of screen pixels, and the camera snaps to the pixel grid, so nothing blurs or shimmers. The town ground and the cottage room are built pixel by pixel from the real path layout and room shape (about 85 ms once per season, then cached).
+
+Every hook in `game.js` falls back to the older shape-drawn art while the sheets load or if they fail.
+
+**Not converted yet:** the museum, Cloverbank Grove and its gate, the festival stand, the trade, project and bug boards, residence interiors, Pip and Wren's props, festival decorations, the butterfly, and the hub and menu skin.
 
 ## Daily goals
 

@@ -1880,6 +1880,7 @@ function drawArt(g,img,x,y,s=1){const w=img.width*s,h=img.height*s;g.drawImage(i
 function tileFill(g,img,x0,y0,x1,y1){let w=img.width,h=img.height;for(let y=Math.floor(y0/h)*h;y<y1;y+=h)for(let x=Math.floor(x0/w)*w;x<x1;x+=w)g.drawImage(img,x,y)}
 function pathStroke(g,pts,width){g.save();g.lineJoin='round';g.lineCap='round';g.strokeStyle='#8dae76';g.lineWidth=width+9;g.beginPath();g.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)g.lineTo(...pts[i]);g.stroke();g.strokeStyle='#f4d6a4';g.lineWidth=width;g.stroke();g.strokeStyle='#f5dbad';g.lineWidth=width-12;g.stroke();g.restore()}
 function drawTownGround(g){
+ if(window.HearthPixel?.drawTownGround(g,state.season,tick,state.garden))return;
  g.fillStyle='#77b971';g.fillRect(-100,-100,2000,1800);tileFill(g,grassTile(),0,0,1580,1520);
  // a very deliberate 2.5D town plan: winding honey-stone roads & little clearings.
  pathStroke(g,[[600,210],[600,340],[606,520],[610,660],[610,850],[660,1000],[745,1140],[840,1240]],100);
@@ -1914,6 +1915,7 @@ function drawTownGround(g){
  }
 }
 function drawHomeGround(g){
+ if(window.HearthPixel?.drawRoom(g,state.homeStyle||0))return;
  g.fillStyle='#6aa479';g.fillRect(-200,-200,2000,1800);
  // dollhouse-like 2.5D room with thick sidewalls and papered interior.
  fill(g,'#4d675a',160,195,860,956);fill(g,'#eed09b',170,207,841,926);
@@ -1987,6 +1989,7 @@ function drawResidenceFurniture(g){
 }
 function drawStatic(obj,g){
  const {type,x,y}=obj;
+ if(window.HearthPixel?.drawProp(g,obj)){if(type==='residence')drawName(g,['Rosewood','Willow Lane','Clover Court'][obj.kind],x,y-213);if(type==='board')drawName(g,'Curiosity Cabinet',x,y-112);return}
  if(type==='discovery')drawNatureFind(g,obj);
  if(type==='bugstand'){g.save();g.translate(x,y);g.fillStyle='#805c49';g.fillRect(-28,-69,8,72);g.fillRect(20,-69,8,72);g.fillStyle='#e5c78c';g.fillRect(-40,-108,80,44);g.strokeStyle='#fdf0c5';g.lineWidth=4;g.strokeRect(-40,-108,80,44);g.font='25px system-ui';g.textAlign='center';g.fillStyle='#467e64';g.fillText('🦋',0,-77);g.restore();drawName(g,'Meadow Net',x,y-125)}
  if(type==='tradeboard'){trades.drawBoard(g,x,y,state.day,tick);drawName(g,'Village Trades',x,y-145)}
@@ -2024,6 +2027,7 @@ function drawPlacedFurniture(g,f){
  if(!f)return;g.save();g.translate(f.x,f.y);g.rotate(((f.rot||0)%4)*Math.PI/2);drawFurniture(g,f.kind,0,0);g.restore();
 }
 function drawFurniture(g,kind,x,y){const a=kind;
+ if(window.HearthPixel?.drawFurniture(g,kind,x,y))return;
  ellipse(g,'#355e4b44',x,y+3,50,11);
  if(a==='bed'){
   fill(g,'#846054',x-76,y-68,150,76);fill(g,'#f7efdf',x-68,y-70,137,65);fill(g,'#f2c4ca',x-68,y-28,136,21);fill(g,'#e29aa3',x-68,y-7,136,7);fill(g,'#fff8e8',x-62,y-65,57,30);fill(g,'#e9e7d0',x-2,y-65,57,30);fill(g,'#906b5a',x-76,y-78,150,10);
@@ -2089,6 +2093,7 @@ function drawHouseholdActivity(g,x,y,kind,progress=0,seed=0){
  g.restore();
 }
 function drawCharacter(g,o,x,y,dir='front',moving=false,expression='neutral'){
+ if(window.HearthPixel?.drawCharacter(g,lifeSeasons.chapter(o.id)===2?{...o,hair:'#c6b9b2'}:o,x,y,dir,moving,expression,tick))return;
  ellipse(g,'#21474444',x,y-2,28,7);
  const frame=moving?Math.floor(tick*8)%2:0;
  drawArt(g,charArt(lifeSeasons.chapter(o.id)===2?{...o,hair:'#c6b9b2'}:o,dir,frame,expression),x,y-(moving?Math.abs(Math.sin(tick*13))*3:Math.sin(tick*2+(o.x||0)*.001)*1.2),1.08);
@@ -2096,7 +2101,7 @@ function drawCharacter(g,o,x,y,dir='front',moving=false,expression='neutral'){
 function drawScene(){if(!W||!H)return;
  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabled=false;
  ctx.fillStyle=scene==='town'?'#74b470':'#7cb58c';ctx.fillRect(0,0,W,H);
- ctx.save();ctx.translate(W/2,H*.54);ctx.scale(worldScale,worldScale);ctx.translate(-cam.x,-cam.y);
+ ctx.save();{const k=worldScale*DPR;window.HearthPixel?.setScale(k);ctx.translate(Math.round(W/2*DPR)/DPR,Math.round(H*.54*DPR)/DPR);ctx.scale(worldScale,worldScale);ctx.translate(-Math.round(cam.x*k)/k,-Math.round(cam.y*k)/k);}
  if(scene==='town'){drawTownGround(ctx);stewardship.drawProjects(ctx,{season:state.season,tick});memoryWalk.draw(ctx,{season:state.season,tick});stewardship.festivalStalls(ctx,{season:state.season,day:state.day,tick});festivalMarket.decorate(ctx,{season:state.season,day:state.day,tick});festival.drawTown(ctx,{season:state.season,day:state.day,tick});community.drawTown(ctx,{season:state.season,day:state.day,tick});villageLife.drawDecor(ctx,{season:state.season,day:state.day,tick});neighborScenes.draw(ctx,{tick});drawWeddingVenue(ctx);}else if(scene==='grove')HearthGrove.draw(ctx,{season:state.season,record:groveRecord(),tick});else if(scene==='museum')HearthMuseum.drawRoom(ctx,{species:NATURE_SPECIES,donated:state.nature.donated,tick,season:state.season});else if(scene==='residence'){drawResidenceGround(ctx);heirlooms.draw(ctx,activeResidence);familyPortraits.draw(ctx,activeResidence);lifeSeasons.draw(ctx,activeResidence);careCircles.draw(ctx,activeResidence);mentorship.draw(ctx,activeResidence);familyRoots.draw(ctx,activeResidence);chronicle.draw(ctx,activeResidence);sharedScenes.drawStage(ctx,{home:activeResidence,tick});roommateProjects.drawWall(ctx,activeResidence);householdRoles.drawFloor(ctx,activeResidence);homeAspirations.drawWall(ctx,{home:activeResidence,members:roomResidents().map(n=>n.id)});traditions.drawWall(ctx,activeResidence);functionalHomes.draw(ctx,activeResidence);familyTable.draw(ctx,{home:activeResidence,day:state.day,tick});helpingHands.draw(ctx,{home:activeResidence,tick});hobbyStudio.draw(ctx,{home:activeResidence,tick});}else{drawHomeGround(ctx);littleSprouts.guestEcho.drawGallery(ctx,tick);heirlooms.draw(ctx,'player');chronicle.draw(ctx,'player');householdRoles.drawFloor(ctx,'player');homeAspirations.drawWall(ctx,{home:'player'});traditions.drawWall(ctx,'player');functionalHomes.draw(ctx,'player');familyTable.draw(ctx,{home:'player',day:state.day,tick});}
  if(scene==='town'){
   const wrenPose=youngNeighbors.pose();
@@ -2112,7 +2117,7 @@ function drawScene(){if(!W||!H)return;
     littleSprouts.guestEcho.townGesture(ctx,o.id,{x:o.x,y:o.y},tick);
     littleSprouts.worldKeepsakes.drawActor(ctx,'adult',o.id,{x:o.x,y:o.y},tick);
     if(Math.hypot(player.x-o.x,player.y-o.y)<175){
-     drawName(ctx,o.name,o.x,o.y-151);
+     drawName(ctx,o.name,o.x,o.y-(window.HearthPixel?.ready?120:151));
      const feeling=personalMood(original);
      if(['Exhausted','Hungry','Lonely','Restless'].includes(feeling.name)){
       ctx.save();ctx.font='18px system-ui';ctx.textAlign='center';ctx.fillText(feeling.icon,o.x-44,o.y-163);ctx.restore();
@@ -2125,12 +2130,13 @@ function drawScene(){if(!W||!H)return;
    }else if(o.type==='young-neighbor'){
     const w=youngNeighbors.pose();
     if(w){
+     if(!window.HearthPixel?.drawCharacter(ctx,{...window.HearthYoungNeighbors.WREN,id:'wren'},w.x,w.y,w.facing,!!w.moving,'happy',tick)){
      ellipse(ctx,'#21474444',w.x,w.y,21,6);
      drawArt(ctx,charArt(window.HearthYoungNeighbors.WREN,w.facing,
-      w.moving?Math.floor(w.stride)%2:0,'happy'),w.x,w.y,.78);
+      w.moving?Math.floor(w.stride)%2:0,'happy'),w.x,w.y,.78);}
      youngNeighbors.drawAccent(ctx,w,tick);
      youngNeighbors.drawTending(ctx,tick);
-     if(Math.hypot(player.x-w.x,player.y-w.y)<255)drawName(ctx,'WREN',w.x,w.y-116);
+     if(Math.hypot(player.x-w.x,player.y-w.y)<255)drawName(ctx,'WREN',w.x,w.y-(window.HearthPixel?.ready?100:116));
     }
    }else if(o.type==='player'){
     drawCharacter(ctx,playerDef(),player.x,player.y,player.facing,!!player.target,littleSprouts.worldKeepsakes.actorMood('player')?'happy':'neutral');
@@ -2144,7 +2150,7 @@ function drawScene(){if(!W||!H)return;
   littleSprouts.adventures.draw(ctx,tick);
   littleSprouts.helpers.draw(ctx,tick);
   youngNeighbors.drawMarker(ctx,tick);
-  littleSprouts.draw(ctx,{scene,tick,drawSprite:(child,x,y,routine)=>{ellipse(ctx,'#21474444',x,y,21,6);drawArt(ctx,charArt(child,routine?.facing||'front',routine?.moving?(Number.isFinite(routine.stride)?Math.floor(routine.stride)%2:Math.floor(tick*8)%2):routine?.project?Math.floor(tick*2.5)%2:0,'happy'),x,y,littleSprouts.growth.visual().scale);littleSprouts.worldKeepsakes.drawActor(ctx,'child','pip',{x,y},tick);littleSprouts.responses.drawChild(ctx,{x,y},tick)}});
+  littleSprouts.draw(ctx,{scene,tick,drawSprite:(child,x,y,routine)=>{if(!window.HearthPixel?.drawCharacter(ctx,{...child,id:'pip'},x,y,routine?.facing||'front',!!routine?.moving,'happy',tick)){ellipse(ctx,'#21474444',x,y,21,6);drawArt(ctx,charArt(child,routine?.facing||'front',routine?.moving?(Number.isFinite(routine.stride)?Math.floor(routine.stride)%2:Math.floor(tick*8)%2):routine?.project?Math.floor(tick*2.5)%2:0,'happy'),x,y,littleSprouts.growth.visual().scale)};littleSprouts.worldKeepsakes.drawActor(ctx,'child','pip',{x,y},tick);littleSprouts.responses.drawChild(ctx,{x,y},tick)}});
    youngNeighbors.drawSocial(ctx,tick);
    littleSprouts.worldKeepsakes.drawCelebration(ctx,tick);
    drawCoupleSparkles(ctx);
@@ -2152,7 +2158,7 @@ function drawScene(){if(!W||!H)return;
   if(scene==='residence')drawResidenceFurniture(ctx);else if(scene==='home')drawHomeFurniture(ctx);
   drawCharacter(ctx,playerDef(),player.x,player.y,player.facing,!!player.target,householdHold?.kind==='chat'?'happy':'neutral');
   if(householdHold&&householdHold.where===scene)drawHouseholdActivity(ctx,player.x,player.y,householdHold.kind,1-householdHold.remaining/householdHold.duration,3);
-  if(scene==='home'){littleSprouts.homeHelp.drawBanner(ctx,tick);littleSprouts.homeRhythms.drawHome(ctx,tick);littleSprouts.familyBond.drawWall(ctx,tick);littleSprouts.homeEchoes.drawWall(ctx,tick);littleSprouts.dreams.drawKeepsake(ctx,tick);littleSprouts.growth.drawWall(ctx,tick);littleSprouts.familyLegacy.draw(ctx,tick);littleSprouts.rituals.draw(ctx,tick);littleSprouts.draw(ctx,{scene,tick,drawSprite:(child,x,y,routine)=>{ellipse(ctx,'#21474444',x,y,21,6);drawArt(ctx,charArt(child,routine?.facing||'front',routine?.moving?(Number.isFinite(routine.stride)?Math.floor(routine.stride)%2:Math.floor(tick*8)%2):routine?.project?Math.floor(tick*2.5)%2:0,'happy'),x,y,littleSprouts.growth.visual().scale)}});
+  if(scene==='home'){littleSprouts.homeHelp.drawBanner(ctx,tick);littleSprouts.homeRhythms.drawHome(ctx,tick);littleSprouts.familyBond.drawWall(ctx,tick);littleSprouts.homeEchoes.drawWall(ctx,tick);littleSprouts.dreams.drawKeepsake(ctx,tick);littleSprouts.growth.drawWall(ctx,tick);littleSprouts.familyLegacy.draw(ctx,tick);littleSprouts.rituals.draw(ctx,tick);littleSprouts.draw(ctx,{scene,tick,drawSprite:(child,x,y,routine)=>{if(!window.HearthPixel?.drawCharacter(ctx,{...child,id:'pip'},x,y,routine?.facing||'front',!!routine?.moving,'happy',tick)){ellipse(ctx,'#21474444',x,y,21,6);drawArt(ctx,charArt(child,routine?.facing||'front',routine?.moving?(Number.isFinite(routine.stride)?Math.floor(routine.stride)%2:Math.floor(tick*8)%2):routine?.project?Math.floor(tick*2.5)%2:0,'happy'),x,y,littleSprouts.growth.visual().scale)}}});
    const cottageGuest=littleSprouts.homeVisits.guestPose();
    if(cottageGuest){littleSprouts.homeVisits.drawShared(ctx,tick);
     const actualGuest=NPCS.find(n=>n.id===cottageGuest.id);
@@ -2170,7 +2176,10 @@ function drawScene(){if(!W||!H)return;
  if(modal==='fish'&&$('bobber'))$('bobber').style.left=(((Math.sin(tick*4)+1)/2)*98)+'%';
 }
 function drawName(g,name,x,y){g.font='900 13px monospace';let textW=g.measureText(name).width;fill(g,'#295955',x-textW/2-8,y-14,textW+16,22);fill(g,'#fff7d7',x-textW/2-4,y-11,textW+8,17);g.textAlign='center';g.fillStyle='#3a6551';g.fillText(name,x,y+1);g.textAlign='left'}
-function resize(){W=Math.max(280,innerWidth);H=Math.max(350,innerHeight);DPR=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);canvas.style.width=W+'px';canvas.style.height=H+'px';worldScale=scene==='grove'?clamp(W/530,.69,1.04):scene==='museum'?clamp(W/530,.70,1.04):scene!=='town'?clamp(W/770,.47,.86):clamp(W/530,.69,1.17);ctx.imageSmoothingEnabled=false}
+function resize(){W=Math.max(280,innerWidth);H=Math.max(350,innerHeight);const dpr=devicePixelRatio||1;DPR=dpr>=3?1.5:dpr>=2?2:Math.min(dpr,1.5);canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);canvas.style.width=W+'px';canvas.style.height=H+'px';worldScale=scene==='grove'?clamp(W/530,.69,1.04):scene==='museum'?clamp(W/530,.70,1.04):scene!=='town'?clamp(W/770,.47,.86):clamp(W/530,.69,1.17);
+ // v3.2: snap the zoom so one art pixel (3 game units) covers a whole number of screen pixels — keeps pixel art crisp.
+ if(window.HearthPixel){const A=HearthPixel.ART,P=Math.max(scene==='town'?2:Math.ceil(2*DPR),Math.round(A*worldScale*DPR));worldScale=P/(A*DPR)}
+ ctx.imageSmoothingEnabled=false}
 // Characters navigate walkable corridors; scenery is no longer intangible.
 const NAV_STEP=35;
 function isWalkable(x,y,where=scene,ignoreNpc=false){

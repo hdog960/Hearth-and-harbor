@@ -20,6 +20,10 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v3.2 — "Real Pixel Art" (first slice)
+
+The game is getting a full art overhaul. Everything is redrawn as real pixel art, crisp on iPhone. Done so far: the whole town ground (grass, paths, plaza, pond and garden, with seasonal colours), all cottages and town buildings, trees, flowers, benches, lamps, fences and the market stall; every character including Poppy, the six neighbours, Pip and Wren (with walking animations in four directions); and the cottage interior with all its furniture. Still to come: the museum, the Grove, festival stands and boards, neighbours' homes, small props, and the menus.
+
 ## What's new in v3.1 — "A Tidy Village"
 
 - **One home for every feature.** The old Menu (38 buttons), Journal (41) and Daybook (26) were long lists with the same features repeated under different names. Everything now lives in exactly one hub, shown as compact cards.
