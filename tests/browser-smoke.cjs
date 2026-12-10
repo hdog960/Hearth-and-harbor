@@ -12,6 +12,7 @@ const fail=[];const check=(ok,msg)=>{console.log((ok?'  ✓ ':'  ✗ ')+msg);if(
  const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  const page=await ctx.newPage();const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
+ const sceneErrors=[];page.on('console',m=>{if(m.type()==='error'&&!/net::|Failed to load resource|accounts\.google/.test(m.text()))sceneErrors.push(m.text().split('\n')[0])});
  const settle=ms=>page.waitForTimeout(ms);
  const load=async()=>{await page.waitForLoadState('load');await page.waitForFunction(()=>window.HearthDebug&&document.getElementById('loading').classList.contains('hidden'),null,{timeout:30000})};
  await page.goto(url,{waitUntil:'load'});await load();await settle(500);
@@ -48,6 +49,12 @@ const fail=[];const check=(ok,msg)=>{console.log((ok?'  ✓ ':'  ✗ ')+msg);if(
   }
  }
  check(errors.length===0,'no script errors while tapping hub cards');
+ // Walk the late-game town for a while: the game catches drawing errors, so watch the console too.
+ await page.evaluate(()=>{document.getElementById('closeModal').click();document.getElementById('talkClose')?.click();HearthDebug.goScene('town')});
+ sceneErrors.length=0;
+ for(const [x,y] of [[597,654],[1100,900],[900,1200],[400,1000],[1250,700],[700,420],[300,600]]){await page.evaluate(([x,y])=>{HearthDebug.player.x=x;HearthDebug.player.y=y},[x,y]);await settle(1200)}
+ for(const sc of ['home','town','museum','town','grove','town']){await page.evaluate(sc=>HearthDebug.goScene(sc),sc);await settle(900)}
+ check(sceneErrors.length===0,'no scene errors walking the late-game town and scenes'+(sceneErrors.length?': '+[...new Set(sceneErrors)].slice(0,3).join(' | '):''));
  await page.evaluate(()=>HearthDebug.handleAction('tester-restore',''));await settle(500);
  await browser.close();
  console.log(fail.length?`\n${fail.length} browser check(s) failed`:'\nAll browser checks passed');

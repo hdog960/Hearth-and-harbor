@@ -364,7 +364,7 @@ function mediateNeighbor(n){
 function activeMeeting(n){const ev=communityEvent();if(!ev||!ev.pair.includes(n.id))return null;return ev}
 function meetingPosition(ev,n){const side=ev.pair.indexOf(n.id)===0?-1:1;
  return [ev.point[0]+side*46,ev.point[1]+(side===-1?-7:8)]}
-function meetingReady(ev){return ev.pair.every(id=>{const n=NPCS.find(x=>x.id===id);const [x,y]=meetingPosition(ev,n);return n&&!n.moving&&Math.hypot(n.x-x,n.y-y)<84})}
+function meetingReady(ev){if(!ev||!Array.isArray(ev.pair))return false;return ev.pair.every(id=>{const n=NPCS.find(x=>x.id===id);if(!n)return false;const [x,y]=meetingPosition(ev,n);return !n.moving&&Math.hypot(n.x-x,n.y-y)<84})}
 function settleCommunityEvent(){
  const ev=communityEvent();if(!ev||state.storySeen.includes(ev.id)||!meetingReady(ev))return;
  state.storySeen.push(ev.id);state.storySeen=state.storySeen.slice(-40);
@@ -1205,7 +1205,7 @@ function drawActivity(g,n,x,y){
   if(ev?.art==='tea'){ellipse(g,'#f8e3bb',xx,yy+8,12,4);round(g,'#d2a87e',xx-7,yy-1,14,9,3,'#986a57',2)}
   else if(ev?.art==='flowers'){ellipse(g,'#7ab88f',xx,yy+4,9,4);ellipse(g,'#eda3b9',xx,yy-1,6,6)}
  }else if(kind==='meet'){
-  const e=activeMeeting(n);g.font='bold 24px system-ui';g.textAlign='center';g.fillStyle='#fff8ed';g.fillText(e.icon,xx,yy-9+Math.sin(tick*2)*2);g.textAlign='left';
+  const e=activeMeeting(n);g.font='bold 24px system-ui';g.textAlign='center';g.fillStyle='#fff8ed';g.fillText(e?.icon||'💬',xx,yy-9+Math.sin(tick*2)*2);g.textAlign='left';
   if(meetingReady(e)){ellipse(g,'#f6bfcb',x+18,y-141+Math.sin(tick*3)*3,4,4)}
  }else if(kind==='water'){
   round(g,'#77b6cc',xx-12,yy-8,24,15,3,'#487b97',2);

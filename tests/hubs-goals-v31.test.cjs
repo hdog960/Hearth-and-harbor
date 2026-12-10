@@ -94,3 +94,9 @@ test('v3.1 shorter Pip chains still require every kind of real play',()=>{
  assert.ok(Object.values(mins[0]).every(v=>v>=1));
  assert.match(read('little-sprouts-v272.js'),/\.size>=2&&KINDS\.every\(/);
 });
+
+test('a neighbor shown meeting without a meeting record does not crash the scene (v3.1.1)',()=>{
+ assert.match(game,/const e=activeMeeting\(n\);[^\n]*fillText\(e\?\.icon\|\|'💬',/);
+ assert.doesNotMatch(game,/fillText\(e\.icon,/);
+ assert.match(game,/function meetingReady\(ev\)\{if\(!ev\|\|!Array\.isArray\(ev\.pair\)\)return false;/);
+});
