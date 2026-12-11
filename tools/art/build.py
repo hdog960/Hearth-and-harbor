@@ -2,14 +2,14 @@
 import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from kit import Sheet, P
-import characters, town, town2, home, ui
+import characters, town, town2, home, ui, icons
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
 OUT = os.path.join(ROOT, 'assets', 'art')
 os.makedirs(OUT, exist_ok=True)
 
 sheets = {}
-for name, mod, width in (('chars', characters, 512), ('town', town, 512), ('town2', town2, 512), ('home', home, 256)):
+for name, mod, width in (('chars', characters, 512), ('town', town, 512), ('town2', town2, 512), ('home', home, 256), ('icons', icons, 256)):
     sh = Sheet(name)
     mod.build(sh)
     sheets[name] = {'src': f'assets/art/{name}.png', 'frames': sh.build(OUT, width)}

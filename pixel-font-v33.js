@@ -73,9 +73,11 @@ const widthOf=(F,ch)=>F.up?(F.Wd[ch.toUpperCase()]??F.Wd[ch]??3):(F.Wd[ch]??F.Wd
 function fontPx(font){const m=/(\d+(?:\.\d+)?)px/.exec(font||'');return m?parseFloat(m[1]):16}
 function scaleFor(font,A){return isSmall(font)?1:Math.max(1,Math.round(fontPx(font)/A/8.5))}
 function segments(text,F){const out=[];let cur='',mode=null;for(const ch of Array.from(String(text))){const m=!!glyphOf(F,ch);if(mode===null||m===mode)cur+=ch;else{out.push([mode,cur]);cur=ch}mode=m}if(cur)out.push([mode,cur]);return out}
+const ZW=ch=>ch==='\uFE0F'||ch==='\u200D'||ch==='\uFE0E';
+const pxIcon=ch=>root.HearthPixel?.ready&&root.HearthPixel.icon?root.HearthPixel.icon(ch):null;
 function measure(native,ctx,text,A){
  const s=scaleFor(ctx.font,A),F=face(ctx.font);let w=0;
- for(const [pix,seg] of segments(text,F)){if(pix){for(const ch of seg)w+=(widthOf(F,ch)+1)*s*A;}else w+=native.measureText.call(ctx,seg).width}
+ for(const [pix,seg] of segments(text,F)){if(pix){for(const ch of seg)w+=(widthOf(F,ch)+1)*s*A;}else for(const ch of Array.from(seg)){if(ZW(ch))continue;w+=pxIcon(ch)?12*A:native.measureText.call(ctx,ch).width}}
  return Math.max(0,w-s*A);
 }
 function draw(native,ctx,text,x,y,stroke,A){
@@ -86,7 +88,9 @@ function draw(native,ctx,text,x,y,stroke,A){
  x0=Math.round(x0/A)*A;const y0=Math.round(top/A)*A;
  const color=stroke?ctx.strokeStyle:ctx.fillStyle;
  for(const [pix,seg] of segments(text,F)){
-  if(!pix){const sa=ctx.textAlign;ctx.textAlign='left';(stroke?native.strokeText:native.fillText).call(ctx,seg,x0,y);ctx.textAlign=sa;x0+=native.measureText.call(ctx,seg).width;continue}
+  if(!pix){for(const ch of Array.from(seg)){if(ZW(ch))continue;const ic=pxIcon(ch);
+    if(ic){if(!stroke){const [sx,sy,iw,ih]=ic.f,cy=y0+h*u/2,ty=Math.round((cy-ih*A/2)/A)*A;ctx.drawImage(ic.img,sx,sy,iw,ih,x0,ty,iw*A,ih*A)}x0+=12*A;continue}
+    const sa=ctx.textAlign,sb=ctx.textBaseline;ctx.textAlign='left';(stroke?native.strokeText:native.fillText).call(ctx,ch,x0,y);ctx.textAlign=sa;ctx.textBaseline=sb;x0+=native.measureText.call(ctx,ch).width}continue}
   ctx.save();ctx.fillStyle=color;
   for(const ch of seg){const g=glyphOf(F,ch)||F.T[' '];const gw=widthOf(F,ch);
    for(let r=0;r<g.length;r++)for(let c=0;c<g[r].length;c++)if(g[r][c]==='#'){

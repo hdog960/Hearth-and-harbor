@@ -20,6 +20,11 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v3.5: "Little Icons"
+
+- **Pixel icons in the world:** the little pictures in thought bubbles, emotes and name tags (seedlings, fish, coffee, bread, books, fruit, flowers, hearts, sparkles and more) are now hand-drawn pixel icons instead of blurry phone emoji.
+- **Pip grows up on screen:** once Pip becomes a Young Teen, they get a taller pixel body, and Pip's name tag now sits clear of their head at every age.
+
 ## What's new in v3.4: "Lamplight"
 
 - **Day and night lighting:** a warm golden hour from 5 PM, then dusk deepening into a cool moonlit night. Lamp posts glow with pixel halos, cottage windows light up after dark, and rooms get a cozy warm tint at night.
@@ -51,7 +56,7 @@ v3.0.1 also fixed six Pip features whose buttons did nothing, Poppy's Daybook mi
 
 ## Testing on your phone
 
-**Menu → tap "Hearth & Harbor v3.4 · made with care" five times** to show **Tester saves**:
+**Menu → tap "Hearth & Harbor v3.5 · made with care" five times** to show **Tester saves**:
 
 - 🌱 Brand-new game
 - 🏡 Settled in (day 12, friendly with everyone)

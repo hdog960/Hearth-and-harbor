@@ -51,6 +51,7 @@ const keyRGB={};for(const [k,v] of Object.entries(M.keys))keyRGB[hex(v).join(','
 const charCache=new Map();
 const KINDS=['dress','overalls','apron','sweater'];
 function charKey(o,dir,frameNo,emote){
+ if(o.id==='pip'&&o.teen){const e=emote==='happy'?'happy':'neutral';return `adult:overalls:3:${dir}:${e==='neutral'?frameNo:0}:${e}`}
  const child=o.child||o.id==='pip'||o.id==='wren'||o.kind==='child';
  if(child){const kind=o.id==='wren'?'dress':'overalls',style=o.id==='wren'?0:3;
   return `child:${kind}:${style}:${dir}:${emote==='happy'?0:frameNo}:${emote==='happy'?'happy':'neutral'}`}
@@ -99,7 +100,7 @@ function drawCharacter(g,o,x,y,dir='front',moving=false,emote='neutral',tick=0){
  else g.drawImage(c,dx,dy,w*ART,h*ART);
  return true;
 }
-function characterHeight(o){return (o.child||o.id==='pip'||o.id==='wren')?27*ART:34*ART}
+function characterHeight(o){return ((o.child||o.id==='pip'||o.id==='wren')&&!o.teen)?27*ART:34*ART}
 // ------------------------------------------------------------------ noise
 function hash2(x,y,s=0){let n=(x*374761393+y*668265263+s*2246822519)>>>0;n=Math.imul(n^(n>>>13),1274126177)>>>0;return ((n^(n>>>16))&0xffff)/65535}
 function smooth(x,y,scale,s){const fx=x/scale,fy=y/scale,x0=Math.floor(fx),y0=Math.floor(fy),tx=fx-x0,ty=fy-y0,u=tx*tx*(3-2*tx),v=ty*ty*(3-2*ty);
@@ -456,6 +457,6 @@ function drawLighting(g,{minute=720,scene='town',objects=[],lowCanvas=null}={}){
  }
  return true;
 }
-const api={ART,ready:false,failed:false,onready:[],setScale:k=>{K=k||1},draw,has,shadow,drawCharacter,characterHeight,drawTownGround,drawRoom,drawFurniture,drawProp,drawFind,drawMuseum,drawGrove,drawResidenceRoom,drawLighting,ramp,charKey,tinted,_frame:frame};
+const api={ART,ready:false,failed:false,onready:[],setScale:k=>{K=k||1},draw,has,shadow,drawCharacter,characterHeight,drawTownGround,drawRoom,drawFurniture,drawProp,drawFind,drawMuseum,drawGrove,drawResidenceRoom,drawLighting,icon:(ch)=>frame('icons','icon:'+ch)?{img:sheets.icons,f:frame('icons','icon:'+ch)}:null,ramp,charKey,tinted,_frame:frame};
 root.HearthPixel=api;
 })(window);

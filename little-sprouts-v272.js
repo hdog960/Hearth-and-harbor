@@ -368,8 +368,9 @@ function setup(api){
   dreams.drawBadge(g,pos.x,pos.y,tick);
   if(scene==='town'||scene==='home'){
    g.save();g.font='bold 13px monospace';g.textAlign='center';
-   g.fillStyle='#39685c';g.fillRect(pos.x-32,pos.y-92,64,21);
-   g.fillStyle='#fff4d9';g.fillText(growth.stage>=3?'PIP 🪁':'PIP 🌱',pos.x,pos.y-77);
+   const tagY=pos.y-(growth.stage>=3?118:98);// v3.5: clears the head of both the child and the taller teen sprite
+   g.fillStyle='#39685c';g.fillRect(pos.x-36,tagY,72,21);
+   g.fillStyle='#fff4d9';g.fillText(growth.stage>=3?'PIP 🪁':'PIP 🌱',pos.x,tagY+15);
    g.restore();
   }
  }

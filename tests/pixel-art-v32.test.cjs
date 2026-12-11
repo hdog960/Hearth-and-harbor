@@ -63,9 +63,9 @@ test('game.js uses the pixel art everywhere with the old art as a fallback',()=>
   "if(window.HearthPixel?.drawCharacter(g,lifeSeasons.chapter(o.id)===2?{...o,hair:'#c6b9b2'}:o,x,y,dir,moving,expression,tick))return;",
   "if(window.HearthPixel?.drawRoom(g,state.homeStyle||0))return;",
   "if(window.HearthPixel?.drawFurniture(g,kind,x,y))return;",
-  "window.HearthPixel?.drawCharacter(ctx,{...child,id:'pip'}",
+  "window.HearthPixel?.drawCharacter(ctx,{...child,id:'pip',teen:littleSprouts.growth?.stage===3}",
   "window.HearthPixel?.drawCharacter(ctx,{...window.HearthYoungNeighbors.WREN,id:'wren'}"])assert.ok(game.includes(hook),hook);
- assert.equal((game.match(/window\.HearthPixel\?\.drawCharacter\(ctx,\{\.\.\.child,id:'pip'\}/g)||[]).length,2,'both Pip draw sites');
+ assert.equal((game.match(/window\.HearthPixel\?\.drawCharacter\(ctx,\{\.\.\.child,id:'pip',teen:/g)||[]).length,2,'both Pip draw sites');
 });
 
 test('zoom snaps so each art pixel covers whole screen pixels, and the camera snaps too',()=>{
@@ -136,4 +136,19 @@ test('v3.4: time-of-day lighting and crisp rectangles on the pixel canvas',()=>{
  const src=read('pixel-art-v32.js');
  assert.match(src,/if\(h<17\)return \[\[255,255,255\],0,0\];/,'no tint during the day');
  assert.match(src,/return \[\[58,70,138\],\.62,1\];/,'night');
+});
+
+test('v3.5: in-world emoji become pixel icons and teen Pip gets a taller body',()=>{
+ for(const ch of ['🌱','🐟','🖌','💬','☕','🍞','📖','🍓','🌷','🪁'])assert.ok(M.sheets.icons.frames['icon:'+ch],'pixel icon '+ch);
+ const font=read('pixel-font-v33.js');
+ assert.match(font,/const pxIcon=ch=>root\.HearthPixel\?\.ready&&root\.HearthPixel\.icon\?root\.HearthPixel\.icon\(ch\):null;/);
+ assert.match(font,/const ZW=ch=>ch==='\\uFE0F'/,'variation selectors take no space');
+ const e2={window:{HearthPixelManifest:M},Image:function(){},document:{createElement:()=>({getContext:()=>({})})}};
+ vm.runInNewContext(read('pixel-art-v32.js'),e2);
+ assert.equal(typeof e2.window.HearthPixel.icon,'function');
+ const src=read('pixel-art-v32.js');
+ assert.match(src,/if\(o\.id==='pip'&&o\.teen\)\{const e=emote==='happy'\?'happy':'neutral';return `adult:overalls:3:/);
+ assert.equal((game.match(/\{\.\.\.child,id:'pip',teen:littleSprouts\.growth\?\.stage===3\}/g)||[]).length,2,'both Pip draw sites pass the teen flag');
+ assert.match(read('little-sprouts-v272.js'),/const tagY=pos\.y-\(growth\.stage>=3\?118:98\);/);
+ assert.ok(read('sw.js').includes("'./assets/art/icons.png'"));
 });
