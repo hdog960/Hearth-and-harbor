@@ -51,6 +51,9 @@ const fail=[];const check=(ok,msg)=>{console.log((ok?'  ✓ ':'  ✗ ')+msg);if(
   }
  }
  check(errors.length===0,'no script errors while tapping hub cards');
+ // v3.8: the pixel font loads from the game's own files
+ const font=await page.evaluate(async()=>{await document.fonts.load('20px "Hearth Pixel"');return document.fonts.check('20px "Hearth Pixel"')});
+ check(font,'the Hearth Pixel font loads');
  // v3.7: mini-games draw at pixel resolution and snap colours after each frame
  const mg=await page.evaluate(async()=>{document.getElementById('closeModal').click();HearthDebug.handleAction('fish-guide','');await new Promise(r=>setTimeout(r,150));
   document.querySelector('[data-fish="start"]')?.click();await new Promise(r=>setTimeout(r,700));

@@ -20,6 +20,11 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v3.8: "Pixel Letters"
+
+- **Pixel lettering:** titles, small labels and the messages that pop up in the village now use a pixel font built from the same letters as the village signs. Longer descriptions stay in the regular typeface so they're easy to read.
+- **Neater signs:** letters on signs, name tags and mini-games are now spaced naturally, so narrow letters like i and l no longer leave gaps.
+
 ## What's new in v3.7: "Pixel Pond"
 
 - **Mini-games in pixel art:** fishing at Lily Pond, the Meadow Net, the seasonal festival games and the festival-friends moments now draw at the same pixel size as the village, with crisp edges, the pixel font and their own colour palettes. They play exactly as before.
@@ -64,7 +69,7 @@ v3.0.1 also fixed six Pip features whose buttons did nothing, Poppy's Daybook mi
 
 ## Testing on your phone
 
-**Menu → tap "Hearth & Harbor v3.7 · made with care" five times** to show **Tester saves**:
+**Menu → tap "Hearth & Harbor v3.8 · made with care" five times** to show **Tester saves**:
 
 - 🌱 Brand-new game
 - 🏡 Settled in (day 12, friendly with everyone)

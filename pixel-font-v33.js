@@ -44,6 +44,8 @@ const G={
  '"':['#.#','#.#','...','...','...','...','...'],'×':['.....','#...#','.#.#.','..#..','.#.#.','#...#','.....'],'✦':['..#..','..#..','.###.','#####','.###.','..#..','..#..'],
  '♥':['.....','.#.#.','#####','#####','.###.','..#..','.....']
 };
+// v3.8: trim blank columns so letters are proportional (an i or l no longer leaves a gap)
+for(const [k,rows] of Object.entries(G)){if(k===' ')continue;let l=99,r=-1;for(const row of rows)for(let x=0;x<row.length;x++)if(row[x]==='#'){if(x<l)l=x;if(x>r)r=x}if(r>=l&&(l>0||r<rows[0].length-1))G[k]=rows.map(row=>row.slice(l,r+1))}
 const W={};for(const [k,rows] of Object.entries(G))W[k]=rows[0].length;
 // Compact 3x5 face for small decorative text (fonts under 15px), uppercase only.
 const S={

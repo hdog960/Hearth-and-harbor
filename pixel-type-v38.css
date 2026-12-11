@@ -1,0 +1,21 @@
+/* Hearth & Harbor v3.8 — pixel lettering for titles, small labels and messages.
+   The Hearth Pixel font is built from the same 5x7 letters the village signs use
+   (tools/art/font.py). One font pixel = a tenth of the font size, so sizes are kept to
+   10px, 20px and 30px, which land on whole device pixels on 2x and 3x screens.
+   Body text stays in the regular typeface for comfortable reading. Characters the pixel
+   font lacks fall back to the regular typeface automatically. */
+@font-face{font-family:'Hearth Pixel';src:url(assets/fonts/hearth-pixel.woff?v=38) format('woff'),url(assets/fonts/hearth-pixel.ttf?v=38) format('truetype');font-display:swap}
+:root{--pixel-type:'Hearth Pixel',ui-rounded,system-ui,sans-serif}
+
+/* titles */
+.modal-card h2,.modal-card h3,.hub-head h2,.hub-title{font-family:var(--pixel-type)!important;font-weight:400!important;font-synthesis:none;letter-spacing:0!important;-webkit-font-smoothing:none;font-smooth:never}
+.modal-card h2{font-size:20px!important;line-height:1.35!important;letter-spacing:2px!important;text-shadow:2px 0 0 currentColor}
+.modal-card h2 hh-px{margin-right:6px}
+.modal-card h3{font-size:20px!important;line-height:1.3!important}
+.modal-card h2 em,.modal-card h2 i,.modal-card h2 strong,.modal-card h3 strong{font-style:normal;font-weight:400}
+
+/* small all-caps labels above titles */
+.modal-card [class*="eyebrow"],.modal-card [class*="kicker"],.hub-section>h3{font-family:var(--pixel-type)!important;font-weight:400!important;font-synthesis:none;font-size:10px!important;letter-spacing:0!important;line-height:1.4!important;-webkit-font-smoothing:none}
+
+/* world messages */
+.world-toast{font-family:var(--pixel-type)!important;font-weight:400!important;font-synthesis:none;font-size:10px!important;letter-spacing:0!important;line-height:1.5!important;-webkit-font-smoothing:none}
