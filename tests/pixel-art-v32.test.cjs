@@ -100,7 +100,7 @@ test('v3.3: the whole world renders on one pixel grid, with a pixel typeface for
  assert.match(game,/const lowCanvas=document\.createElement\('canvas'\),lowCtx=lowCanvas\.getContext\('2d',\{alpha:false\}\)/);
  assert.match(game,/window\.HearthPixelFont\?\.install\(lowCtx,3\)/);
  assert.match(game,/if\(!beginPixelWorld\(\)\)\{ctx\.save\(\);/);
- assert.match(game,/ctx\.restore\(\);endPixelWorld\(\);/);
+ assert.match(game,/HearthGrove\.drawFront\(ctx,\{tick\}\);\n ctx\.restore\(\);\n const pixelLit=[^\n]*\n endPixelWorld\(\);/);
  assert.match(game,/function drawScene\(\)\{if\(!W\|\|!H\)return;\n ctx=screenCtx;/,'every frame starts from the screen context, even after an error');
  assert.match(game,/canvas=\$\('scene'\),screenCtx=canvas\.getContext\('2d',\{alpha:false\}\);let ctx=screenCtx;/);
  const i=index.indexOf('pixel-font-v33.js'),g=index.indexOf('game.js?v=');assert.ok(i>0&&i<g);
@@ -124,4 +124,16 @@ test('interface skin: pixel frames, pixel icons and square corners load last',()
  assert.match(css,/#townBtn span\{background-position:0 0\}/);
  assert.match(css,/\.modal-card \*:not\(\.k-experience\):not\(\.k-experience \*\)\{border-radius:0!important\}/);
  const png=fs.readFileSync(path.join(root,'assets/art/ui.png'));assert.equal(png.readUInt32BE(16),192,'12 icons x 16px');assert.equal(png.readUInt32BE(20),16);
+});
+
+test('v3.4: time-of-day lighting and crisp rectangles on the pixel canvas',()=>{
+ const e2={window:{HearthPixelManifest:M},Image:function(){},document:{createElement:()=>({getContext:()=>({})})}};
+ vm.runInNewContext(read('pixel-art-v32.js'),e2);
+ assert.equal(typeof e2.window.HearthPixel.drawLighting,'function');
+ assert.match(game,/const pixelLit=!!pixelWorld&&window\.HearthPixel\?\.drawLighting\(ctx,\{minute:state\.minute,scene,/);
+ assert.match(game,/if\(!pixelLit&&\(hour>=19\|\|hour<6\)\)\{/,'old vignette only when pixel lighting did not run');
+ assert.match(game,/lowCtx\.fillRect=function\(x,y,w,h\)\{const m=this\.getTransform\(\);if\(m\.b\|\|m\.c\)return nativeFillRect\.call\(this,x,y,w,h\);/);
+ const src=read('pixel-art-v32.js');
+ assert.match(src,/if\(h<17\)return \[\[255,255,255\],0,0\];/,'no tint during the day');
+ assert.match(src,/return \[\[58,70,138\],\.62,1\];/,'night');
 });

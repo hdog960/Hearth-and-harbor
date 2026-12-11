@@ -57,7 +57,9 @@ Every hook in `game.js` falls back to the older shape-drawn art while the sheets
 
 **v3.3 additions:** `game.js` draws the whole world into `lowCanvas` (1 px = 1 art pixel) between `beginPixelWorld()` and `endPixelWorld()`, then scales it up by a whole number with a sub-pixel camera offset. `pixel-font-v33.js` replaces `fillText`, `strokeText` and `measureText` on that canvas with a 5x7 face, or a 3x5 face for fonts under 15px. Emoji fall back to the browser's own font. `tools/art/town2.py` holds the landmarks and nature finds. `pixel-art-v32.js` builds the museum hall, the Grove and the six neighbour-home rooms. `pixel-ui-v33.css` (loaded last) gives the interface its pixel frames and icons (`assets/art/ui.png`, from `tools/art/ui.py`).
 
-**Not converted yet:** the cooking mini-game pictures, Pip and Wren's small props, festival decorations, and neighbour activity icons (still emoji). They are pixelated by the shared grid but not hand-drawn.
+**Lighting (v3.4):** `HearthPixel.drawLighting()` runs on the pixel canvas just before `endPixelWorld()`. It applies a multiply tint from `lightLevels(minute)` plus additive pixel glows for lamps and house windows (window rectangles in `WIN`). `lowCtx.fillRect` snaps axis-aligned rectangles to whole art pixels.
+
+**Not converted yet:** the cooking mini-game pictures (SVG with CSS animations; pixelating them safely needs a real-iPhone test), Pip and Wren's small props, festival decorations, and neighbour activity icons (still emoji). They are pixelated by the shared grid but not hand-drawn.
 
 ## Daily goals
 

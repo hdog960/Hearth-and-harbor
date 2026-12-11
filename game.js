@@ -2105,6 +2105,11 @@ function drawCharacter(g,o,x,y,dir='front',moving=false,expression='neutral'){
 // number. Every drawing in the game, old or new, lands on the same pixel grid, and text uses a pixel typeface.
 const lowCanvas=document.createElement('canvas'),lowCtx=lowCanvas.getContext('2d',{alpha:false}),deferredText=[];
 window.HearthPixelFont?.install(lowCtx,3); // in-world text uses the hand-made pixel typeface
+{const nativeFillRect=CanvasRenderingContext2D.prototype.fillRect; // snap axis-aligned rectangles to whole art pixels so older drawings stay crisp
+ lowCtx.fillRect=function(x,y,w,h){const m=this.getTransform();if(m.b||m.c)return nativeFillRect.call(this,x,y,w,h);
+  let x0=Math.round(m.a*x+m.e),y0=Math.round(m.d*y+m.f),x1=Math.round(m.a*(x+w)+m.e),y1=Math.round(m.d*(y+h)+m.f);
+  if(x1<x0)[x0,x1]=[x1,x0];if(y1<y0)[y0,y1]=[y1,y0];if(x1===x0&&w)x1=x0+1;if(y1===y0&&h)y1=y0+1;
+  this.setTransform(1,0,0,1,0,0);nativeFillRect.call(this,x0,y0,x1-x0,y1-y0);this.setTransform(m)}}
 let pixelWorld=null;
 function beginPixelWorld(){
  const PXL=window.HearthPixel;if(!PXL?.ready)return null;
@@ -2204,9 +2209,11 @@ function drawScene(){if(!W||!H)return;
   if(scene==='home'||scene==='residence')familyTable.drawFront(ctx,{home:scene==='home'?'player':activeResidence,tick});
  }
  if(scene==='grove')HearthGrove.drawFront(ctx,{tick});
- ctx.restore();endPixelWorld();
+ ctx.restore();
+ const pixelLit=!!pixelWorld&&window.HearthPixel?.drawLighting(ctx,{minute:state.minute,scene,objects:scene==='town'?objects:scene==='grove'?[[550,1190],[666,925],[550,595],[654,310]].map(([x,y])=>({type:'lamp',x,y})):[],lowCanvas});
+ endPixelWorld();
  // soft late-afternoon/night vignette never obscures pixel art.
- const hour=state.minute/60;if(hour>=19||hour<6){const alpha=hour>=19?Math.min(.24,(hour-19)*.055):.19;ctx.fillStyle=`rgba(32,48,87,${alpha})`;ctx.fillRect(0,0,W,H)}
+ const hour=state.minute/60;if(!pixelLit&&(hour>=19||hour<6)){const alpha=hour>=19?Math.min(.24,(hour-19)*.055):.19;ctx.fillStyle=`rgba(32,48,87,${alpha})`;ctx.fillRect(0,0,W,H)}
  if(talk){const n=NPCS.find(n=>n.id===talk);if(n){const rp=scene==='residence'?residentHomePose(n,roomResidents().findIndex(m=>m.id===n.id)):null;const sx=screenX(rp?.x??n.x),sy=screenY((rp?.y??n.y)-156);$('emote').style.left=sx+'px';$('emote').style.top=sy+'px'}}
  if(modal==='fish'&&$('bobber'))$('bobber').style.left=(((Math.sin(tick*4)+1)/2)*98)+'%';
 }
@@ -3109,7 +3116,7 @@ function menu(){const visiting=scene==='residence';showModal('hub-menu',HUB.page
   {icon:'💾',label:'Save now',note:'Saving also happens on its own',act:'save'},
   {icon:'📤',label:'Export backup',note:'Download a copy of your save',act:'export'},
   {icon:'📥',label:'Import backup',note:'Load a saved copy',act:'import'}])],
- bottom:`<p><strong>How to play</strong><br>Tap the ground to walk. Tap neighbors, homes, the café, stalls, the garden and the pond to interact. The bar at the bottom opens Home, People, Family, Collect and your Journal.</p><p>💚 No accounts, ads or purchases.</p>${showTester()&&window.HearthTester?window.HearthTester.panel(escapeHtml):''}<p class="hub-about" data-act="about-tap">Hearth & Harbor v3.3 · made with care</p>`}))}
+ bottom:`<p><strong>How to play</strong><br>Tap the ground to walk. Tap neighbors, homes, the café, stalls, the garden and the pond to interact. The bar at the bottom opens Home, People, Family, Collect and your Journal.</p><p>💚 No accounts, ads or purchases.</p>${showTester()&&window.HearthTester?window.HearthTester.panel(escapeHtml):''}<p class="hub-about" data-act="about-tap">Hearth & Harbor v3.4 · made with care</p>`}))}
 function openHub(kind){const map={'hub-home':()=>scene==='home'?ownDaybook():goScene('home'),'hub-household':householdHub,'hub-people':people,'hub-family':familyHub,'hub-album':albumHub,'hub-collect':collectHub,'hub-journal':journal,'hub-menu':menu};return (map[kind]||menu)()}
 function style(){const pendingName=$('nameInput')?.value;const outfit=['#f18bb0','#8cb2e5','#e8bc65','#83c5ad','#a29be2','#f2a577'],hair=['#453536','#895b47','#d3a76b','#393546','#b67360','#dba66a'],skin=['#f5dbb3','#eeb892','#c88d63','#8e5943','#5f4033'];
  showModal('style',`<h2>🎀 Make Your Own Villager</h2><p>A little pixel person with a style all their own.</p><label>Your name</label><input id="nameInput" class="input" maxlength="18" value="${escapeHtml(pendingName??state.name)}"/><h3>Outfit</h3><div class="swatches">${outfit.map(s=>`<button class="swatch" style="background:${s}" data-act="set-outfit" data-id="${s}"></button>`).join('')}</div><h3>Hair color</h3><div class="swatches">${hair.map(s=>`<button class="swatch" style="background:${s}" data-act="set-hair" data-id="${s}"></button>`).join('')}</div><h3>Haircut</h3><div class="haircuts">${['Bob','Side-part','Tousled','Ponytail','Buns'].map((n,i)=>`<button data-act="set-style" data-id="${i}" aria-pressed="${state.hairStyle===i}" class="haircut ${state.hairStyle===i?'selected':''}">${n}</button>`).join('')}</div><h3>Skin</h3><div class="swatches">${skin.map(s=>`<button class="swatch" style="background:${s}" data-act="set-skin" data-id="${s}"></button>`).join('')}</div>${btn('Save my look 🌷','save-look')}`)}

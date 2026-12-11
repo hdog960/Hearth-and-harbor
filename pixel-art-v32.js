@@ -417,6 +417,45 @@ function drawResidenceRoom(g,key,theme){
  g.font='12px monospace';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#365f53';g.fillText('VISITING HOURS',580,125);
  g.font=old.f;g.textAlign=old.a;g.textBaseline=old.b;return true;
 }
-const api={ART,ready:false,failed:false,onready:[],setScale:k=>{K=k||1},draw,has,shadow,drawCharacter,characterHeight,drawTownGround,drawRoom,drawFurniture,drawProp,drawFind,drawMuseum,drawGrove,drawResidenceRoom,ramp,charKey,tinted,_frame:frame};
+
+// ------------------------------------------------------------------ time-of-day lighting (drawn on the pixel canvas)
+function lightLevels(minute){const h=minute/60;
+ // returns [tintRGB, strength 0..1, nightGlow 0..1]
+ if(h<5)return [[58,70,138],.62,1];
+ if(h<6.5)return [[58,70,138],.62*(6.5-h)/1.5,(6.5-h)/1.5];
+ if(h<7.5)return [[242,198,160],.28*(7.5-h),0];
+ if(h<17)return [[255,255,255],0,0];
+ if(h<19)return [[246,196,140],.26*(h-17)/2,0];
+ if(h<20.5){const t=(h-19)/1.5;return [[Math.round(246+(58-246)*t),Math.round(196+(70-196)*t),Math.round(140+(138-140)*t)],.26+.36*t,t]}
+ return [[58,70,138],.62,1];
+}
+const WIN={house:[[-29,-31,10,10],[13,-31,10,10],[-3,-20,6,5]],residence:[[-29,-31,10,10],[13,-31,10,10]]};
+function stepGlow(g,x,y,r,col,alpha){
+ g.fillStyle=`rgba(${col},${alpha})`;
+ for(let j=-r;j<=r;j++){const w=Math.round(Math.sqrt(r*r-j*j));g.fillRect(snap(x-w*ART),snap(y+j*ART),w*2*ART,ART)}
+}
+function drawLighting(g,{minute=720,scene='town',objects=[],lowCanvas=null}={}){
+ if(!ready||!lowCanvas)return false;
+ const indoor=scene==='home'||scene==='residence'||scene==='museum';
+ let [tint,str,glow]=lightLevels(minute);
+ if(indoor){str=Math.min(str,.14);tint=[255,214,170];glow=0}
+ if(str>0){
+  const c=tint.map(v=>Math.round(255+(v-255)*str));
+  g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='multiply';g.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`;g.fillRect(0,0,lowCanvas.width,lowCanvas.height);g.restore();
+ }
+ if(glow>.02&&!indoor){
+  g.save();
+  for(const o of objects){
+   if(o.type==='lamp'){g.globalCompositeOperation='lighter';stepGlow(g,o.x,o.y-96,13,'255,190,110',.10*glow);stepGlow(g,o.x,o.y-96,8,'255,205,130',.16*glow);stepGlow(g,o.x,o.y-96,3,'255,236,180',.5*glow);
+    g.globalCompositeOperation='source-over';g.fillStyle=`rgba(251,234,184,${glow})`;g.fillRect(snap(o.x-9),snap(o.y-105),15,18)}
+   const w=WIN[o.type];if(w){g.globalCompositeOperation='source-over';g.fillStyle=`rgba(246,214,138,${.92*glow})`;
+    for(const [dx,dy,ww,hh] of w)g.fillRect(snap(o.x+dx*ART),snap(o.y+dy*ART),ww*ART,hh*ART);
+    g.globalCompositeOperation='lighter';for(const [dx,dy,ww,hh] of w)stepGlow(g,o.x+(dx+ww/2)*ART,o.y+(dy+hh+3)*ART,6,'255,190,110',.08*glow)}
+  }
+  g.restore();
+ }
+ return true;
+}
+const api={ART,ready:false,failed:false,onready:[],setScale:k=>{K=k||1},draw,has,shadow,drawCharacter,characterHeight,drawTownGround,drawRoom,drawFurniture,drawProp,drawFind,drawMuseum,drawGrove,drawResidenceRoom,drawLighting,ramp,charKey,tinted,_frame:frame};
 root.HearthPixel=api;
 })(window);
