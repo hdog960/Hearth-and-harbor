@@ -51,6 +51,11 @@ const fail=[];const check=(ok,msg)=>{console.log((ok?'  ✓ ':'  ✗ ')+msg);if(
   }
  }
  check(errors.length===0,'no script errors while tapping hub cards');
+ // v3.6: emoji in menus become pixel icons; the status bar and inputs are left alone
+ const emo=await page.evaluate(async()=>{document.getElementById('closeModal').click();HearthDebug.handleAction('hub-collect','');await new Promise(r=>setTimeout(r,200));
+  const px=[...document.querySelectorAll('#modalContent hh-px')];
+  return {n:px.length,labelled:px.every(e=>e.getAttribute('aria-label')&&e.textContent===e.getAttribute('aria-label')),header:document.querySelectorAll('header.top hh-px,#timeBtn hh-px').length,sized:px.every(e=>e.offsetWidth>0&&e.offsetWidth%11===0)}});
+ check(emo.n>0&&emo.labelled&&emo.header===0&&emo.sized,'menu emoji become whole-pixel icons and keep their text ('+JSON.stringify(emo)+')');
  // Walk the late-game town for a while: the game catches drawing errors, so watch the console too.
  await page.evaluate(()=>{document.getElementById('closeModal').click();document.getElementById('talkClose')?.click();HearthDebug.goScene('town')});
  sceneErrors.length=0;

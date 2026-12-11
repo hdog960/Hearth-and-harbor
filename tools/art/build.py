@@ -2,7 +2,7 @@
 import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from kit import Sheet, P
-import characters, town, town2, home, ui, icons
+import characters, town, town2, home, ui, icons, icons_ui
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
 OUT = os.path.join(ROOT, 'assets', 'art')
@@ -12,7 +12,10 @@ sheets = {}
 for name, mod, width in (('chars', characters, 512), ('town', town, 512), ('town2', town2, 512), ('home', home, 256), ('icons', icons, 256)):
     sh = Sheet(name)
     mod.build(sh)
-    sheets[name] = {'src': f'assets/art/{name}.png', 'frames': sh.build(OUT, width)}
+    frames = sh.build(OUT, width)
+    from PIL import Image
+    w, h = Image.open(os.path.join(OUT, name + '.png')).size
+    sheets[name] = {'src': f'assets/art/{name}.png', 'width': w, 'height': h, 'frames': frames}
 
 ui.build_png(os.path.join(OUT, 'ui.png'))
 keys = {k: P[k] for k in P if k.startswith('K_')}

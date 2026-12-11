@@ -85,6 +85,10 @@ ICONS = ['🌱', '🐟', '🖌', '💬', '☕', '↓', '🍞', '📖', '🍑', '
          '❤', '💕', '💗', '♥', '💖', '✨', '💤', '🎨', '🎣', '🍰', '🌟', '⭐', '🎵', '🎶', '🪁']
 
 def build(sheet):
+    import icons_ui
+    for ch in icons_ui.G:
+        if ch not in ICONS:
+            sheet.add('icon:' + ch, icons_ui.icon(ch), ay=11)
     for ch in ICONS:
         sp = icon(ch)
         if sp:

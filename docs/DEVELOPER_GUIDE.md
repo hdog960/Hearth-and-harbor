@@ -59,6 +59,8 @@ Every hook in `game.js` falls back to the older shape-drawn art while the sheets
 
 **In-world icons (v3.5):** `tools/art/icons.py` draws 11x11 pixel versions of the emoji the world uses into `assets/art/icons.png`. The pixel font asks `HearthPixel.icon(ch)` for each emoji in a string and draws the sprite when one exists; anything else still falls back to the native emoji. To find which emoji the world draws, log `fillText` calls on the low-res canvas during a crawl.
 
+**Menu icons (v3.6):** `pixel-emoji-v36.js` watches the page with a MutationObserver and wraps each emoji that has a sprite in `<hh-px role="img" aria-label="…">` (a custom tag, so the game's `span` rules never style it), sized in whole pixels from the text size. It skips the status bar, the nav, `#timeBtn`, inputs and SVG; add `data-native-emoji` to any element that should keep phone emoji. New icons go in `tools/art/icons_ui.py` as 9x9 letter grids.
+
 **Lighting (v3.4):** `HearthPixel.drawLighting()` runs on the pixel canvas just before `endPixelWorld()`. It applies a multiply tint from `lightLevels(minute)` plus additive pixel glows for lamps and house windows (window rectangles in `WIN`). `lowCtx.fillRect` snaps axis-aligned rectangles to whole art pixels.
 
 **Not converted yet:** the cooking mini-game pictures (SVG with CSS animations; pixelating them safely needs a real-iPhone test), Pip and Wren's small props, festival decorations, and neighbour activity icons (still emoji). They are pixelated by the shared grid but not hand-drawn.
