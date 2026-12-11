@@ -58,6 +58,15 @@ function charKey(o,dir,frameNo,emote){
  const e=emote==='happy'||emote==='surprised'?emote:'neutral';
  return `adult:${kind}:${style}:${dir}:${e==='neutral'?frameNo:0}:${e}`;
 }
+const tintCache=new Map();
+function tinted(sheet,key,colors){ // colors: {K_skin,K_hair,K_cl} hex
+ const f=frame(sheet,key);if(!f)return null;const ck=sheet+key+JSON.stringify(colors);let c=tintCache.get(ck);if(c)return c;
+ const [sx,sy,w,h,ax,ay]=f;c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(sheets[sheet],sx,sy,w,h,0,0,w,h);
+ try{const data=g.getImageData(0,0,w,h),d=data.data,R={};for(const k of Object.keys(colors))R[k]=ramp(colors[k]);
+  for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const k=keyRGB[d[i]+','+d[i+1]+','+d[i+2]];if(!k)continue;const rr=R[k.slice(0,-1)];if(!rr)continue;const rgb=rr[Number(k.slice(-1))];d[i]=rgb[0];d[i+1]=rgb[1];d[i+2]=rgb[2]}
+  g.putImageData(data,0,0)}catch(e){}
+ c.ax=ax;c.ay=ay;if(tintCache.size>300)tintCache.clear();tintCache.set(ck,c);return c;
+}
 function charCanvas(o,dir,frameNo,emote){
  const key=charKey(o,dir,frameNo,emote),f=frame('chars',key);if(!f)return null;
  const ck=key+'|'+(o.skin||'')+'|'+(o.hair||'')+'|'+(o.outfit||'');
@@ -180,7 +189,8 @@ function drawTownGround(g,season,tick,garden){
  GARDEN_PLOTS.forEach((p,k)=>{
   g.fillStyle=P.w4;g.fillRect(p.x-3,p.y-3,78,51);g.fillStyle=P.w2;g.fillRect(p.x-3,p.y+45,78,3);g.fillStyle=P.out;g.fillRect(p.x-3,p.y+48,78,3);
   g.fillStyle='#8c5c3f';g.fillRect(p.x,p.y,72,45);
-  for(let r=0;r<5;r++){g.fillStyle='#6e4530';g.fillRect(p.x,p.y+6+r*9,72,3);g.fillStyle='#a8724f';g.fillRect(p.x,p.y+3+r*9,72,3)}
+  for(let r=0;r<5;r++){g.fillStyle='#7d5038';g.fillRect(p.x,p.y+6+r*9,72,3)}
+  g.fillStyle='#a8724f';for(let i=0;i<14;i++)g.fillRect(p.x+((i*29)%66)+3,p.y+((i*17)%39)+3,3,3);
   const v=garden?.[k]||0;
   if(!v){g.fillStyle=P.l2;for(let c=0;c<3;c++)g.fillRect(p.x+12+c*21,p.y+18+(c%2)*12,3,3);return}
   for(let c=0;c<5;c++)for(let r=0;r<3;r++){const x=p.x+9+c*12,y=p.y+6+r*12;
@@ -259,13 +269,154 @@ function drawFurniture(g,kind,x,y){
  return draw(g,'home',kind,x,y+(kind==='rug'?0:3));
 }
 // ------------------------------------------------------------------ town props
+const SEASONAL={festivalstand:1,grovegate:1};
+const LABELS={festivalstand:['Festival Plaza',141],tradeboard:['Village Trades',145],projectboard:['Town Projects',144],grovegate:['Cloverbank Grove',190],museum:['Little Museum',204],bugstand:['Meadow Net',125]};
 const PROPS={house:k=>'house:'+(k%4),residence:k=>'residence:'+(k%4),tree:k=>'tree:'+(k%3),shrub:k=>'shrub:'+(k%2),flower:k=>'flower:'+(k%5),flowerbed:k=>'flowerbed:'+(k%5),bench:()=>'bench',lamp:()=>'lamp',fence:()=>'fence',stall:()=>'stall',picnic:()=>'picnic',board:()=>'board',arch:()=>'arch'};
+const SHADOWS2={festivalstand:46,grovegate:60,tradeboard:44,projectboard:44,bugstand:34,museum:140};
 const SHADOWS={house:110,residence:110,tree:42,shrub:22,bench:52,lamp:16,stall:72,picnic:74,board:52,arch:80,flowerbed:0,flower:0,fence:0};
-function drawProp(g,obj){
- if(!ready)return false;const f=PROPS[obj.type];if(!f)return false;const key=f(obj.kind||0);if(!has('town',key))return false;
+function drawProp(g,obj,season=0,tick=0){
+ if(!ready)return false;
+ if(obj.type==='discovery')return false; // drawn by drawFind (needs the species)
+ if(SHADOWS2[obj.type]!==undefined){const key=SEASONAL[obj.type]?obj.type+':'+(season%4):obj.type;if(!has('town2',key))return false;
+  shadow(g,obj.x,obj.y+3,SHADOWS2[obj.type],.2);draw(g,'town2',key,obj.x,obj.y);return LABELS[obj.type]||true}
+ const f=PROPS[obj.type];if(!f)return false;const key=f(obj.kind||0);if(!has('town',key))return false;
  if(SHADOWS[obj.type])shadow(g,obj.x,obj.y+3,SHADOWS[obj.type],.2);
  return draw(g,'town',key,obj.x,obj.y);
 }
-const api={ART,ready:false,failed:false,onready:[],setScale:k=>{K=k||1},draw,has,shadow,drawCharacter,characterHeight,drawTownGround,drawRoom,drawFurniture,drawProp,ramp,charKey,_frame:frame};
+function drawFind(g,x,y,kind,hue,tick=0,site=0){
+ if(!ready)return false;const c=tinted('town2','find:'+kind,{K_cl:hue});if(!c)return false;
+ const bob=Math.round(Math.sin(tick*2+site)*1.2)*ART,pulse=(Math.floor(tick*2+site)%2);
+ g.save();g.fillStyle='rgba(255,246,200,.55)';for(let j=-4;j<=4;j++){const w=Math.round(6*Math.sqrt(1-(j/4.6)**2));g.fillRect(snap(x-w*ART),snap(y-21+j*ART+bob),w*2*ART,ART)}g.restore();
+ shadow(g,x,y,12,.18);
+ g.drawImage(c,snap(x-c.ax*ART),snap(y-c.ay*ART-6+bob),c.width*ART,c.height*ART);
+ if(pulse){g.fillStyle='#fff9de';g.fillRect(snap(x+15),snap(y-36+bob),ART,ART);g.fillRect(snap(x-18),snap(y-12+bob),ART,ART)}
+ return true;
+}
+
+// ------------------------------------------------------------------ museum hall
+const M_THEMES=[['#edf4ce','#96b980','#6f9a63'],['#d0f3ea','#79afaa','#4f8984'],['#f7dfb6','#bc986f','#8f6b4b'],['#e4eafb','#95a9d3','#6c80ad']];
+const M_STANDS=[];{const xs=[431,729],ys=[360,485,610,735,860,985,1110,1235];for(let i=0;i<16;i++)M_STANDS.push({index:i,x:xs[i%2],y:ys[Math.floor(i/2)]})}
+let museumCache=null;
+function museumRoom(){
+ if(museumCache)return museumCache;
+ const X0=160,Y0=170,w=280,h=460,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+ const px=(x,y,ww,hh,col)=>{g.fillStyle=col;g.fillRect(Math.round((x-X0)/ART),Math.round((y-Y0)/ART),Math.max(1,Math.round(ww/ART)),Math.max(1,Math.round(hh/ART)))};
+ g.fillStyle=P.out;g.fillRect(0,0,w,h);
+ px(172,180,812,1365,P.w0);px(190,199,776,1322,'#e9d3ad');
+ // parquet floor: herringbone-ish 2-tone planks
+ for(let y=330;y<1515;y+=12)for(let x=193;x<963;x+=24){const k=(Math.floor(y/12)+Math.floor(x/24))%2;px(x,y,24,12,k?'#e7c999':'#f1dab0');px(x,y+9,24,3,'#d8b583')}
+ // header wall with a carved sign board
+ px(202,195,750,137,'#cdb497');px(202,195,750,6,'#e5d2b6');px(210,210,734,100,P.c3);px(210,301,734,9,P.c1);px(210,210,734,3,P.fw);
+ for(let x=222;x<940;x+=60)px(x,214,6,90,P.c2);
+ // themed wings: carpet + coloured band for the name plate
+ for(let i=0;i<4;i++){const [bg,border,deep]=M_THEMES[i],y=333+i*259;px(206,y,744,249,border);px(212,y+6,732,237,bg);px(212,y+6,732,39,border);px(212,y+42,732,3,deep)}
+ // centre runner
+ px(538,340,84,1063,P.cloth1);px(547,340,66,1063,P.cloth2);for(let y=355;y<1390;y+=27)px(574,y,12,6,P.gold);
+ // cases
+ for(const {x,y} of M_STANDS){px(x-105,y-54,210,116,P.w0);px(x-99,y-48,198,104,P.w2);px(x-93,y-42,186,60,'#cfe3e2');px(x-93,y-42,186,6,P.gl2);
+  px(x-87,y-36,12,48,'#e8f4f2');px(x-93,y+18,186,6,P.w3);px(x-60,y+9,120,12,P.c1);px(x-60,y+9,120,3,P.c3);
+  px(x-93,y+36,186,24,P.c3);px(x-93,y+57,186,3,P.c0)}
+ // curator desk + exit mat
+ px(483,1350,197,80,P.w0);px(489,1356,185,57,P.w3);px(489,1356,185,6,P.w4);px(489,1407,185,6,P.w1);
+ px(495,1440,172,78,'#8ab7b5');px(501,1446,160,66,'#a9d0cd');px(574,1450,15,58,P.c3);
+ museumCache={c,X0,Y0};return museumCache;
+}
+function drawMuseum(g,{species=[],donated=[],tick=0}={}){
+ if(!ready)return false;const {c,X0,Y0}=museumRoom();
+ g.fillStyle=P.out;g.fillRect(-300,-300,1900,2400);g.drawImage(c,X0,Y0,c.width*ART,c.height*ART);
+ const old={f:g.font,a:g.textAlign,b:g.textBaseline};g.textAlign='center';g.textBaseline='middle';
+ g.font='18px monospace';g.fillStyle='#46736c';g.fillText('THE LITTLE MUSEUM',580,246);
+ g.font='12px monospace';g.fillStyle='#75937c';g.fillText('MAPLEWOOD NATURE SOCIETY',580,282);
+ // wing names sit on small plaques on the runner, between the cases
+ const names=['MEADOW','TIDES','WOODS','FROST'];
+ for(let i=0;i<4;i++){const y=333+i*259+130;g.fillStyle=P.out;g.fillRect(snap(549),snap(y-12),63,24);g.fillStyle=M_THEMES[i][1];g.fillRect(snap(552),snap(y-9),57,18);g.fillStyle='#fff9e6';g.fillText(names[i],580,y)}
+ for(const {index,x,y} of M_STANDS){const n=species[index];if(!n)continue;const has=donated.includes(n.id);
+  if(has){const t=tinted('town2','find:'+n.kind,{K_cl:n.hue});if(t){const bob=Math.round(Math.sin(tick*1.35+index))*ART;g.drawImage(t,snap(x-t.ax*ART),snap(y+6-t.ay*ART+bob),t.width*ART,t.height*ART)}
+   const nm=n.name.toUpperCase();g.fillStyle='#537568';g.fillText(nm.length>15?nm.split(' ').slice(-1)[0]:nm,x,y+48)}
+  else{g.fillStyle='#9fb6aa';g.font='18px monospace';g.fillText('?',x,y-12);g.font='12px monospace';g.fillStyle='#91a59a';g.fillText('EMPTY '+String(index+1).padStart(2,'0'),x,y+48)}
+ }
+ g.fillStyle='#547765';g.fillText("CURATOR'S DESK",581,1384);g.fillStyle='#6f7e66';g.fillText('EXIT TO VILLAGE',580,1428);
+ g.font=old.f;g.textAlign=old.a;g.textBaseline=old.b;return true;
+}
+// ------------------------------------------------------------------ Cloverbank Grove
+const GR_W=1200,GR_H=1560,GR_PATHS=[[[[614,1455],[617,1280],[600,1135],[601,970],[627,845],[609,680],[592,530],[610,330],[607,187]],126],[[[602,1102],[543,1077],[478,1046]],93],[[[619,844],[704,826],[793,795]],81],[[[605,523],[539,474],[469,439]],88]];
+const GR_BROOK=[[992,0],[951,188],[963,405],[941,626],[989,830],[961,1050],[1003,1330],[990,1550]];
+function polyDepth(pts,w,x,y){let best=-1e9;for(let i=0;i<pts.length-1;i++){const d=w/2-segDist(x,y,pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1]);if(d>best)best=d}return best}
+const groveCache={};
+function groveGround(season){
+ if(groveCache[season])return groveCache[season];
+ const w=GR_W/ART,h=GR_H/ART,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),img=g.createImageData(w,h),d=img.data;
+ const S=SEASONS[season%4],G=S.g.map(hex),pc=['p0','p1','p2','p3','p4'].map(k=>hex(P[k])),wa=['a0','a1','a2','a3','a4'].map(k=>hex(P[k])),st=['s1','s2','s3'].map(k=>hex(P[k]));
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){const x=(i+.5)*ART,y=(j+.5)*ART;let col;
+  const brook=polyDepth(GR_BROOK,156,x,y),bank=polyDepth(GR_BROOK,176,x,y);
+  let path=-1e9;for(const [pts,pw] of GR_PATHS){const v=polyDepth(pts,pw,x,y);if(v>path)path=v}
+  if(brook>0){col=brook>40?wa[1]:wa[2];if((j+Math.floor(i/6))%8===0&&hash2(i>>2,j,4)>.5)col=wa[3];if(brook>60)col=wa[0]}
+  else if(bank>0){col=hash2(i,j,3)>.55?st[2]:pc[3]}
+  else if(path>0){col=smooth(i,j,7,2)>.58?pc[3]:pc[2];if(path<6)col=pc[1];const ci=i>>2,cj=j>>2;if(hash2(ci,cj,31)>.88&&i%4===1&&j%4===1)col=pc[4]}
+  else{const big=smooth(i,j,16,5)*.7+smooth(i,j,6,8)*.3,edge=Math.min(x,GR_W-x);let k=big>.6?3:big<.34?1:2;if(edge<300)k=Math.max(0,k-1);col=G[k];
+   const ci=Math.floor(i/5),cj=Math.floor(j/5),r=hash2(ci,cj,21),tx=ci*5+2,ty=cj*5+2;
+   if(r>.55&&((i===tx-1||i===tx+1)&&j===ty+1))col=G[Math.max(0,k-1)];if(r>.55&&i===tx&&j===ty)col=G[Math.min(4,k+1)];
+   if(r>.96&&Math.abs(i-tx)<=1&&Math.abs(j-ty)<=1&&(i+j)%2===0)col=hex(S.dots[(ci+cj)%3])}
+  const o=(j*w+i)*4;d[o]=col[0];d[o+1]=col[1];d[o+2]=col[2];d[o+3]=255}
+ g.putImageData(img,0,0);groveCache[season]=c;return c;
+}
+const GR_PROPS=(()=>{const out=[],h=(a,b)=>{let x=Math.sin(a*127.1+b*311.7)*43758.5453;return x-Math.floor(x)};
+ for(let i=0;i<9;i++)out.push(['tree',100+h(i,2)*170,190+i*140,i%3===1?2:0]);
+ for(let i=0;i<8;i++)out.push(['tree',1060+h(i,7)*110,210+i*163,i%3===0?1:0]);
+ for(let i=0;i<32;i++){const y=80+i*46,side=i%2,x=side?844+h(i,31)*56:270+h(i,13)*65;out.push(['shrub',x,y,i%2])}
+ for(let i=0;i<7;i++)out.push(['shrub',356+i*19,1010+Math.sin(i*2)*24,1]);
+ for(let i=0;i<95;i++){const x=140+h(i,44)*900,y=120+h(i,63)*1320;if(Math.abs(x-610)<85||Math.hypot(x-440,y-1030)<90||Math.hypot(x-430,y-435)<100||x>900)continue;if(i%3===2)out.push(['flower',x,y,i%5])}
+ for(const [x,y] of [[550,1190],[666,925],[550,595],[654,310]])out.push(['lamp',x,y,0]);
+ out.push(['bench',421,446,0]);out.push(['picnic',470,1110,0]);
+ return out.sort((a,b)=>a[2]-b[2])})();
+function drawGrove(g,season,tick){
+ if(!ready)return false;g.fillStyle=P.out;g.fillRect(-300,-300,1900,2200);
+ g.drawImage(groveGround(season%4),0,0,GR_W,GR_H);
+ // stepping stones + little dock at the brook bend
+ for(let i=0;i<5;i++){const x=785+i*38,y=789-i*7;g.fillStyle=P.s1;g.fillRect(snap(x-15),snap(y-3),30,12);g.fillStyle=P.s3;g.fillRect(snap(x-12),snap(y-6),24,9)}
+ g.fillStyle=P.w1;g.fillRect(766,727,84,21);for(let i=0;i<5;i++){g.fillStyle=P.w3;g.fillRect(774+i*15,730,9,15)}
+ for(const [type,x,y,kind] of GR_PROPS)drawProp(g,{type,x,y,kind},season,tick);
+ const s=Math.floor(tick*1.5)%8;g.fillStyle=P.a4;g.fillRect(snap(955+(s%3)*9),snap(120+s*170),9,3);
+ return true;
+}
+
+// ------------------------------------------------------------------ neighbours' homes (6 themes)
+const resCache={};
+function shade(hexc,f){const [r,g,b]=hex(hexc);const m=v=>Math.max(0,Math.min(255,Math.round(v*f)));return '#'+[m(r),m(g),m(b)].map(v=>v.toString(16).padStart(2,'0')).join('')}
+function residenceRoom(key,theme){
+ if(resCache[key])return resCache[key];
+ const c=document.createElement('canvas');c.width=RW;c.height=RH;const g=c.getContext('2d');
+ const px=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+ const X=v=>Math.round((v-RX0)/ART),Y=v=>Math.round((v-RY0)/ART);
+ px(0,0,RW,RH,P.out);
+ const wall=theme.wall,deep=theme.trim,light=shade(theme.wall,1.12);
+ const wl=X(175),wr=X(1005),wt=Y(100),wb=Y(252);
+ px(wl,wt,wr-wl,wb-wt,wall);
+ for(let x=wl+6;x<wr;x+=14){px(x,wt+4,1,wb-wt-20,deep);px(x+1,wt+4,1,wb-wt-20,light)}
+ px(wl,wt,wr-wl,2,light);px(wl,wb-12,wr-wl,12,deep);px(wl,wb-12,wr-wl,1,light);px(wl,wb-2,wr-wl,2,shade(deep,.7));
+ for(const cx of [310,829]){const x=X(cx)-17,y=Y(160);
+  px(x-1,y-1,36,26,P.w1);px(x,y,34,24,P.gl1);px(x,y,34,4,P.gl0);px(x+16,y,2,24,P.w2);px(x,y+11,34,2,P.w2);px(x+2,y+5,2,2,P.gl2);
+  px(x-2,y+24,38,3,P.w3);px(x-2,y+24,38,1,P.w4)}
+ {const x=X(536),y=Y(141);px(x,y,31,37,P.w0);px(x+2,y+2,27,35,P.w2);for(let k=x+5;k<x+28;k+=6)px(k,y+3,1,33,P.w1);px(x+22,y+19,2,2,P.gold)} // door
+ {const x=X(690),y=Y(170);px(x-1,y-1,25,21,P.out);px(x,y,23,19,P.gold);px(x+2,y+2,19,15,P.c3);px(x+7,y+6,8,6,P.fp);px(x+9,y+4,4,3,P.l2)} // framed flower
+ const fl=X(175),fr=X(1005),ft=wb,fb=Y(1135),f1=theme.floor,f2=shade(theme.floor,.93),f3=shade(theme.floor,.82);
+ for(let y=ft;y<fb;y++){const row=Math.floor((y-ft)/5);for(let x=fl;x<fr;x++){const seg=Math.floor((x+(row%3)*17)/34),t=hash2(seg,row,11);let col=t>.6?f1:f2;if((y-ft)%5===4||(x+(row%3)*17)%34===0)col=f3;px(x,y,1,1,col)}}
+ px(fl,ft,fr-fl,2,f3);
+ {const cx=X(585),cy=Y(622);for(let y=-37;y<=37;y++)for(let x=-81;x<=81;x++){const e=(x/80.5)**2+(y/36.5)**2;if(e>1)continue;let col=e>.84?deep:e>.7?'#fff4e2':e>.45?wall:e>.3?'#fff4e2':light;if(e>.84&&e<.92&&(x+y)%4===0)col=light;px(cx+x,cy+y,1,1,col)}}
+ px(X(159),Y(100),X(175)-X(159),fb-Y(100),P.w0);px(X(1005),Y(100),X(1022)-X(1005),fb-Y(100),P.w0);px(X(159),fb,X(1022)-X(159),4,P.w0);
+ resCache[key]=c;return c;
+}
+const RES_PLANTS=[[211,490],[948,405],[203,890],[949,920]];
+function drawResidenceRoom(g,key,theme){
+ if(!ready||!theme)return false;
+ g.fillStyle=P.out;g.fillRect(-300,-300,1800,1700);
+ g.drawImage(residenceRoom(key,theme),RX0,RY0,RW*ART,RH*ART);
+ for(const [x,y] of RES_PLANTS){shadow(g,x,y+34,18,.18);draw(g,'home','potplant',x,y+34)}
+ const old={f:g.font,a:g.textAlign,b:g.textBaseline};
+ g.fillStyle=P.out;g.fillRect(snap(492),snap(108),174,33);g.fillStyle=P.c3;g.fillRect(snap(495),snap(111),168,27);
+ g.font='12px monospace';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#365f53';g.fillText('VISITING HOURS',580,125);
+ g.font=old.f;g.textAlign=old.a;g.textBaseline=old.b;return true;
+}
+const api={ART,ready:false,failed:false,onready:[],setScale:k=>{K=k||1},draw,has,shadow,drawCharacter,characterHeight,drawTownGround,drawRoom,drawFurniture,drawProp,drawFind,drawMuseum,drawGrove,drawResidenceRoom,ramp,charKey,tinted,_frame:frame};
 root.HearthPixel=api;
 })(window);

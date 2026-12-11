@@ -33,6 +33,7 @@ function museumBuilding(c,x,y){c.save();c.translate(x,y);
  for(const side of [-1,1]){rr(c,side*119-9,-107,18,119,5,'#dfc9ac','#ae977e',2);flower(c,side*114,0,side>0?'#e9a6be':'#f4cc73')}
  rr(c,-46,4,92,16,5,'#e9d2a7','#a88968',2);rr(c,-58,17,116,12,4,'#f4e8c7');c.restore()}
 function drawRoom(c,{species=[],donated=[],tick=0,season=0}={}){
+ if(window.HearthPixel?.drawMuseum(c,{species,donated,tick}))return;
  c.fillStyle='#74ac83';c.fillRect(-300,-300,1900,2400);
  rr(c,172,180,812,1365,24,'#507968');rr(c,190,199,776,1322,14,'#eacda1');
  // Walnut parquet and honeycomb inlays across the whole exhibition floor.

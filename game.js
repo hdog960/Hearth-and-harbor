@@ -1,7 +1,7 @@
 /* Hearth & Harbor — Family Seasons Sampler v2.8.3
    A complete 2.5D canvas rendering reset. Original pixel artwork, zero 3D dependencies. */
 (()=>{'use strict';
-const $=id=>document.getElementById(id),canvas=$('scene'),ctx=canvas.getContext('2d',{alpha:false});
+const $=id=>document.getElementById(id),canvas=$('scene'),screenCtx=canvas.getContext('2d',{alpha:false});let ctx=screenCtx;
 const TAU=Math.PI*2,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),rand=(a,b)=>a+Math.random()*(b-a);
 const hash=(n)=>{const x=Math.sin(n*127.1+8.45)*43758.5453;return x-Math.floor(x)};
 const SAVE='hearth-harbor-save-v1';
@@ -1786,6 +1786,7 @@ function drawNatureGlyph(g,kind,x,y,c,phase=0){
 }
 function drawNatureFind(g,o){
  const n=NATURE_SPECIES.find(n=>n.id===o.species);if(!n)return;
+ if(window.HearthPixel?.drawFind(g,o.x,o.y,n.kind,n.hue,tick,o.site||0))return;
  ellipse(g,'#416c5380',o.x,o.y,21,7);
  ellipse(g,'#fff0b5',o.x,o.y-9+Math.sin(tick*2+o.site)*3,24,20);
  drawNatureGlyph(g,n.kind,o.x,o.y-11+Math.sin(tick*2+o.site)*3,n.hue,tick*4);
@@ -1941,6 +1942,7 @@ function drawResidenceGround(g){
  const unit=Number(activeResidence?.slice(1)||0),dec=state.residenceDecor[activeResidence]||0;
  const theme=HOME_THEMES[state.residenceThemes[activeResidence]??unit]||HOME_THEMES[unit];const colors=[theme.floor,theme.wall,theme.trim];
  const wall=colors[1],deep=colors[2];
+ if(!window.HearthPixel?.drawResidenceRoom(g,String(state.residenceThemes[activeResidence]??unit),theme)){
  fill(g,'#618b74',-100,-100,1600,1500);
  round(g,'#4d6b62',159,120,864,1044,15,'#2d645d',6);
  fill(g,colors[0],175,250,830,885);
@@ -1963,6 +1965,7 @@ function drawResidenceGround(g){
  for(const [x,y] of [[211,490],[948,405],[203,890],[949,920]]){
   round(g,'#ae795c',x-23,y,46,36,5);for(let j=0;j<5;j++)ellipse(g,j%2?'#63b67a':'#399767',x+Math.sin(j*2)*21,y-16-Math.cos(j)*13,16,14);
  }
+ }
  // Room identity and comfort improve visibly in the world.
  if(dec>=1){drawFurniture(g,'flowers',466,424);drawFurniture(g,'plant',909,682)}
  if(dec>=2){drawFurniture(g,'lamp',464,834);drawFurniture(g,'rug',760,877);
@@ -1984,12 +1987,12 @@ function drawResidenceFurniture(g){
  if(placement?.residence){const f=placement.moveIndex!==undefined?props[placement.moveIndex]:placement;
   g.save();g.globalAlpha=.6;drawPlacedFurniture(g,{kind:f.kind,x:placement.x,y:placement.y,rot:placement.rot});g.restore();}
  const members=roomResidents();
- members.forEach((n,i)=>{if(n.id===controlledResident)return;const p=familyTable.dinnerPose(n.id,activeResidence,tick)||helpingHands.pose(n.id)||hobbyStudio.pose(n.id)||residentHomePose(n,i);drawCharacter(g,n,p.x,p.y,p.dir||'front',!!p.moving,(p.expression||(p.phase==='using'&&p.action==='chat'?'happy':personalMood(n).name==='Cheerful'?'happy':'neutral')));if(p.phase==='using'&&p.action){drawHouseholdActivity(g,p.x,p.y,p.action,Math.min(1,(roomAutonomy.get(n.id)?.elapsed||0)/4.6),i)}drawName(g,n.name,p.x,p.y-145);g.save();g.textAlign='center';g.font='21px system-ui';g.fillText(p.phase==='using'?p.act:(householdRhythms.reaction(n.id)||p.act),p.x+45,p.y-172+Math.sin(tick*2+i)*3);if(p.phase==='using'){g.fillStyle='#fff5c3';g.fillRect(p.x-20,p.y-166,40,4);g.fillStyle='#65bf93';g.fillRect(p.x-20,p.y-166,Math.min(40,40*(roomAutonomy.get(n.id)?.elapsed||0)/4.6),4)}g.restore()});
+ members.forEach((n,i)=>{if(n.id===controlledResident)return;const p=familyTable.dinnerPose(n.id,activeResidence,tick)||helpingHands.pose(n.id)||hobbyStudio.pose(n.id)||residentHomePose(n,i);drawCharacter(g,n,p.x,p.y,p.dir||'front',!!p.moving,(p.expression||(p.phase==='using'&&p.action==='chat'?'happy':personalMood(n).name==='Cheerful'?'happy':'neutral')));if(p.phase==='using'&&p.action){drawHouseholdActivity(g,p.x,p.y,p.action,Math.min(1,(roomAutonomy.get(n.id)?.elapsed||0)/4.6),i)}drawName(g,n.name,p.x,p.y-(window.HearthPixel?.ready?120:145));g.save();g.textAlign='center';g.font='21px system-ui';g.fillText(p.phase==='using'?p.act:(householdRhythms.reaction(n.id)||p.act),p.x+45,p.y-172+Math.sin(tick*2+i)*3);if(p.phase==='using'){g.fillStyle='#fff5c3';g.fillRect(p.x-20,p.y-166,40,4);g.fillStyle='#65bf93';g.fillRect(p.x-20,p.y-166,Math.min(40,40*(roomAutonomy.get(n.id)?.elapsed||0)/4.6),4)}g.restore()});
  if(!members.length){g.fillStyle='#547367';g.textAlign='center';g.font='bold 28px sans-serif';g.fillText('Waiting for new neighbors…',580,706);g.textAlign='left'}
 }
 function drawStatic(obj,g){
  const {type,x,y}=obj;
- if(window.HearthPixel?.drawProp(g,obj)){if(type==='residence')drawName(g,['Rosewood','Willow Lane','Clover Court'][obj.kind],x,y-213);if(type==='board')drawName(g,'Curiosity Cabinet',x,y-112);return}
+ {const drawn=window.HearthPixel?.drawProp(g,obj,state.season,tick);if(drawn){const near=Math.hypot(player.x-x,player.y-y)<320;if(near){if(type==='residence')drawName(g,['Rosewood','Willow Lane','Clover Court'][obj.kind],x,y-213);if(type==='board')drawName(g,'Curiosity Cabinet',x,y-112);if(Array.isArray(drawn))drawName(g,drawn[0],x,y-drawn[1])}return}}
  if(type==='discovery')drawNatureFind(g,obj);
  if(type==='bugstand'){g.save();g.translate(x,y);g.fillStyle='#805c49';g.fillRect(-28,-69,8,72);g.fillRect(20,-69,8,72);g.fillStyle='#e5c78c';g.fillRect(-40,-108,80,44);g.strokeStyle='#fdf0c5';g.lineWidth=4;g.strokeRect(-40,-108,80,44);g.font='25px system-ui';g.textAlign='center';g.fillStyle='#467e64';g.fillText('🦋',0,-77);g.restore();drawName(g,'Meadow Net',x,y-125)}
  if(type==='tradeboard'){trades.drawBoard(g,x,y,state.day,tick);drawName(g,'Village Trades',x,y-145)}
@@ -2098,10 +2101,42 @@ function drawCharacter(g,o,x,y,dir='front',moving=false,expression='neutral'){
  const frame=moving?Math.floor(tick*8)%2:0;
  drawArt(g,charArt(lifeSeasons.chapter(o.id)===2?{...o,hair:'#c6b9b2'}:o,dir,frame,expression),x,y-(moving?Math.abs(Math.sin(tick*13))*3:Math.sin(tick*2+(o.x||0)*.001)*1.2),1.08);
 }
+// v3.3: the world is drawn into a small canvas where 1 pixel = 1 art pixel (3 game units), then scaled up by a whole
+// number. Every drawing in the game, old or new, lands on the same pixel grid, and text uses a pixel typeface.
+const lowCanvas=document.createElement('canvas'),lowCtx=lowCanvas.getContext('2d',{alpha:false}),deferredText=[];
+window.HearthPixelFont?.install(lowCtx,3); // in-world text uses the hand-made pixel typeface
+let pixelWorld=null;
+function beginPixelWorld(){
+ const PXL=window.HearthPixel;if(!PXL?.ready)return null;
+ const A=PXL.ART,P=Math.max(1,Math.round(A*worldScale*DPR));
+ const lw=Math.ceil(canvas.width/P)+4,lh=Math.ceil(canvas.height/P)+4;
+ if(lowCanvas.width!==lw||lowCanvas.height!==lh){lowCanvas.width=lw;lowCanvas.height=lh}
+ const ax=cam.x/A,ay=cam.y/A,ix=Math.floor(ax),iy=Math.floor(ay);
+ const Cx=Math.floor(W/2*DPR/P)+2,Cy=Math.floor(H*.54*DPR/P)+2;
+ const ox=Math.round(W/2*DPR-Cx*P-(ax-ix)*P),oy=Math.round(H*.54*DPR-Cy*P-(ay-iy)*P);
+ lowCtx.setTransform(1,0,0,1,0,0);lowCtx.imageSmoothingEnabled=false;lowCtx.globalAlpha=1;
+ lowCtx.fillStyle=scene==='town'?'#579a57':'#3b2b3a';lowCtx.fillRect(0,0,lw,lh);
+ lowCtx.setTransform(1/A,0,0,1/A,Cx-ix,Cy-iy);
+ deferredText.length=0;PXL.setScale(1/A);ctx=lowCtx;
+ return pixelWorld={P,ox,oy};
+}
+function endPixelWorld(){
+ if(!pixelWorld)return;const {P,ox,oy}=pixelWorld;pixelWorld=null;ctx=screenCtx;
+ screenCtx.setTransform(1,0,0,1,0,0);screenCtx.imageSmoothingEnabled=false;
+ screenCtx.drawImage(lowCanvas,ox,oy,lowCanvas.width*P,lowCanvas.height*P);
+ for(const d of deferredText){
+  screenCtx.setTransform(P*d.a,P*d.b,P*d.c,P*d.d,ox+P*d.e,oy+P*d.f);
+  screenCtx.font=d.font;screenCtx.textAlign=d.ta;screenCtx.textBaseline=d.tb;screenCtx.globalAlpha=d.ga;
+  if(d.fn==='fillText'){screenCtx.fillStyle=d.fill;d.mw===undefined?screenCtx.fillText(d.t,d.x,d.y):screenCtx.fillText(d.t,d.x,d.y,d.mw)}
+  else{screenCtx.strokeStyle=d.stroke;screenCtx.lineWidth=d.lw;screenCtx.lineJoin=d.lj;d.mw===undefined?screenCtx.strokeText(d.t,d.x,d.y):screenCtx.strokeText(d.t,d.x,d.y,d.mw)}
+ }
+ screenCtx.globalAlpha=1;deferredText.length=0;
+ screenCtx.setTransform(DPR,0,0,DPR,0,0);
+}
 function drawScene(){if(!W||!H)return;
- ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabled=false;
+ ctx=screenCtx;ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabled=false;
  ctx.fillStyle=scene==='town'?'#74b470':'#7cb58c';ctx.fillRect(0,0,W,H);
- ctx.save();{const k=worldScale*DPR;window.HearthPixel?.setScale(k);ctx.translate(Math.round(W/2*DPR)/DPR,Math.round(H*.54*DPR)/DPR);ctx.scale(worldScale,worldScale);ctx.translate(-Math.round(cam.x*k)/k,-Math.round(cam.y*k)/k);}
+ if(!beginPixelWorld()){ctx.save();{const k=worldScale*DPR;window.HearthPixel?.setScale(k);ctx.translate(Math.round(W/2*DPR)/DPR,Math.round(H*.54*DPR)/DPR);ctx.scale(worldScale,worldScale);ctx.translate(-Math.round(cam.x*k)/k,-Math.round(cam.y*k)/k);}}else ctx.save();
  if(scene==='town'){drawTownGround(ctx);stewardship.drawProjects(ctx,{season:state.season,tick});memoryWalk.draw(ctx,{season:state.season,tick});stewardship.festivalStalls(ctx,{season:state.season,day:state.day,tick});festivalMarket.decorate(ctx,{season:state.season,day:state.day,tick});festival.drawTown(ctx,{season:state.season,day:state.day,tick});community.drawTown(ctx,{season:state.season,day:state.day,tick});villageLife.drawDecor(ctx,{season:state.season,day:state.day,tick});neighborScenes.draw(ctx,{tick});drawWeddingVenue(ctx);}else if(scene==='grove')HearthGrove.draw(ctx,{season:state.season,record:groveRecord(),tick});else if(scene==='museum')HearthMuseum.drawRoom(ctx,{species:NATURE_SPECIES,donated:state.nature.donated,tick,season:state.season});else if(scene==='residence'){drawResidenceGround(ctx);heirlooms.draw(ctx,activeResidence);familyPortraits.draw(ctx,activeResidence);lifeSeasons.draw(ctx,activeResidence);careCircles.draw(ctx,activeResidence);mentorship.draw(ctx,activeResidence);familyRoots.draw(ctx,activeResidence);chronicle.draw(ctx,activeResidence);sharedScenes.drawStage(ctx,{home:activeResidence,tick});roommateProjects.drawWall(ctx,activeResidence);householdRoles.drawFloor(ctx,activeResidence);homeAspirations.drawWall(ctx,{home:activeResidence,members:roomResidents().map(n=>n.id)});traditions.drawWall(ctx,activeResidence);functionalHomes.draw(ctx,activeResidence);familyTable.draw(ctx,{home:activeResidence,day:state.day,tick});helpingHands.draw(ctx,{home:activeResidence,tick});hobbyStudio.draw(ctx,{home:activeResidence,tick});}else{drawHomeGround(ctx);littleSprouts.guestEcho.drawGallery(ctx,tick);heirlooms.draw(ctx,'player');chronicle.draw(ctx,'player');householdRoles.drawFloor(ctx,'player');homeAspirations.drawWall(ctx,{home:'player'});traditions.drawWall(ctx,'player');functionalHomes.draw(ctx,'player');familyTable.draw(ctx,{home:'player',day:state.day,tick});}
  if(scene==='town'){
   const wrenPose=youngNeighbors.pose();
@@ -2169,13 +2204,18 @@ function drawScene(){if(!W||!H)return;
   if(scene==='home'||scene==='residence')familyTable.drawFront(ctx,{home:scene==='home'?'player':activeResidence,tick});
  }
  if(scene==='grove')HearthGrove.drawFront(ctx,{tick});
- ctx.restore();
+ ctx.restore();endPixelWorld();
  // soft late-afternoon/night vignette never obscures pixel art.
  const hour=state.minute/60;if(hour>=19||hour<6){const alpha=hour>=19?Math.min(.24,(hour-19)*.055):.19;ctx.fillStyle=`rgba(32,48,87,${alpha})`;ctx.fillRect(0,0,W,H)}
  if(talk){const n=NPCS.find(n=>n.id===talk);if(n){const rp=scene==='residence'?residentHomePose(n,roomResidents().findIndex(m=>m.id===n.id)):null;const sx=screenX(rp?.x??n.x),sy=screenY((rp?.y??n.y)-156);$('emote').style.left=sx+'px';$('emote').style.top=sy+'px'}}
  if(modal==='fish'&&$('bobber'))$('bobber').style.left=(((Math.sin(tick*4)+1)/2)*98)+'%';
 }
-function drawName(g,name,x,y){g.font='900 13px monospace';let textW=g.measureText(name).width;fill(g,'#295955',x-textW/2-8,y-14,textW+16,22);fill(g,'#fff7d7',x-textW/2-4,y-11,textW+8,17);g.textAlign='center';g.fillStyle='#3a6551';g.fillText(name,x,y+1);g.textAlign='left'}
+function drawName(g,name,x,y){
+ if(g===lowCtx&&window.HearthPixelFont){ // pixel name tag: dark frame, cream plate, 5x7 letters, snapped to the art grid
+  g.font='12px monospace';const tw=g.measureText(name).width,A=3,bw=Math.round((tw+12)/A)*A,bx=Math.round((x-bw/2)/A)*A,by=Math.round((y-18)/A)*A;
+  fill(g,'#3b2b3a',bx-A,by-A,bw+2*A,27+2*A);fill(g,'#fbf2df',bx,by,bw,27);fill(g,'#e3cba9',bx,by+24,bw,3);
+  g.textAlign='left';g.textBaseline='top';g.fillStyle='#3a5b4b';g.fillText(name,bx+6,by+6);g.textBaseline='alphabetic';return}
+ g.font='900 13px monospace';let textW=g.measureText(name).width;fill(g,'#295955',x-textW/2-8,y-14,textW+16,22);fill(g,'#fff7d7',x-textW/2-4,y-11,textW+8,17);g.textAlign='center';g.fillStyle='#3a6551';g.fillText(name,x,y+1);g.textAlign='left'}
 function resize(){W=Math.max(280,innerWidth);H=Math.max(350,innerHeight);const dpr=devicePixelRatio||1;DPR=dpr>=3?1.5:dpr>=2?2:Math.min(dpr,1.5);canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);canvas.style.width=W+'px';canvas.style.height=H+'px';worldScale=scene==='grove'?clamp(W/530,.69,1.04):scene==='museum'?clamp(W/530,.70,1.04):scene!=='town'?clamp(W/770,.47,.86):clamp(W/530,.69,1.17);
  // v3.2: snap the zoom so one art pixel (3 game units) covers a whole number of screen pixels — keeps pixel art crisp.
  if(window.HearthPixel){const A=HearthPixel.ART,P=Math.max(scene==='town'?2:Math.ceil(2*DPR),Math.round(A*worldScale*DPR));worldScale=P/(A*DPR)}
@@ -3069,7 +3109,7 @@ function menu(){const visiting=scene==='residence';showModal('hub-menu',HUB.page
   {icon:'💾',label:'Save now',note:'Saving also happens on its own',act:'save'},
   {icon:'📤',label:'Export backup',note:'Download a copy of your save',act:'export'},
   {icon:'📥',label:'Import backup',note:'Load a saved copy',act:'import'}])],
- bottom:`<p><strong>How to play</strong><br>Tap the ground to walk. Tap neighbors, homes, the café, stalls, the garden and the pond to interact. The bar at the bottom opens Home, People, Family, Collect and your Journal.</p><p>💚 No accounts, ads or purchases.</p>${showTester()&&window.HearthTester?window.HearthTester.panel(escapeHtml):''}<p class="hub-about" data-act="about-tap">Hearth & Harbor v3.1 · made with care</p>`}))}
+ bottom:`<p><strong>How to play</strong><br>Tap the ground to walk. Tap neighbors, homes, the café, stalls, the garden and the pond to interact. The bar at the bottom opens Home, People, Family, Collect and your Journal.</p><p>💚 No accounts, ads or purchases.</p>${showTester()&&window.HearthTester?window.HearthTester.panel(escapeHtml):''}<p class="hub-about" data-act="about-tap">Hearth & Harbor v3.3 · made with care</p>`}))}
 function openHub(kind){const map={'hub-home':()=>scene==='home'?ownDaybook():goScene('home'),'hub-household':householdHub,'hub-people':people,'hub-family':familyHub,'hub-album':albumHub,'hub-collect':collectHub,'hub-journal':journal,'hub-menu':menu};return (map[kind]||menu)()}
 function style(){const pendingName=$('nameInput')?.value;const outfit=['#f18bb0','#8cb2e5','#e8bc65','#83c5ad','#a29be2','#f2a577'],hair=['#453536','#895b47','#d3a76b','#393546','#b67360','#dba66a'],skin=['#f5dbb3','#eeb892','#c88d63','#8e5943','#5f4033'];
  showModal('style',`<h2>🎀 Make Your Own Villager</h2><p>A little pixel person with a style all their own.</p><label>Your name</label><input id="nameInput" class="input" maxlength="18" value="${escapeHtml(pendingName??state.name)}"/><h3>Outfit</h3><div class="swatches">${outfit.map(s=>`<button class="swatch" style="background:${s}" data-act="set-outfit" data-id="${s}"></button>`).join('')}</div><h3>Hair color</h3><div class="swatches">${hair.map(s=>`<button class="swatch" style="background:${s}" data-act="set-hair" data-id="${s}"></button>`).join('')}</div><h3>Haircut</h3><div class="haircuts">${['Bob','Side-part','Tousled','Ponytail','Buns'].map((n,i)=>`<button data-act="set-style" data-id="${i}" aria-pressed="${state.hairStyle===i}" class="haircut ${state.hairStyle===i?'selected':''}">${n}</button>`).join('')}</div><h3>Skin</h3><div class="swatches">${skin.map(s=>`<button class="swatch" style="background:${s}" data-act="set-skin" data-id="${s}"></button>`).join('')}</div>${btn('Save my look 🌷','save-look')}`)}

@@ -7,7 +7,7 @@ const game=read('game.js'),index=read('index.html'),sw=read('sw.js');
 const env={window:{}};vm.runInNewContext(read('pixel-art-manifest.js'),env);
 const M=env.window.HearthPixelManifest;
 
-test('manifest lists three sheets whose PNG files exist and use 3 game units per art pixel',()=>{
+test('manifest lists the sprite sheets whose PNG files exist and use 3 game units per art pixel',()=>{
  assert.equal(M.art,3);
  for(const [name,sh] of Object.entries(M.sheets)){
   assert.ok(fs.existsSync(path.join(root,sh.src)),sh.src);
@@ -59,7 +59,7 @@ test('character ramp matches the art tools and picks the right sprite for each c
 test('game.js uses the pixel art everywhere with the old art as a fallback',()=>{
  for(const hook of [
   "if(window.HearthPixel?.drawTownGround(g,state.season,tick,state.garden))return;",
-  "if(window.HearthPixel?.drawProp(g,obj))",
+  "const drawn=window.HearthPixel?.drawProp(g,obj,state.season,tick);",
   "if(window.HearthPixel?.drawCharacter(g,lifeSeasons.chapter(o.id)===2?{...o,hair:'#c6b9b2'}:o,x,y,dir,moving,expression,tick))return;",
   "if(window.HearthPixel?.drawRoom(g,state.homeStyle||0))return;",
   "if(window.HearthPixel?.drawFurniture(g,kind,x,y))return;",
@@ -77,10 +77,51 @@ test('zoom snaps so each art pixel covers whole screen pixels, and the camera sn
 test('art loads before game.js and is cached for offline play',()=>{
  const a=index.indexOf('pixel-art-manifest.js'),b=index.indexOf('pixel-art-v32.js'),g=index.indexOf('game.js?v=');
  assert.ok(a>0&&a<b&&b<g);
- for(const f of ['./pixel-art-manifest.js','./pixel-art-v32.js','./assets/art/chars.png','./assets/art/town.png','./assets/art/home.png'])assert.ok(sw.includes("'"+f+"'"),f);
+ for(const f of ['./pixel-art-manifest.js','./pixel-art-v32.js','./pixel-font-v33.js','./pixel-ui-v33.css','./assets/art/chars.png','./assets/art/town.png','./assets/art/town2.png','./assets/art/home.png','./assets/art/ui.png'])assert.ok(sw.includes("'"+f+"'"),f);
 });
 
 test('art is reproducible from source: tools/art builds every sheet',()=>{
  for(const f of ['kit.py','characters.py','town.py','home.py','build.py','preview.py'])assert.ok(fs.existsSync(path.join(root,'tools/art',f)),f);
  assert.match(read('tools/art/build.py'),/pixel-art-manifest\.js/);
+});
+
+test('v3.3: landmarks, nature finds, museum, grove and neighbours’ homes are pixel art',()=>{
+ const T2=M.sheets.town2.frames;
+ for(let k=0;k<4;k++){assert.ok(T2['festivalstand:'+k]);assert.ok(T2['grovegate:'+k])}
+ for(const k of ['tradeboard','projectboard','bugstand','museum'])assert.ok(T2[k],k);
+ for(const k of ['leaf','stone','shell','butterfly','flower','beetle','acorn','mushroom'])assert.ok(T2['find:'+k],k);
+ assert.match(game,/if\(window\.HearthPixel\?\.drawFind\(g,o\.x,o\.y,n\.kind,n\.hue,tick,o\.site\|\|0\)\)return;/);
+ assert.match(read('museum-v251.js'),/if\(window\.HearthPixel\?\.drawMuseum\(c,\{species,donated,tick\}\)\)return;/);
+ assert.match(read('cloverbank-v254.js'),/if\(!window\.HearthPixel\?\.drawGrove\(g,clamp\(season,0,3\),tick\)\)g\.drawImage\(background/);
+ assert.match(game,/if\(!window\.HearthPixel\?\.drawResidenceRoom\(g,String\(state\.residenceThemes\[activeResidence\]\?\?unit\),theme\)\)\{/);
+});
+
+test('v3.3: the whole world renders on one pixel grid, with a pixel typeface for in-world text',()=>{
+ assert.match(game,/const lowCanvas=document\.createElement\('canvas'\),lowCtx=lowCanvas\.getContext\('2d',\{alpha:false\}\)/);
+ assert.match(game,/window\.HearthPixelFont\?\.install\(lowCtx,3\)/);
+ assert.match(game,/if\(!beginPixelWorld\(\)\)\{ctx\.save\(\);/);
+ assert.match(game,/ctx\.restore\(\);endPixelWorld\(\);/);
+ assert.match(game,/function drawScene\(\)\{if\(!W\|\|!H\)return;\n ctx=screenCtx;/,'every frame starts from the screen context, even after an error');
+ assert.match(game,/canvas=\$\('scene'\),screenCtx=canvas\.getContext\('2d',\{alpha:false\}\);let ctx=screenCtx;/);
+ const i=index.indexOf('pixel-font-v33.js'),g=index.indexOf('game.js?v=');assert.ok(i>0&&i<g);
+});
+
+test('pixel font: every glyph has consistent rows and both faces cover letters and digits',()=>{
+ const e={window:{},CanvasRenderingContext2D:function(){}};e.CanvasRenderingContext2D.prototype={fillText(){},strokeText(){},measureText(){return {width:0}}};
+ vm.runInNewContext(read('pixel-font-v33.js'),e);
+ const F=e.window.HearthPixelFont;
+ for(const [ch,rows] of Object.entries(F.glyphs)){const w=rows[0].length;assert.ok(rows.every(r=>r.length===w),'glyph '+ch);assert.ok(rows.length>=1&&rows.length<=8,'height '+ch)}
+ for(const ch of 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789')assert.ok(F.can(ch),ch);
+ assert.equal(F.can('🌱'),false,'emoji fall back to the browser');
+ const src=read('pixel-font-v33.js'),small=src.slice(src.indexOf('const S={'),src.indexOf('};',src.indexOf('const S={')));
+ for(const ch of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789')assert.ok(small.includes(`'${ch}':[`),'small face '+ch);
+});
+
+test('interface skin: pixel frames, pixel icons and square corners load last',()=>{
+ const css=read('pixel-ui-v33.css');
+ assert.ok(index.indexOf('pixel-ui-v33.css')>index.indexOf('hubs-v31.css'),'loaded after every other stylesheet');
+ assert.match(css,/url\(assets\/art\/ui\.png\?v=1\)/);
+ assert.match(css,/#townBtn span\{background-position:0 0\}/);
+ assert.match(css,/\.modal-card \*:not\(\.k-experience\):not\(\.k-experience \*\)\{border-radius:0!important\}/);
+ const png=fs.readFileSync(path.join(root,'assets/art/ui.png'));assert.equal(png.readUInt32BE(16),192,'12 icons x 16px');assert.equal(png.readUInt32BE(20),16);
 });

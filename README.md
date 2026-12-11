@@ -20,6 +20,15 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v3.3: "The Whole Village"
+
+The pixel-art overhaul now covers the whole game:
+
+- **One pixel grid:** the world renders at true art resolution and scales up crisply, so even the smaller feature props share the same pixels.
+- **Pixel typeface:** in-world text (name tags, signs, labels) uses a hand-made pixel font.
+- **Redrawn:** the Festival Plaza stand (one for each season), the Village Trades and Town Projects boards, the Meadow Net stand, the Little Museum building and hall, Cloverbank Grove and its seasonal gate, all eight kinds of nature finds, and all six neighbour-home themes.
+- **Interface:** pixel frames on every panel and button, pixel icons in the bottom bar and the coins and hearts readout, and square pixel corners throughout.
+
 ## What's new in v3.2 — "Real Pixel Art" (first slice)
 
 The game is getting a full art overhaul. Everything is redrawn as real pixel art, crisp on iPhone. Done so far: the whole town ground (grass, paths, plaza, pond and garden, with seasonal colours), all cottages and town buildings, trees, flowers, benches, lamps, fences and the market stall; every character including Poppy, the six neighbours, Pip and Wren (with walking animations in four directions); and the cottage interior with all its furniture. Still to come: the museum, the Grove, festival stands and boards, neighbours' homes, small props, and the menus.
@@ -37,7 +46,7 @@ v3.0.1 also fixed six Pip features whose buttons did nothing, Poppy's Daybook mi
 
 ## Testing on your phone
 
-**Menu → tap "Hearth & Harbor v3.1 · made with care" five times** to show **Tester saves**:
+**Menu → tap "Hearth & Harbor v3.3 · made with care" five times** to show **Tester saves**:
 
 - 🌱 Brand-new game
 - 🏡 Settled in (day 12, friendly with everyone)

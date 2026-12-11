@@ -88,7 +88,7 @@ function sign(g,x,y,text,tint,lit,tick){
  g.restore();
 }
 function draw(g,{season=0,record={},tick=0}={}){
- g.drawImage(background(clamp(season,0,3)),0,0);
+ if(!window.HearthPixel?.drawGrove(g,clamp(season,0,3),tick))g.drawImage(background(clamp(season,0,3)),0,0);
  const done=record.done||[];
  // Interactive props with a modest beacon; collected locations visually change.
  sign(g,423,1035,'BERRY HOLLOW','#e4edb8',!done.includes('berries'),tick);

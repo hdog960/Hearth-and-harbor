@@ -1,4 +1,4 @@
-# Hearth & Harbor — Developer Guide (v3.2)
+# Hearth & Harbor — Developer Guide (v3.3)
 
 This replaces the old `CLAUDE_DEVELOPER_HANDOFF.md` (now in `docs/history/`). It describes the game as it actually is.
 
@@ -55,7 +55,9 @@ All new art is real pixel art, drawn by code in `tools/art/` from one shared pal
 
 Every hook in `game.js` falls back to the older shape-drawn art while the sheets load or if they fail.
 
-**Not converted yet:** the museum, Cloverbank Grove and its gate, the festival stand, the trade, project and bug boards, residence interiors, Pip and Wren's props, festival decorations, the butterfly, and the hub and menu skin.
+**v3.3 additions:** `game.js` draws the whole world into `lowCanvas` (1 px = 1 art pixel) between `beginPixelWorld()` and `endPixelWorld()`, then scales it up by a whole number with a sub-pixel camera offset. `pixel-font-v33.js` replaces `fillText`, `strokeText` and `measureText` on that canvas with a 5x7 face, or a 3x5 face for fonts under 15px. Emoji fall back to the browser's own font. `tools/art/town2.py` holds the landmarks and nature finds. `pixel-art-v32.js` builds the museum hall, the Grove and the six neighbour-home rooms. `pixel-ui-v33.css` (loaded last) gives the interface its pixel frames and icons (`assets/art/ui.png`, from `tools/art/ui.py`).
+
+**Not converted yet:** the cooking mini-game pictures, Pip and Wren's small props, festival decorations, and neighbour activity icons (still emoji). They are pixelated by the shared grid but not hand-drawn.
 
 ## Daily goals
 

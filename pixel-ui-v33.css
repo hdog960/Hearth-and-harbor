@@ -1,0 +1,75 @@
+/* Hearth & Harbor v3.3 — pixel-art interface skin.
+ * Panels and buttons get square, notched "pixel" frames with a dark plum outline (the art's outline colour),
+ * drawn purely with box-shadows in 2px steps (one art pixel on a phone), and the bottom bar uses pixel icons.
+ * Loaded last so it restyles every earlier stylesheet without touching their files. */
+:root{--px:2px;--ink:#3b2b3a;--cream:#fbf2df;--cream2:#f1e0c4;--shade:#dfc6a8;--leaf:#579a57;--leaf2:#3e7a52;--leafhi:#7db862;--rose:#ee8eaf}
+
+/* ---------- frames ---------- */
+.panel,.modal-card,.speech,.hub-head,.hub-card,.hub-person,.hub-goal,.hub-memories li,.hub-steps li,.card,.tester-panel{
+ border-radius:0!important;border:0!important;background:var(--cream)!important;
+ box-shadow:
+  inset 0 calc(var(--px)*-2) 0 var(--shade),inset 0 var(--px) 0 #fffaf0,
+  0 calc(var(--px)*-1) 0 0 var(--ink),0 var(--px) 0 0 var(--ink),calc(var(--px)*-1) 0 0 0 var(--ink),var(--px) 0 0 0 var(--ink),
+  0 calc(var(--px)*3) 0 0 #24413a55!important;
+}
+.hub-head{background:#e9f3d6!important}
+.hub-memories li,.hub-steps li{background:#f6ecd4!important;box-shadow:inset 0 calc(var(--px)*-1) 0 var(--shade),0 calc(var(--px)*-1) 0 0 #c9b28f,0 var(--px) 0 0 #c9b28f,calc(var(--px)*-1) 0 0 0 #c9b28f,var(--px) 0 0 0 #c9b28f!important}
+.modal-card{padding:20px 16px!important;image-rendering:pixelated}
+.modal{backdrop-filter:none!important;background:#24413a88!important}
+
+/* ---------- buttons ---------- */
+.btn,.talk-actions button,.hub-goal button,.hub-person button,.hub-back,.xbtn,.time-btn,.choice,.recipe-card button,.kitchen-panel button{
+ border-radius:0!important;border:0!important;background:var(--leaf)!important;color:#fffbe9!important;
+ box-shadow:inset 0 calc(var(--px)*-2) 0 var(--leaf2),inset 0 var(--px) 0 var(--leafhi),
+  0 calc(var(--px)*-1) 0 0 var(--ink),0 var(--px) 0 0 var(--ink),calc(var(--px)*-1) 0 0 0 var(--ink),var(--px) 0 0 0 var(--ink)!important;
+ text-shadow:0 1px 0 #2d5a47;font-weight:900;
+}
+.btn:active,.talk-actions button:active,.hub-goal button:active,.hub-person button:active,.hub-card:active{transform:translateY(var(--px))}
+.hub-person button.secondary,.hub-back{background:#eef0dc!important;color:#3c6656!important;text-shadow:none;box-shadow:inset 0 calc(var(--px)*-2) 0 #c9d2ae,inset 0 var(--px) 0 #fff,0 calc(var(--px)*-1) 0 0 var(--ink),0 var(--px) 0 0 var(--ink),calc(var(--px)*-1) 0 0 0 var(--ink),var(--px) 0 0 0 var(--ink)!important}
+.xbtn{background:#e3a3a6!important;color:#5a2a35!important;text-shadow:none;width:32px!important;height:32px!important}
+.btn:disabled,.hub-goal button:disabled{opacity:1!important;background:#b9b6a6!important;color:#f4f1e6!important;box-shadow:inset 0 calc(var(--px)*-2) 0 #9c998a,0 calc(var(--px)*-1) 0 0 var(--ink),0 var(--px) 0 0 var(--ink),calc(var(--px)*-1) 0 0 0 var(--ink),var(--px) 0 0 0 var(--ink)!important}
+.hub-card{color:#335c4f!important}
+.hub-card:active{box-shadow:inset 0 var(--px) 0 var(--shade),0 calc(var(--px)*-1) 0 0 var(--ink),0 var(--px) 0 0 var(--ink),calc(var(--px)*-1) 0 0 0 var(--ink),var(--px) 0 0 0 var(--ink)!important}
+.hub-badge{border-radius:0!important;border:0!important;background:var(--rose)!important;box-shadow:0 calc(var(--px)*-1) 0 0 var(--ink),0 var(--px) 0 0 var(--ink),calc(var(--px)*-1) 0 0 0 var(--ink),var(--px) 0 0 0 var(--ink)}
+
+/* ---------- headings & labels ---------- */
+.hub-head h2,.modal-card h2{letter-spacing:.2px}
+.hub-section>h3{font-family:ui-monospace,Menlo,monospace!important;letter-spacing:1px;color:#6b7a60!important}
+.town-label{border-radius:0!important;border:0!important;background:#2d5a47!important;color:#fbf2df!important;text-shadow:none!important;
+ box-shadow:inset 0 calc(var(--px)*-2) 0 #24413a,0 calc(var(--px)*-1) 0 0 var(--ink),0 var(--px) 0 0 var(--ink),calc(var(--px)*-1) 0 0 0 var(--ink),var(--px) 0 0 0 var(--ink),0 calc(var(--px)*3) 0 0 #24413a55!important}
+
+/* ---------- need bars ---------- */
+.vitals i{border-radius:0!important;background:#e3d6b8!important;box-shadow:0 calc(var(--px)*-1) 0 0 var(--ink),0 var(--px) 0 0 var(--ink),calc(var(--px)*-1) 0 0 0 var(--ink),var(--px) 0 0 0 var(--ink)!important;height:8px!important;overflow:hidden}
+.vitals i b{border-radius:0!important;background:var(--leafhi)!important;box-shadow:inset 0 calc(var(--px)*-2) 0 var(--leaf)!important}
+.hub-goal i{border-radius:0!important;box-shadow:0 calc(var(--px)*-1) 0 0 var(--ink),0 var(--px) 0 0 var(--ink),calc(var(--px)*-1) 0 0 0 var(--ink),var(--px) 0 0 0 var(--ink)}
+.hub-goal i u{background:var(--leafhi)!important}
+
+/* ---------- pixel icons (assets/art/ui.png: 16px cells) ---------- */
+.nav button span,.brand-mark,.status-name>span{font-size:0!important;width:32px;height:32px;display:block;margin:0 auto;
+ background:url(assets/art/ui.png?v=1) no-repeat;background-size:384px 32px;image-rendering:pixelated;text-shadow:none!important}
+#townBtn span{background-position:0 0}#homeBtn span{background-position:-32px 0}#peopleBtn span{background-position:-64px 0}
+#decorateBtn span{background-position:-96px 0}#styleBtn span{background-position:-128px 0}#journalBtn span{background-position:-160px 0}#menuBtn span{background-position:-192px 0}
+.brand-mark{background-position:-270px 0;width:30px;height:30px;background-size:360px 30px}
+.status-name>span{background-position:-216px 0;width:24px;height:24px;background-size:288px 24px;margin:0}
+.nav button{border-radius:0!important}
+.nav button.active{background:#cfe8b4!important;box-shadow:inset 0 calc(var(--px)*-2) 0 #9bc57e,0 0 0 var(--px) var(--ink)!important}
+.nav small{font-family:ui-monospace,Menlo,monospace;font-weight:900;font-size:9px!important;letter-spacing:.3px}
+.money{font-size:0!important}
+.money b{font-size:14px!important}
+.money::before,.money i{content:'';display:inline-block;width:22px;height:22px;background:url(assets/art/ui.png?v=1) no-repeat;background-size:264px 22px;image-rendering:pixelated;vertical-align:middle;font-size:0!important;margin-right:4px}
+.money::before{background-position:-154px 0}
+.money i{background-position:-176px 0;margin-left:9px}
+.time-btn{font-family:ui-monospace,Menlo,monospace;font-size:11px!important;min-width:36px!important}
+
+/* ---------- every feature screen: square pixel buttons and cards, keeping each module's own colours ---------- */
+.modal-card button:not(.hub-card):not(.xbtn):not(.btn),.speech button,.placement-hint button,.furniture-actions button{
+ border-radius:0!important;
+ box-shadow:inset 0 calc(var(--px)*-2) 0 #0000002a,inset 0 var(--px) 0 #ffffff55,
+  0 calc(var(--px)*-1) 0 0 var(--ink),0 var(--px) 0 0 var(--ink),calc(var(--px)*-1) 0 0 0 var(--ink),var(--px) 0 0 0 var(--ink)!important;
+ border-color:transparent!important;
+}
+.modal-card button:not(.hub-card):not(.xbtn):disabled{filter:saturate(.35);opacity:.8}
+.modal-card *:not(.k-experience):not(.k-experience *){border-radius:0!important}
+.modal-card input[type="checkbox"]{border-radius:0}
+.modal-card [class*="bar"],.modal-card progress,.modal-card meter{border-radius:0!important}
+#toast,.toast,.emote{border-radius:0!important}
