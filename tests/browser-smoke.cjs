@@ -51,6 +51,12 @@ const fail=[];const check=(ok,msg)=>{console.log((ok?'  ✓ ':'  ✗ ')+msg);if(
   }
  }
  check(errors.length===0,'no script errors while tapping hub cards');
+ // v3.7: mini-games draw at pixel resolution and snap colours after each frame
+ const mg=await page.evaluate(async()=>{document.getElementById('closeModal').click();HearthDebug.handleAction('fish-guide','');await new Promise(r=>setTimeout(r,150));
+  document.querySelector('[data-fish="start"]')?.click();await new Promise(r=>setTimeout(r,700));
+  const c=document.getElementById('fishingCanvas');if(!c)return {missing:true};const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,set=new Set();
+  for(let i=0;i<d.length;i+=4)set.add(d[i]<<16|d[i+1]<<8|d[i+2]);document.getElementById('closeModal').click();return {w:c.width,colors:set.size}});
+ check(mg.w===127&&mg.colors>3&&mg.colors<64,'fishing draws at pixel resolution in its own colours ('+JSON.stringify(mg)+')');
  // v3.6: emoji in menus become pixel icons; the status bar and inputs are left alone
  const emo=await page.evaluate(async()=>{document.getElementById('closeModal').click();HearthDebug.handleAction('hub-collect','');await new Promise(r=>setTimeout(r,200));
   const px=[...document.querySelectorAll('#modalContent hh-px')];

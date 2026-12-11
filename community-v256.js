@@ -63,7 +63,7 @@ function setup(api){
   const m=moment(id);if(!m||!festivalOpen()){board();return;}
   stop();session={spec:m,day:state().day,round:0,hits:0,started:performance.now(),closed:false};
   showModal('community-game','<div class="hcm-ui hcm-game"><div class="hcm-eyebrow">'+PEOPLE[id]+' · '+m.title.toUpperCase()+'</div><h2>'+m.symbol+' Let’s make something together</h2><p id="hcmDirections"></p><canvas id="hcmCanvas" width="360" height="286" aria-label="Festival resident mini game"></canvas><div class="hcm-buttons" id="hcmButtons"></div><div id="hcmCounter" class="hcm-count" aria-live="polite"></div><button class="hcm-light" data-act="comm-exit">Stop this activity</button></div>');
-  const c=document.getElementById('hcmCanvas');
+  const c=document.getElementById('hcmCanvas');window.HearthPixelCanvas?.make(c,360,286);
   c.addEventListener('pointerdown',e=>{if(!session)return;e.preventDefault();const b=c.getBoundingClientRect(),x=(e.clientX-b.left)*360/b.width,y=(e.clientY-b.top)*286/b.height;tap(x,y)});
   refresh();
   raf=requestAnimationFrame(loop);
@@ -135,7 +135,7 @@ function setup(api){
  }
  function loop(){
   if(!session||session.closed)return;
-  draw();raf=requestAnimationFrame(loop);
+  draw();window.HearthPixelCanvas?.finish(document.getElementById('hcmCanvas'));raf=requestAnimationFrame(loop);
  }
  function draw(){
   const s=session,c=document.getElementById('hcmCanvas');if(!s||!c)return;

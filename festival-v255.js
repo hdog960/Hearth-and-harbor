@@ -45,7 +45,7 @@ function setup(api){
   const s=now(),kind=s.season;
   session={kind,round:0,good:0,flowers:[],started:performance.now(),closed:false,selection:0};
   showModal('festival-game','<div class="hf-ui hf-play"><div class="hf-kicker">'+['SPRING · PETAL PARADE','SUMMER · LANTERN TIDE','AUTUMN · HARVEST HOME','WINTER · WISHLIGHTS'][kind]+'</div><h2>'+THEMES[kind].icon+' '+THEMES[kind].name+'</h2><p id="hfInstruction"></p><canvas id="hfCanvas" width="360" height="310" aria-label="Illustrated festival activity"></canvas><div id="hfControls" class="hf-controls"></div><p id="hfProgress" class="hf-progress" aria-live="polite"></p><button class="hf-back" data-act="festival-exit">Leave the activity</button></div>');
-  const c=document.getElementById('hfCanvas');
+  const c=document.getElementById('hfCanvas');window.HearthPixelCanvas?.make(c,360,310);
   c.addEventListener('pointerdown',e=>{if(!session||session.closed)return;e.preventDefault();const b=c.getBoundingClientRect(),x=(e.clientX-b.left)*360/b.width,y=(e.clientY-b.top)*310/b.height;tap(x,y);});
   updatePlay();
   frame=requestAnimationFrame(loop);
@@ -117,7 +117,7 @@ function setup(api){
  }
  function loop(){
   if(!session||session.closed)return;
-  draw();frame=requestAnimationFrame(loop);
+  draw();window.HearthPixelCanvas?.finish(document.getElementById('hfCanvas'));frame=requestAnimationFrame(loop);
  }
  function draw(){
   const s=session,el=document.getElementById('hfCanvas');if(!s||!el)return;

@@ -70,7 +70,7 @@ function setup(api){
   if(!f||!available().includes(f)){notify('That fish visits during another season.');return overview()}
   stop();const relaxed=cozy(),now=performance.now();
   showModal('fishing-game','<div class="fishing-ui fishing-playing"><div class="fishing-eyebrow">THE POND • '+esc(f.name.toUpperCase())+'</div><h2 id="fishingTitle">Cast your line!</h2><p id="fishingHelp">Tap the water to aim your bobber near the moving shadow, then cast.</p><div class="fishing-hud"><span id="fishingStage">1 / 3 · CAST</span><span id="fishingClock">No rush</span></div><div class="fishing-water"><canvas id="fishingCanvas" width="760" height="660" aria-label="Illustrated pond fishing game. Tap water to aim."></canvas></div><div class="fishing-gauge" id="fishingGauge" hidden><div id="fishingTension"></div></div><div class="fishing-action"><button class="fishing-primary" id="fishingDo">🎣 Cast line</button><button class="fishing-muted" id="fishingBack">Back</button></div><p class="fishing-message" id="fishingMessage" aria-live="polite">No penalties for trying again.</p></div>');
-  const cv=$('fishingCanvas'),g=cv.getContext('2d');
+  const cv=$('fishingCanvas');window.HearthPixelCanvas?.make(cv,380,330,{base:2});const g=cv.getContext('2d');
   const s={fish:f,canvas:cv,g,phase:'cast',relaxed,last:now,time:0,phaseTime:0,aim:185,shadow:185,bobber:185,castQuality:0,hookWindow:0,biteAt:1.2,progress:0,tension:33,holding:false,brokenTime:0,lastTap:0,closed:false,eff:0};
   session=s;cv.style.touchAction='none';
   function coordinate(e){const r=cv.getBoundingClientRect();return Math.max(28,Math.min(352,(e.clientX-r.left)*380/r.width))}
@@ -156,7 +156,7 @@ function setup(api){
     $('fishingStage').textContent='3 / 3 · '+Math.floor(s.progress)+'% REELED';
     checkReel(s);
    }
-   paint(s);
+   paint(s);window.HearthPixelCanvas?.finish(s.canvas);
   }
   if(!s.closed)frame=requestAnimationFrame(t=>loop(s,t));
  }
