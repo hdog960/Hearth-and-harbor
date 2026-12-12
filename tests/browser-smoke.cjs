@@ -85,7 +85,7 @@ const fail=[];const check=(ok,msg)=>{console.log((ok?'  ✓ ':'  ✗ ')+msg);if(
  await page.evaluate(()=>{document.getElementById('closeModal').click();document.getElementById('talkClose')?.click();HearthDebug.goScene('town')});
  sceneErrors.length=0;
  for(const [x,y] of [[597,654],[1100,900],[900,1200],[400,1000],[1250,700],[700,420],[300,600]]){await page.evaluate(([x,y])=>{HearthDebug.player.x=x;HearthDebug.player.y=y},[x,y]);await settle(1200)}
- for(const sc of ['home','town','museum','town','grove','hollow','grove','brook','grove','lookout','grove','town']){await page.evaluate(sc=>HearthDebug.goScene(sc),sc);await settle(900)}
+ for(const sc of ['home','town','museum','town','grove','wilds','grove','town']){await page.evaluate(sc=>HearthDebug.goScene(sc),sc);await settle(900)}
  check(sceneErrors.length===0,'no scene errors walking the late-game town and scenes'+(sceneErrors.length?': '+[...new Set(sceneErrors)].slice(0,3).join(' | '):''));
  await page.evaluate(()=>HearthDebug.handleAction('tester-restore',''));await settle(500);
  // v4.0: the one-time fresh start moves an old save aside, and the Menu can bring it back.

@@ -20,6 +20,16 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v4.6: "The Wild Loop"
+
+- **One big Wilds that wraps around the grove.** The three grove signs now open onto different sides of one large horseshoe of wild country: Berry Hollow onto the west woods, Sunbeam Lookout onto the heights across the top, Whispering Brook onto the river valley down the east side. You can walk the whole way round, and you leave by the sign you came in through.
+- **Moss, the wanderer** camps on the heights (8am–8pm). Moss buys your stones, dug-up relics and firefly jars, and sells rare seeds: **Moonmelon**, **Starberry** and **Sunpetal**. These only grow from seeds in your seed tin.
+- **Buried treasure.** Three dig spots turn up somewhere on the loop each day. They hold coins, old relics for your Wilds Journal, rare seeds or pretty stones.
+- **Wishing well.** Toss in 5 coins once a day for a blessing: crops grow an extra night, double berries, or a little fortune on your doorstep tomorrow.
+- **Fireflies after dark.** Catch them in jars, and watch them glow.
+- **Campfire** for roasting berries, bread or a fish; a **quiet fishing bend** on the river; and the **postcard easel** on the heights.
+- Everything from before is still out there: berry bushes, herbs, the honey oak, the fairy ring, the skipping rock, shallows, river critters, the spyglass, the bench and wildflowers.
+
 ## What's new in v4.5: "Kitchen & Café"
 
 - **Cooking is a skill game now.** Every recipe step is a short pixel-art game: slice when the line passes under the knife, stir in steady circles (too fast splashes!), flip at the golden moment, hold the heat in the zone while baking, tap to the rhythm when kneading or cracking eggs, pour right to the line, place toppings as they sparkle, and thread skewers in order. How well you play decides the dish's stars, just like before.

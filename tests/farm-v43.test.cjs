@@ -10,8 +10,8 @@ function world(){
  const night=()=>{s.day++;farm.nextDay()};
  return {F,s,farm,notes,tasks,night};
 }
-test('ten seasonal crops: food goes to the pantry, flowers and pumpkins sell',()=>{
- const {F}=world();assert.equal(Object.keys(F.CROPS).length,10);
+test('ten seasonal crops plus three rare ones from the Wilds: food goes to the pantry, flowers and pumpkins sell',()=>{
+ const {F}=world();assert.equal(Object.values(F.CROPS).filter(c=>!c.rare).length,10);assert.equal(Object.values(F.CROPS).filter(c=>c.rare).length,3);
  for(const s of [0,1,2,3])assert.ok(Object.values(F.CROPS).filter(c=>c.seasons.includes(s)).length>=2,'at least two crops every season');
  for(const c of Object.values(F.CROPS))assert.ok(!!c.give!==!!c.sell,'each crop either feeds the pantry or sells');
 });
@@ -35,4 +35,12 @@ test('the garden is wired into the game, the town beds and the guide',()=>{
  assert.ok(game.includes('res.farm=window.HearthFarm?window.HearthFarm.clean(raw.farm):raw.farm;'));
  assert.ok(read('pixel-art-v32.js').includes("if(garden&&garden.farm)return;// v4.3: crops are drawn by farm-v43.js"));
  assert.ok(read('guide-v40.js').includes("done:s=>(s.farm?.planted||0)>0||(s.quests?.garden||0)>0"));
+});
+test('v4.6: rare seeds come from your seed tin, grow, and the green-thumb wish adds a night',()=>{
+ const w=world();w.farm.handle('farm-plant','0:moonmelon');assert.equal(w.s.garden[0],0,'no seed, no planting');assert.equal(w.s.coins,200);
+ w.farm.addSeed('moonmelon',1);w.farm.addSeed('carrot',5);assert.deepEqual(JSON.parse(JSON.stringify(w.farm.state().seeds)),{moonmelon:1});
+ w.farm.handle('farm-plant','0:moonmelon');assert.equal(w.s.coins,200,'rare seeds are not bought with coins here');assert.ok(!w.farm.state().seeds.moonmelon);
+ w.farm.handle('farm-water','0');w.night();assert.equal(w.farm.growExtra(),1);
+ for(let i=0;i<3;i++){w.farm.handle('farm-water','0');w.night()}
+ const before=w.s.coins;w.farm.handle('farm-harvest','0');assert.ok(w.s.coins>=before+120,'moonmelons sell well');
 });

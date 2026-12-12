@@ -112,7 +112,7 @@ function setup(api){
  function startFish(){api.closeModal();buddy=true;api.goFish();api.notify('🎣 Pip skips along beside you to Lily Pond.')}
  function onCatch(){if(!buddy)return;buddy=false;const msg=gain('fish',13);setTimeout(()=>api.showResult('🎣','We caught one!','Pip squeals and does a little dance. “Can we name it? I’m naming it Bubbles.”'+msg),600)}
  // ------------------------------------------------ walking together
- function companionActive(){return awake()&&(buddy||S().walk)&&!seek&&['town','grove','hollow','brook','lookout'].includes(api.scene())}
+ function companionActive(){return awake()&&(buddy||S().walk)&&!seek&&['town','grove','wilds'].includes(api.scene())}
  function update(dt){
   if(seek){if(api.scene()!=='town'){seek=null;hideChip();return}
    if(seek.count>0){seek.count-=dt;updateChip();return}

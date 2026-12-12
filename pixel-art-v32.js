@@ -464,6 +464,7 @@ function drawLighting(g,{minute=720,scene='town',objects=[],lowCanvas=null}={}){
  if(glow>.02&&!indoor){
   g.save();
   for(const o of objects){
+   if(o.type==='firefly'){g.globalCompositeOperation='lighter';stepGlow(g,o.x,o.y,4,'255,240,140',.3*glow);stepGlow(g,o.x,o.y,2,'255,250,200',.7*glow);continue}
    if(o.type==='lamp'){g.globalCompositeOperation='lighter';stepGlow(g,o.x,o.y-96,13,'255,190,110',.10*glow);stepGlow(g,o.x,o.y-96,8,'255,205,130',.16*glow);stepGlow(g,o.x,o.y-96,3,'255,236,180',.5*glow);
     g.globalCompositeOperation='source-over';g.fillStyle=`rgba(251,234,184,${glow})`;g.fillRect(snap(o.x-9),snap(o.y-105),15,18)}
    const w=WIN[o.type];if(w){g.globalCompositeOperation='source-over';g.fillStyle=`rgba(246,214,138,${.92*glow})`;
