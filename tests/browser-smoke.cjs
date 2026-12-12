@@ -51,6 +51,11 @@ const fail=[];const check=(ok,msg)=>{console.log((ok?'  ✓ ':'  ✗ ')+msg);if(
   }
  }
  check(errors.length===0,'no script errors while tapping hub cards');
+ // v3.9: kitchen pictures become pixel art behind the still-touchable SVG
+ const kit=await page.evaluate(async()=>{document.getElementById('closeModal').click();HearthDebug.handleAction('cook-book','');await new Promise(r=>setTimeout(r,900));
+  const svgs=[...document.querySelectorAll('#modalContent svg.k-art-svg')],cvs=[...document.querySelectorAll('#modalContent canvas.hh-svg-px')];
+  const r={svgs:svgs.length,canvases:cvs.length,hidden:svgs.filter(s=>getComputedStyle(s).opacity==='0').length,visible:cvs.filter(c=>c.style.visibility==='visible').length};document.getElementById('closeModal').click();return r});
+ check(kit.svgs>0&&kit.canvases===kit.svgs&&kit.hidden===kit.svgs&&kit.visible===kit.svgs,'kitchen pictures show as pixel art ('+JSON.stringify(kit)+')');
  // v3.8: the pixel font loads from the game's own files
  const font=await page.evaluate(async()=>{await document.fonts.load('20px "Hearth Pixel"');return document.fonts.check('20px "Hearth Pixel"')});
  check(font,'the Hearth Pixel font loads');

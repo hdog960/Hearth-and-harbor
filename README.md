@@ -20,6 +20,10 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v3.9: "Pixel Kitchen"
+
+- **The kitchen in pixel art:** the recipe book's plated dishes and every cooking stage (whisking, flipping, chopping and more) are now shown as pixel art in their own colours, animated in a gentle pixel-art step. Cooking plays exactly as before.
+
 ## What's new in v3.8: "Pixel Letters"
 
 - **Pixel lettering:** titles, small labels and the messages that pop up in the village now use a pixel font built from the same letters as the village signs. Longer descriptions stay in the regular typeface so they're easy to read.
@@ -69,7 +73,7 @@ v3.0.1 also fixed six Pip features whose buttons did nothing, Poppy's Daybook mi
 
 ## Testing on your phone
 
-**Menu → tap "Hearth & Harbor v3.8 · made with care" five times** to show **Tester saves**:
+**Menu → tap "Hearth & Harbor v3.9 · made with care" five times** to show **Tester saves**:
 
 - 🌱 Brand-new game
 - 🏡 Settled in (day 12, friendly with everyone)
