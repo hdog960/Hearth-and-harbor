@@ -20,6 +20,16 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v4.2: "Cloverbank Wilds"
+
+The three signs in Cloverbank Grove now lead to real places:
+
+- **Berry Hollow:** eight berry bushes that refill every day. Pick the ripe ones before the robin does (berries go into your pantry for fruit salad, pancakes and tarts). Gather wild herbs, take honey from the old oak, and look out for a fairy ring on lucky days.
+- **Whispering Brook:** skip stones from the flat rock: set the angle, hold for power, chase your best. Search the shallows for seven kinds of pretty stones, and spot frogs, crayfish, kingfishers and dragonflies.
+- **Sunbeam Lookout:** look through the spyglass over the valley and spot twelve animals. Different ones come out at different times of day and seasons, and a few are rare. Rest on the sunny bench or pick a posy.
+- **Wilds Journal** in Collect keeps track of everything you've found.
+- The grove's view now stops at the edge of the map, so no dark band shows at the top.
+
 ## What's new in v4.1: "Small Comforts"
 
 - **Naps in bed:** resting at home now tucks Poppy into bed, eyes closed, with little Zs drifting up.

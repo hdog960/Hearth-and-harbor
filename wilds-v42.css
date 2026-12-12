@@ -1,0 +1,12 @@
+/* Hearth & Harbor v4.2 — Cloverbank Wilds games and journal. */
+.wg{display:flex;flex-direction:column;gap:10px}
+.wg-head small{display:block;font-family:var(--pixel-type,monospace);font-size:10px;color:#7a6a58;text-transform:uppercase}
+.wg-head h2{margin:4px 0 2px}
+.wg-head p{margin:0;font-size:13px;line-height:1.4;color:#5d4f45;min-height:36px}
+.wg-canvas{display:block;width:100%;aspect-ratio:360/300;image-rendering:pixelated;touch-action:none;user-select:none;-webkit-user-select:none;
+ box-shadow:0 -3px 0 #3b2b3a,0 3px 0 #3b2b3a,-3px 0 0 #3b2b3a,3px 0 0 #3b2b3a;background:#b5def0}
+.wg-bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wg-bar span{font-family:var(--pixel-type,monospace);font-size:10px;color:#3b2b3a}
+.wg-bar button{padding:8px 14px}
+.wj-stats{font-size:13px;color:#5d4f45;text-align:center;margin:8px 0}
+.wj-missing{opacity:.55}
