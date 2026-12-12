@@ -137,4 +137,5 @@ window.HearthKitchen=class HearthKitchen{
  abandon(){this.session=null;this.craft=null;this.a.notify('Cooking stopped. The ingredients were already used.');this.openBook();}
  handle(action,id){switch(action){case 'cook-book':return this.openBook();case 'cook-market':return this.market();case 'cook-buy':return this.buy(id);case 'cook-start':return this.begin(id);case 'cook-tap':return this.tap();case 'cook-craft':return this.craftAction(id);case 'cook-eat':return this.eat(id);case 'cook-serve':return this.serve(id);case 'cook-table':return this.a.openFamilyTable();case 'cook-abandon':return this.abandon();case 'cook-relax':this.st.relaxed=!!document.getElementById('kRelax')?.checked;this.a.save();this.openBook();this.a.notify(this.st.relaxed?'Relaxed cooking is on.':'Timing challenge is on.');return;}}
 };
+window.HearthKitchen.RECIPES=RECIPES;window.HearthKitchen.STEP=STEP;// v4.5: read by kitchen-play-v45.js
 })();

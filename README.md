@@ -20,6 +20,11 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v4.5: "Kitchen & Café"
+
+- **Cooking is a skill game now.** Every recipe step is a short pixel-art game: slice when the line passes under the knife, stir in steady circles (too fast splashes!), flip at the golden moment, hold the heat in the zone while baking, tap to the rhythm when kneading or cracking eggs, pour right to the line, place toppings as they sparkle, and thread skewers in order. How well you play decides the dish's stars, just like before.
+- **The café is a real rush.** Customers queue with orders. Tap items onto the tray, tap the customer, and serve quickly for tips. Your first shift each day pays a wage plus your sales and tips.
+
 ## What's new in v4.4: "Pip, For Real"
 
 Time with Pip is now something you play:

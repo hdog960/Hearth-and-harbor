@@ -67,8 +67,10 @@ function setup(api){
   d.plots.push(i);
   return true; // game.js owns its established garden payout and save call
  }
- const moneyText=()=>paidToday()?'✓ Today’s paid shift is complete. Practice remains free.':'Earn 45 coins and complete real service for three customers.';
+ const moneyText=()=>paidToday()?'✓ Today’s paid shift is complete. Practice remains free.':'Today’s paid shift: a wage plus your sales and tips.';
  function start(){
+  // v4.5: the shift is now a real order rush (kitchen-play-v45.js); pay and records stay here
+  if(window.HearthKitchenPlay){const paid=!paidToday();return window.HearthKitchenPlay.cafeRush({showModal,paid,done:res=>rushDone(res,paid)})}
   if(session)return render();
   session={day:state().day,orders:orders(state().day),index:0,step:'pastry',prepared:[],mistakes:0};
   render();
@@ -143,9 +145,18 @@ function setup(api){
   notify(paid?'Shift finished! +45 coins and a new café memory.':'Wonderful practice! Your paid shift is already complete today.');
   showModal('cafe24-result','<div class="hc24 hc24-result"><div class="hc24-eyebrow">HONEYBUN CAFÉ · SERVICE COMPLETE</div><span aria-hidden="true">✿</span><h2>Three happy customers!</h2><p>Mabel and friends will remember your warm welcome. Every tray you prepared helped the café feel a little more like home.</p><strong>'+('★'.repeat(rating))+('☆'.repeat(3-rating))+'</strong><div class="hc24-pay">'+(paid?'🪙 +45 · Fun +9 · Energy −13 · Work quest +1':'✦ Practice shift — no extra coins or need rewards')+'</div><button data-act="cafe24-menu">Back to Honeybun Café</button></div>');
  }
+ function rushDone(res,paid){
+  if(!res)return cafe();
+  const r=record(),rating=res.served>=9?3:res.served>=5?2:1;let pay=0;
+  if(paid){r.shiftDay=state().day;r.shifts=clamp(r.shifts+1,0,9999);r.memories.push({day:state().day,stars:rating});r.memories=r.memories.slice(-24);
+   pay=15+res.earned+res.tips;state().coins=clamp((state().coins||0)+pay,0,1000000);
+   state().needs.energy=clamp((state().needs.energy||0)-13,0,100);state().needs.fun=clamp((state().needs.fun||0)+9,0,100);api.onPaidShift?.()}
+  r.best=Math.max(r.best,rating);save();updateUI();
+  showModal('cafe24-result','<div class="hc24 hc24-result"><div class="hc24-eyebrow">HONEYBUN CAFÉ · SHIFT COMPLETE</div><h2>'+res.served+' happy customer'+(res.served===1?'':'s')+'!</h2><p>'+(rating===3?'Oliver is beaming. “Best rush we’ve had all season!”':rating===2?'Oliver gives you a floury thumbs-up. “Nicely done!”':'“Busy one, huh? You’ll get the hang of it.”')+'</p><strong>'+('★'.repeat(rating))+('☆'.repeat(3-rating))+'</strong><div class="hc24-pay">'+(paid?'🪙 +'+pay+' (15 wage + '+res.earned+' sales + '+res.tips+' tips)':'✦ Practice shift. Your paid shift is already done today.')+'</div><button class="btn" data-act="cafe24-start">Another round</button> <button class="btn" data-act="welcome-done">Done</button></div>');
+ }
  function cafe(){
   session=null;
-  showModal('cafe','<h2>🥐 Honeybun Café</h2><p>Oliver’s little bakery serves real neighbors. Complete a three-guest service shift, pairing the right pastries and drinks in a tactile serving minigame.</p><div class="hc24-status"><b>'+moneyText()+'</b><small>'+record().shifts+' paid shifts completed · best: '+('★'.repeat(record().best||0))+'</small></div><button class="btn" data-act="cafe24-start">'+(paidToday()?'Practice serving neighbors':'Begin today’s paid café shift · 🪙 45')+'</button><button class="btn" data-act="trade-oliver">Wrap a cooked plate for Oliver</button><button class="btn" data-act="eat">Have a treat (10 🪙)</button>');
+  showModal('cafe','<h2>🥐 Honeybun Café</h2><p>Oliver’s little bakery serves real neighbors. Help Oliver through the morning rush: take orders, fill the tray, and serve quickly for tips. Your first shift each day is paid.</p><div class="hc24-status"><b>'+moneyText()+'</b><small>'+record().shifts+' paid shifts completed · best: '+('★'.repeat(record().best||0))+'</small></div><button class="btn" data-act="cafe24-start">'+(paidToday()?'Practice the rush':'Start today’s paid shift')+'</button><button class="btn" data-act="trade-oliver">Wrap a cooked plate for Oliver</button><button class="btn" data-act="eat">Have a treat (10 🪙)</button>');
  }
  function cancel(){session=null;cafe()}
  function handle(action,id){

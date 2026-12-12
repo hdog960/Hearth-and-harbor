@@ -1,0 +1,4 @@
+/* Hearth & Harbor v4.5 — cooking step games. */
+.kp-dots{display:flex;gap:6px;margin:6px 0 2px}
+.kp-dots span{width:22px;height:6px;background:#e6d9c4;box-shadow:0 0 0 2px #c9b28f}
+.kp-dots span.done{background:#579a57}.kp-dots span.now{background:#f2c14e}
