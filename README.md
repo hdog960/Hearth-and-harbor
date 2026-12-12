@@ -20,6 +20,17 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v4.4: "Pip, For Real"
+
+Time with Pip is now something you play:
+
+- **Tap Pip** for a simple card: what Pip has to say, a 10-heart bond meter, today's wish, and three games.
+- **Hide and seek** in the real village: Pip hides behind a tree, stall or bench. A warmer/colder chip and the odd giggle help you find them.
+- **Fly a kite:** hold to lift, let go to drop. Keep the kite in the drifting breeze and catch sparkles.
+- **Go fishing together:** Pip walks with you to the pond, and the catch you make together counts big for your bond.
+- **Milestones you can see:** at 2 hearts Pip can walk with you anywhere outdoors; at 3, Pip leaves you a little gift each morning; at 5, you can offer Pip a home; at 7, Pip waters your garden every morning; at 10, best friends.
+- The old pick-a-sentence activities and their extra conversation options are gone.
+
 ## What's new in v4.3: "A Garden With a Point"
 
 - **Real crops:** ten seasonal crops (herbs, carrots, onions, potatoes, strawberries, tulips, sunflowers, pumpkins, snowdrops and winter greens), each in its own season.

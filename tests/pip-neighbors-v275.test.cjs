@@ -189,7 +189,7 @@ test('mobile asset order, offline cache, menu and actual world update are wired'
  assert.match(html,/v=2\.8\.3/);assert.match(sw,/hearth-harbor-v283-family-seasons/);
  assert.match(css,/:focus-visible/);assert.match(css,/@media\(max-width:380px\)/);
  assert.match(game,/littleSprouts\.advance\(dt\)/);assert.match(game,/getAdults:\(\)=>NPCS\.map/);
- assert.match(game,/Invite Pip to learn together/);assert.match(game,/pn275-direct/);
+ /* v4.4: Pip’s play card replaced this menu entry */assert.match(game,/pn275-direct/);
  assert.match(little,/neighbors\.page\(\)/);assert.match(little,/neighbors\.escortPose\(\)/);
  assert.match(game,/const SAVE='hearth-harbor-save-v1'/);
 });

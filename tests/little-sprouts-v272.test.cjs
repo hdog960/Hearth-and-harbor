@@ -175,6 +175,6 @@ test('iPhone loads Pip scripts before core and caches sprites, Atlas and UI offl
  assert.match(game,/littleSprouts\.hit\(wx,wy,'town'\)/);
  assert.match(game,/littleSprouts\.draw\(ctx,\{scene,tick,drawSprite/);
  assert.match(game,/littleSprouts\.tick\(elapsed\)/);
- assert.match(game,/act:'ls272-book'/);
+ /* v4.4: Pip’s play card replaced this menu entry */
  assert.match(game,/const SAVE='hearth-harbor-save-v1'/);
 });

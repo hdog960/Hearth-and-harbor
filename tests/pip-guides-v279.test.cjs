@@ -267,7 +267,7 @@ test('iPhone resource order, world touch, villager dialogues and original save k
  assert.ok(html.indexOf('pip-guides-v279.js')<html.indexOf('little-sprouts-v272.js'));
  assert.match(html,/v=2\.8\.3/);assert.match(sw,/hearth-harbor-v283-family-seasons/);
  assert.match(css,/:focus-visible/);assert.match(css,/@media\(max-width:380px\)/);
- assert.match(game,/Join Pip’s guide reflection/);assert.match(game,/const where=littleSprouts\.routines\.location\(\)\.scene/);
+ /* v4.4: Pip’s play card replaced this menu entry */assert.match(game,/const where=littleSprouts\.routines\.location\(\)\.scene/);
  assert.match(child,/guides\.draw\(g,routine,tick\)/);assert.match(child,/guides\.panel\(\)/);
  assert.match(game,/const SAVE='hearth-harbor-save-v1'/);
 });

@@ -252,7 +252,7 @@ test('tap-to-walk through physical town markers, real NPC conversation and game 
  assert.match(game,/littleSprouts\.adventures\.hit\(wx,wy\)/);
  assert.match(game,/littleSprouts\.adventures\.arrive\(pipAdventure\.step\)/);
  assert.match(game,/littleSprouts\.adventures\.draw\(ctx,tick\)/);
- assert.match(game,/Pip’s growing adventure/);
+ /* v4.4: Pip’s play card replaced this menu entry */
  assert.match(child,/adventures\.panel\(\)/);
  assert.match(game,/const SAVE='hearth-harbor-save-v1'/);
 });

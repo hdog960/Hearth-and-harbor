@@ -135,6 +135,7 @@ function cleanSave(raw){
  res.guide=window.HearthGuide?window.HearthGuide.clean(raw.guide):raw.guide;
  res.wilds=window.HearthWilds?window.HearthWilds.clean(raw.wilds):raw.wilds;
  res.farm=window.HearthFarm?window.HearthFarm.clean(raw.farm):raw.farm;
+ res.pipPlay=window.HearthPipPlay?window.HearthPipPlay.clean(raw.pipPlay):raw.pipPlay;
  return res;
 }
 let state=DEF();
@@ -168,6 +169,7 @@ try{state=cleanSave(JSON.parse(localStorage.getItem(SAVE)||'{}')||{})}catch(e){s
 function save(){try{localStorage.setItem(SAVE,JSON.stringify(state))}catch(e){}};
 function notify(message){$('toast').textContent=message;$('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),2900)}
 function drawBar(id,v){$(id).style.width=clamp(v,0,100)+'%';$(id).style.background=v<25?'#ef7e79':v<50?'#e7ba65':'#67bd88'}
+var pipPlay=null;// v4.4 Pip, for real
 var farm=null;// v4.3 the garden
 var wilds=null;// v4.2 Cloverbank Wilds (var: walk checks may run before setup)
 var guide=null;// v4.0 Settling In guide (var: updateUI runs before the guide is set up)
@@ -176,7 +178,7 @@ function changeNeed(id,v){const rs=scene==='residence'&&controlledResident?lifeF
 function oldSaveExists(){try{return !!localStorage.getItem(OLD_SAVE)}catch(e){return false}}
 function coins(v){state.coins=Math.max(0,state.coins+v);updateUI();save()}
 function guideTick(){if(guide){guide.check();guide.render()}}
-function task(id){state.quests[id]=(state.quests[id]||0)+1;save()}
+function task(id){state.quests[id]=(state.quests[id]||0)+1;if(id==='fish')pipPlay?.onCatch();save()}
 const personalityTalk={
  mabel:{compliments:['You noticed my flowers? That makes me so happy!','I pressed your compliment into my memory like a flower.'],gift:['I will put this somewhere sunny!','Oh! A new treasure for my greenhouse!']},
  rosie:{compliments:['Stop, you are making me grin like a peach!','Kind words are the best things in my market.'],gift:['For me? I should give you a loyalty card!','This deserves a special spot by my counter.']},
@@ -2176,7 +2178,7 @@ function drawScene(){if(!W||!H)return;
   const wrenPose=youngNeighbors.pose();
   const cornerPose=youngNeighbors.clubRows().length?youngNeighbors.clubSite():null;
   const ordered=objects.map(o=>({...o,draw:0})).concat(littleSprouts.worldKeepsakes.displays().map(o=>({...o,draw:1})),NPCS.map(o=>({...o,type:'npc',draw:1})),cornerPose?[{type:'friendship-corner',x:cornerPose.x,y:cornerPose.y,draw:1}]:[],
-   wrenPose?[{type:'young-neighbor',id:'wren',x:wrenPose.x,y:wrenPose.y,draw:1}]:[],[{type:'player',x:player.x,y:player.y,draw:2}]).sort((a,b)=>a.y-b.y);
+   wrenPose?[{type:'young-neighbor',id:'wren',x:wrenPose.x,y:wrenPose.y,draw:1}]:[],pipPlay?.pose()?[{type:'pip-play',x:pipPlay.pose().x,y:pipPlay.pose().y,draw:1}]:[],[{type:'player',x:player.x,y:player.y,draw:2}]).sort((a,b)=>a.y-b.y);
   for(const o of ordered){if(Math.abs(o.x-cam.x)>W/worldScale*.85+230||Math.abs(o.y-cam.y)>H/worldScale*.85+230)continue;
    if(o.type==='npc'){
     const original=NPCS.find(n=>n.id===o.id);
@@ -2210,6 +2212,8 @@ function drawScene(){if(!W||!H)return;
    }else if(o.type==='player'){
     drawCharacter(ctx,playerDef(),player.x,player.y,player.facing,!!player.target,littleSprouts.worldKeepsakes.actorMood('player')?'happy':'neutral');
     littleSprouts.worldKeepsakes.drawActor(ctx,'player','player',{x:player.x,y:player.y},tick);
+   }else if(o.type==='pip-play'){
+    pipPlay.draw(ctx,tick);
    }else if(o.type==='pip-keepsake'){
     littleSprouts.worldKeepsakes.drawDisplay(ctx,o,tick);
     littleSprouts.responses.mark(ctx,o);
@@ -2219,7 +2223,7 @@ function drawScene(){if(!W||!H)return;
   littleSprouts.adventures.draw(ctx,tick);
   littleSprouts.helpers.draw(ctx,tick);
   youngNeighbors.drawMarker(ctx,tick);
-  littleSprouts.draw(ctx,{scene,tick,drawSprite:(child,x,y,routine)=>{if(!window.HearthPixel?.drawCharacter(ctx,{...child,id:'pip',teen:littleSprouts.growth?.stage===3},x,y,routine?.facing||'front',!!routine?.moving,'happy',tick)){ellipse(ctx,'#21474444',x,y,21,6);drawArt(ctx,charArt(child,routine?.facing||'front',routine?.moving?(Number.isFinite(routine.stride)?Math.floor(routine.stride)%2:Math.floor(tick*8)%2):routine?.project?Math.floor(tick*2.5)%2:0,'happy'),x,y,littleSprouts.growth.visual().scale)};littleSprouts.worldKeepsakes.drawActor(ctx,'child','pip',{x,y},tick);littleSprouts.responses.drawChild(ctx,{x,y},tick)}});
+  if(!pipPlay?.overriding())littleSprouts.draw(ctx,{scene,tick,drawSprite:(child,x,y,routine)=>{if(!window.HearthPixel?.drawCharacter(ctx,{...child,id:'pip',teen:littleSprouts.growth?.stage===3},x,y,routine?.facing||'front',!!routine?.moving,'happy',tick)){ellipse(ctx,'#21474444',x,y,21,6);drawArt(ctx,charArt(child,routine?.facing||'front',routine?.moving?(Number.isFinite(routine.stride)?Math.floor(routine.stride)%2:Math.floor(tick*8)%2):routine?.project?Math.floor(tick*2.5)%2:0,'happy'),x,y,littleSprouts.growth.visual().scale)};littleSprouts.worldKeepsakes.drawActor(ctx,'child','pip',{x,y},tick);littleSprouts.responses.drawChild(ctx,{x,y},tick)}});
    youngNeighbors.drawSocial(ctx,tick);
    littleSprouts.worldKeepsakes.drawCelebration(ctx,tick);
    drawCoupleSparkles(ctx);
@@ -2228,6 +2232,7 @@ function drawScene(){if(!W||!H)return;
   const asleep=scene==='home'&&householdHold?.kind==='rest'&&householdHold.where==='home'&&!player.target&&window.HearthPixel?.drawSleeper(ctx,playerDef(),332,430,tick);// v4.1: naps happen in bed
   if(!asleep)drawCharacter(ctx,playerDef(),player.x,player.y,player.facing,!!player.target,householdHold?.kind==='chat'?'happy':'neutral');
   if(wilds&&wilds.has(scene))wilds.drawLayer(ctx,scene,tick,true,player.y);
+  if((scene==='grove'||wilds?.has(scene))&&pipPlay?.companionActive())pipPlay.draw(ctx,tick);
   if(householdHold&&householdHold.where===scene&&!asleep)drawHouseholdActivity(ctx,player.x,player.y,householdHold.kind,1-householdHold.remaining/householdHold.duration,3);
   if(scene==='home'){littleSprouts.homeHelp.drawBanner(ctx,tick);littleSprouts.homeRhythms.drawHome(ctx,tick);littleSprouts.familyBond.drawWall(ctx,tick);littleSprouts.homeEchoes.drawWall(ctx,tick);littleSprouts.dreams.drawKeepsake(ctx,tick);littleSprouts.growth.drawWall(ctx,tick);littleSprouts.familyLegacy.draw(ctx,tick);littleSprouts.rituals.draw(ctx,tick);littleSprouts.draw(ctx,{scene,tick,drawSprite:(child,x,y,routine)=>{if(!window.HearthPixel?.drawCharacter(ctx,{...child,id:'pip',teen:littleSprouts.growth?.stage===3},x,y,routine?.facing||'front',!!routine?.moving,'happy',tick)){ellipse(ctx,'#21474444',x,y,21,6);drawArt(ctx,charArt(child,routine?.facing||'front',routine?.moving?(Number.isFinite(routine.stride)?Math.floor(routine.stride)%2:Math.floor(tick*8)%2):routine?.project?Math.floor(tick*2.5)%2:0,'happy'),x,y,littleSprouts.growth.visual().scale)}}});
    const cottageGuest=littleSprouts.homeVisits.guestPose();
@@ -2423,6 +2428,7 @@ function commitPlacement(wx,wy){
 function clickWorld(x,y){if(modal||talk)return;if(householdBusy&&!placement){stopRoutine();notify('Routine paused. You are in control.');}
  const wx=(x-W/2)/worldScale+cam.x,wy=(y-H*.54)/worldScale+cam.y;
  if(placement&&(scene==='home'||scene==='residence')){commitPlacement(wx,wy);return}
+ if((scene==='grove'||wilds?.has(scene))&&pipPlay?.tap(wx,wy))return;
  if(wilds&&wilds.has(scene)){const sp=wilds.hit(scene,wx,wy);if(sp){goTo(wilds.approach(scene,sp),()=>wilds.act(scene,sp));return}
   const b=wilds.bounds(scene);goTo(nearestWalkable({x:clamp(wx,b.minx,b.maxx),y:clamp(wy,b.miny,b.maxy)},scene,true)||{x:player.x,y:player.y});return}
  if(scene==='grove'){
@@ -2541,7 +2547,8 @@ function clickWorld(x,y){if(modal||talk)return;if(householdBusy&&!placement){sto
   else notify('There is no safe path to this memory display just now.');
   return;
  }
- if(littleSprouts.hit(wx,wy,'town')){const c=littleSprouts.position();goTo(nearestWalkable({x:c.x-64,y:c.y+38},'town',true)||{x:c.x-64,y:c.y+38},()=>littleSprouts.entry());return}
+ if(pipPlay?.tap(wx,wy))return;
+ if(!pipPlay?.overriding()&&littleSprouts.hit(wx,wy,'town')){const c=littleSprouts.position();goTo(nearestWalkable({x:c.x-64,y:c.y+38},'town',true)||{x:c.x-64,y:c.y+38},()=>littleSprouts.entry());return}
   const festivalStall=festivalMarket.hit(wx,wy);if(festivalStall){goTo(nearestWalkable({x:festivalStall.walkX,y:festivalStall.walkY},'town',true)||{x:festivalStall.walkX,y:festivalStall.walkY},()=>festivalMarket.visit(festivalStall.id));return}
  const remembered=memoryWalk.hit(wx,wy);if(remembered){goTo(nearestWalkable({x:remembered.walkX,y:remembered.walkY},'town',true)||{x:remembered.walkX,y:remembered.walkY},()=>memoryWalk.visit(remembered.id));return}
  const upgrade=stewardship.hit(wx,wy);if(upgrade){goTo(nearestWalkable({x:upgrade.walkX,y:upgrade.walkY},'town',true)||{x:upgrade.walkX,y:upgrade.walkY},()=>stewardship.use(upgrade.id));return}
@@ -2554,7 +2561,7 @@ function clickWorld(x,y){if(modal||talk)return;if(householdBusy&&!placement){sto
  goTo({x:clamp(wx,65,1460),y:clamp(wy,200,1440)});
 }
 function perform(action,obj){if(action==='trade-board')return trades.board();if(action==='stew-board')return stewardship.board();if(action==='mw26-board')return memoryWalk.board();if(action==='festival-calendar')return festival.active(state.day)?festival.play():festival.calendar();if(action==='grove-entry')return goScene('grove');if(action==='museum-entry')return goScene('museum');if(action==='collect-nature')return collectNature(obj);if(action==='nature-gallery')return natureCabinet();if(action==='fish-guide')return fishingGame.overview();if(action==='fish-aquarium')return fishingGame.aquarium();if(action==='bug-hunt')return bugHunt.journal();if(action==='residence')return housingBoard();if(action==='home')return goScene('home');if(action==='cafe')return cafe();if(action==='library'){changeNeed('fun',16);notify('You found a beautiful new story! 📖');return}if(action==='hall')return townHall();if(action==='market')return market();if(action==='garden')return garden();if(action==='fish')return fishing();}
-function update(dt){tick+=dt;if(speed>0){familyTable.update(dt);helpingHands.update(dt);hobbyStudio.update(dt);}advanceHouseholdHold(dt);
+function update(dt){tick+=dt;pipPlay?.update(dt);if(speed>0){familyTable.update(dt);helpingHands.update(dt);hobbyStudio.update(dt);}advanceHouseholdHold(dt);
  if(!talk&&!modal){const next=player.target;if(next){
   const point=next.route?.[0]||{x:next.x,y:next.y};let dx=point.x-player.x,dy=point.y-player.y,d=Math.hypot(dx,dy),step=Math.min(d,dt*178);
   if(d>Math.max(step,1)+2){
@@ -2601,7 +2608,7 @@ function update(dt){tick+=dt;if(speed>0){familyTable.update(dt);helpingHands.upd
   }
   settleCommunityEvent();settleFriendVisit();settleCoupleRituals();advanceDate();maybeSocialPostcard();
  }
- if(speed>0&&!modal&&!talk&&!placement){const elapsed=dt*speed*2.0;updateResidentNeeds(elapsed);littleSprouts.tick(elapsed);state.minute+=elapsed;while(state.minute>=1440){state.minute-=1440;state.day++;if(state.day%7===1)state.season=(state.season+1)%4;farm?.nextDay();refreshNatureFinds();processHousingDay();lifeSeasons.nextDay(state.day);dailyGoals();notify('A bright new day begins! 🌞');save()}
+ if(speed>0&&!modal&&!talk&&!placement){const elapsed=dt*speed*2.0;updateResidentNeeds(elapsed);littleSprouts.tick(elapsed);state.minute+=elapsed;while(state.minute>=1440){state.minute-=1440;state.day++;if(state.day%7===1)state.season=(state.season+1)%4;farm?.nextDay();pipPlay?.nextDay();refreshNatureFinds();processHousingDay();lifeSeasons.nextDay(state.day);dailyGoals();notify('A bright new day begins! 🌞');save()}
   const rate=dt*speed*.013;if(!(scene==='residence'&&controlledResident)){state.needs.hunger=clamp(state.needs.hunger-rate*1.9,0,100);state.needs.energy=clamp(state.needs.energy-rate*1.3,0,100);
   state.needs.social=clamp(state.needs.social-rate*.6,0,100);state.needs.fun=clamp(state.needs.fun-rate*.7,0,100);}
  }
@@ -2892,21 +2899,6 @@ function talkChoices(mode='main'){// v4.1: a calm first menu — Chat, one thing
  if(scene==='town'&&['mabel','bea','finn','rosie'].includes(talk))ex.push(['stew-board','🌿 Improve the village']);
  if(scene==='town'&&festivalMarket.open()&&['bea','rosie','oliver'].includes(talk))ex.push(['fmarket-overview','🎪 Visit the festival stalls']);
  if(scene==='town'&&community.festivalOpen()&&community.hosts().some(m=>m.id===talk))ex.push(['comm-talk','🎪 Help with the festival']);
- if(scene==='town'&&littleSprouts.adventures.eligible(talk))
-   ex.push(['pa281-direct','🌼 Pip’s growing adventure']);
- if(scene==='town'&&littleSprouts.helpers.eligible(talk))
-   ex.push(['ph284-direct','🧵 Make a neighborhood craft with Pip']);
- if(scene==='town'&&littleSprouts.responses.eligible(talk))
-   ex.push(['pr287-direct','🌷 Remember Pip’s neighborhood project']);
- if(scene==='town'&&littleSprouts.homeVisits.inviteEligible(talk))
-   ex.push(['pv289-invite','🏡 Invite a friend to meet Pip at home']);
- if(scene==='town'&&littleSprouts.homeVisits.greetEligible(talk))
-   ex.push(['pv289-greet','🌷 Greet our cottage visitor']);
- if(scene==='town'&&littleSprouts.guides.eligible()&&littleSprouts.routines.location().mentorId===talk)
-    ex.push(['pm279-direct','🌼 Join Pip’s guide reflection']);
-  if(scene==='town'&&littleSprouts.neighbors.adultNear(talk)&&
-    !littleSprouts.data.meetings.some(m=>m.id===talk&&m.day===state.day))
-    ex.push(['pn275-direct','🌼 Invite Pip to learn together']);
    const options=mode==='more'?[...ex.slice(1),['ask','🌤 Their day'],['discover','🌱 Get to know'],['romance-menu','💗 Feelings'],...[['about-partner','💕 Ask about their partner'],['invite','📅 Arrange visit'],['housemate','🏡 Home life'],['mediate','🕊️ Make peace'],['join','✨ Join in'],['help','🌟 Help with dream'],['compliment','💗 Compliment']],['talk-back','← Back']]
   :[['chat','💬 Chat'],...ex.slice(0,1).map(([a,l])=>[a,l,'talk-special']),['gift','🎁 Give a gift'],['more-talk','✨ More'],['bye','See you!']];
  $('talkActions').innerHTML=options.map(([act,label,cls])=>'<button data-act="'+act+'"'+(cls?' class="'+cls+'"':'')+'>'+label+'</button>').join('');
@@ -3073,7 +3065,7 @@ function neighborPage(id){const n=NPCS.find(x=>x.id===id);if(!n)return people();
  </div>`)}
 function familyHub(){const pip=state.youngResidents?.pip,lives=pip?.guardian==='player';showModal('hub-family',HUB.page('hub-family',{title:'Family',intro:'Pip, Wren and the life you build together. Everything here comes from real days played.',
  sections:[HUB.section('',[
-  {icon:'🌱',label:"Pip's Daybook",note:pipStatus(),act:'ls272-book',wide:true},
+  {icon:'🌱',label:'Pip',note:(pipPlay?'❤ '+pipPlay.hearts()+' of 10 · ':'')+(lives?'lives with you':'hide and seek, kites and fishing'),act:'pp-card',wide:true},
   {icon:'📔',label:'Family Album',note:'Portraits, keepsakes, heirlooms and every memory in one place',act:'hub-album',wide:true}]),
  HUB.section('Growing together',[
   {icon:'🍂',label:'Seasons of Life',note:'Birthdays and growing older',act:'ls36-board'},
@@ -3118,7 +3110,7 @@ const DAILY_POOL={
  work:{icon:'☕',text:'Work a shift at the Honeybun Café',need:1,read:()=>state.cafeWork?.shifts||0},
  garden:{icon:'🌷',text:'Harvest from the garden',need:1,read:()=>state.quests.garden||0},
  home:{icon:'🏡',text:'Enjoy 2 activities at home',need:2,read:()=>residentDayRecord('player').done.length,daily:true},
- pip:{icon:'🌱',text:'Share an afternoon with Pip',need:1,read:()=>(state.youngResidents?.pip?.memories||[]).length}
+ pip:{icon:'🌱',text:'Play with Pip',need:1,read:()=>(state.pipPlay?.total||0)+(state.youngResidents?.pip?.memories||[]).length}
 };
 const DAILY_REWARD=25,DAILY_BONUS=20;
 function cleanDailyGoals(raw){const o=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};const valid=['chat','fish','bug','cook','work','garden','home','pip'];// literal: cleanSave runs before DAILY_POOL exists
@@ -3163,7 +3155,7 @@ function menu(){const visiting=scene==='residence';showModal('hub-menu',HUB.page
   {icon:'📤',label:'Export backup',note:'Download a copy of your save',act:'export'},
   {icon:'📥',label:'Import backup',note:'Load a saved copy',act:'import'},
   ...(oldSaveExists()?[{icon:'↩️',label:'Restore my old save',note:'The game from before the v4.0 fresh start',act:'old-save-restore'}]:[])])],
- bottom:`<p><strong>How to play</strong><br>Tap the ground to walk. Tap neighbors, homes, the café, stalls, the garden and the pond to interact. The little card above Poppy’s needs always suggests one next thing to do; tap Go to walk there. The bar at the bottom opens Home, People, Family, Collect and your Journal.</p><p>💚 No accounts, ads or purchases.</p>${showTester()&&window.HearthTester?window.HearthTester.panel(escapeHtml):''}<p class="hub-about" data-act="about-tap">Hearth & Harbor v4.3 · made with care</p>`}))}
+ bottom:`<p><strong>How to play</strong><br>Tap the ground to walk. Tap neighbors, homes, the café, stalls, the garden and the pond to interact. The little card above Poppy’s needs always suggests one next thing to do; tap Go to walk there. The bar at the bottom opens Home, People, Family, Collect and your Journal.</p><p>💚 No accounts, ads or purchases.</p>${showTester()&&window.HearthTester?window.HearthTester.panel(escapeHtml):''}<p class="hub-about" data-act="about-tap">Hearth & Harbor v4.4 · made with care</p>`}))}
 function openHub(kind){const map={'hub-home':()=>scene==='home'?ownDaybook():goScene('home'),'hub-household':householdHub,'hub-people':people,'hub-family':familyHub,'hub-album':albumHub,'hub-collect':collectHub,'hub-journal':journal,'hub-menu':menu};return (map[kind]||menu)()}
 function style(){const pendingName=$('nameInput')?.value;const outfit=['#f18bb0','#8cb2e5','#e8bc65','#83c5ad','#a29be2','#f2a577'],hair=['#453536','#895b47','#d3a76b','#393546','#b67360','#dba66a'],skin=['#f5dbb3','#eeb892','#c88d63','#8e5943','#5f4033'];
  showModal('style',`<h2>🎀 Make Your Own Villager</h2><p>A little pixel person with a style all their own.</p><label>Your name</label><input id="nameInput" class="input" maxlength="18" value="${escapeHtml(pendingName??state.name)}"/><h3>Outfit</h3><div class="swatches">${outfit.map(s=>`<button class="swatch" style="background:${s}" data-act="set-outfit" data-id="${s}"></button>`).join('')}</div><h3>Hair color</h3><div class="swatches">${hair.map(s=>`<button class="swatch" style="background:${s}" data-act="set-hair" data-id="${s}"></button>`).join('')}</div><h3>Haircut</h3><div class="haircuts">${['Bob','Side-part','Tousled','Ponytail','Buns'].map((n,i)=>`<button data-act="set-style" data-id="${i}" aria-pressed="${state.hairStyle===i}" class="haircut ${state.hairStyle===i?'selected':''}">${n}</button>`).join('')}</div><h3>Skin</h3><div class="swatches">${skin.map(s=>`<button class="swatch" style="background:${s}" data-act="set-skin" data-id="${s}"></button>`).join('')}</div>${btn('Save my look 🌷','save-look')}`)}
@@ -3235,6 +3227,7 @@ function handleAction(action,id){
  if(action==='welcome-done'){closeModal();guideTick();return}
  if(action==='wilds-journal')return wildsJournal();
  if(action.startsWith('farm-'))return farm.handle(action,id);
+ if(action.startsWith('pp-'))return pipPlay.handle(action,id);
  if(action==='bed-sleep'){closeModal();sleepTonight=true;return queueOwnHomeAction('rest')}
  if(action==='bed-nap'){closeModal();sleepTonight=false;return queueOwnHomeAction('rest')}
  if(action==='guide-toggle'){guide?.setOff(!state.guide?.off);notify(state.guide?.off?'Guide tips are off. Turn them on again in the Menu.':'Guide tips are on 🌼');return menu()}
@@ -3322,6 +3315,13 @@ function bind(){
 // v3.1: hidden tester hook, only with ?debug in the address. Never used by normal play.
 if(/[?&]debug\b/.test(location.search))window.HearthDebug={get state(){return state},get wilds(){return wilds},get scene(){return scene},get player(){return player},objects,findPath,isWalkable,nearestWalkable,goTo,goScene,handleAction,approachObject,save,updateUI};
 
+// ---------- v4.4: Pip, for real ----------
+pipPlay=window.HearthPipPlay.setup({getState:()=>state,save,notify,showModal,closeModal,coins:v=>coins(v),addIngredient:(id,n)=>addIngredient(id,n),
+ scene:()=>scene,goScene,player:()=>player,objects:()=>objects,isWalkable,nearestWalkable,goTo,goFish:()=>guideGo('obj:fish'),pipData:()=>littleSprouts.data,
+ adopt:()=>{const d=littleSprouts.data;d.guardian='player';d.guardianDay=state.day},
+ waterGarden:()=>{let n=0;for(const p of state.farm?.plots||[]){if(p.c&&p.w!==state.day&&p.d<(window.HearthFarm.CROPS[p.c]?.days||0)){p.w=state.day;n++}}farm?.sync();return n},
+ showResult:(icon,title,text)=>showModal('pip-result',`<div class="hub"><header class="hub-head"><span class="hub-emblem">${icon}</span><div><h2>${title}</h2><p>${escapeHtml(text)}</p></div></header><p style="text-align:center;margin-top:12px">${btn('🌱 Back to Pip','pp-card')} ${btn('Done','welcome-done')}</p></div>`)});
+littleSprouts.entry=()=>pipPlay.card();// tapping Pip anywhere opens the play card
 // ---------- v4.3: the garden ----------
 farm=window.HearthFarm.setup({getState:()=>state,save,notify,showModal,coins:v=>coins(v),changeNeed,addIngredient:(id,n)=>addIngredient(id,n),task});
 farm.sync();

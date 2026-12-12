@@ -1,0 +1,21 @@
+/* Hearth & Harbor v4.4 — Pip's play card and the hide-and-seek chip. */
+.pp-top{display:flex;gap:12px;align-items:center}
+.pp-top canvas{width:80px;height:80px;image-rendering:pixelated;background:#eef7e2;flex:0 0 auto;box-shadow:0 -2px 0 #3b2b3a,0 2px 0 #3b2b3a,-2px 0 0 #3b2b3a,2px 0 0 #3b2b3a}
+.pp-top h2{margin:0}
+.pp-line{margin:4px 0 0;font-size:14px;line-height:1.4;color:#4a3b35;font-style:italic}
+.pp-bond{margin:12px 0 4px;text-align:center}
+.pp-hearts{font-size:22px;letter-spacing:2px;color:#dc5d58}.pp-empty{color:#c9b28f}
+.pp-bond small{display:block;font-size:12px;color:#6b5a4c;margin-top:2px}
+.pp-plays{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.pp-play{display:flex!important;flex-direction:column;align-items:center;gap:4px;padding:12px 4px!important;font-size:13px}
+.pp-play span{font-size:28px;line-height:1}.pp-play b{line-height:1.15}
+.pp-play small{font-size:10px;font-weight:700;color:#7a4f00}
+.pp-wish{background:#f2c14e!important;color:#3b2b3a!important}
+.pp-play[disabled]{opacity:.45}
+.pp-extras{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.pp-home{background:#ee8eaf!important;color:#3b2b3a!important}
+.pp-note{font-size:12.5px;text-align:center;color:#6b5a4c;margin-top:10px}
+.seek-chip{position:absolute;z-index:6;left:50%;top:132px;transform:translateX(-50%);background:#fbf2df;color:#3b2b3a;font-family:var(--pixel-type,monospace);font-size:10px;padding:8px 12px;white-space:nowrap;
+ box-shadow:0 -2px 0 #3b2b3a,0 2px 0 #3b2b3a,-2px 0 0 #3b2b3a,2px 0 0 #3b2b3a;pointer-events:none}
+.seek-chip.hidden{display:none}
+.seek-chip[data-w="hot"]{background:#f6c4a0}.seek-chip[data-w="warm"]{background:#fbe3b0}.seek-chip[data-w="cold"]{background:#d4e9f3}
