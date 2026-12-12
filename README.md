@@ -20,6 +20,13 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v4.3: "A Garden With a Point"
+
+- **Real crops:** ten seasonal crops (herbs, carrots, onions, potatoes, strawberries, tulips, sunflowers, pumpkins, snowdrops and winter greens), each in its own season.
+- **Water daily, grow overnight:** each plot needs a drink once a day. Watered plots grow while you sleep; a missed day just pauses them. Perfect care earns a bonus.
+- **It matters:** vegetables, herbs and strawberries go straight into your pantry for cooking. Flowers and pumpkins sell to Rosie. Strawberries keep fruiting.
+- **See it in the village:** every crop looks different in the beds as it grows, and dry soil looks dry.
+
 ## What's new in v4.2: "Cloverbank Wilds"
 
 The three signs in Cloverbank Grove now lead to real places:

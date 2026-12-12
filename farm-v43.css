@@ -1,0 +1,16 @@
+/* Hearth & Harbor v4.3 — the garden screen. */
+.farm-plots{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.farm-plot{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:12px 8px;background:#fffaf0;box-shadow:0 -2px 0 #c9b28f,0 2px 0 #c9b28f,-2px 0 0 #c9b28f,2px 0 0 #c9b28f}
+.farm-plot strong{font-size:13.5px;line-height:1.2}
+.farm-plot small{font-size:11.5px;color:#6b5a4c;min-height:15px}
+.farm-plot button{margin-top:4px;padding:7px 12px;font-size:13px}
+.farm-icon{font-size:30px;line-height:1}
+.farm-thirsty{background:#fdf1dc}
+.farm-thirsty small{color:#a5652e;font-weight:700}
+.farm-ready{background:#eef7e2}
+.farm-go{background:#f2c14e!important;color:#3b2b3a!important}
+.farm-note{font-size:12.5px;color:#6b5a4c;text-align:center;margin-top:12px}
+.farm-seeds{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.farm-seed{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px!important}
+.farm-seed .farm-icon{font-size:26px;flex:0 0 auto}
+.farm-seed strong{display:block;font-size:14px}.farm-seed small{display:block;font-size:11.5px;line-height:1.35;opacity:.85;font-weight:500}

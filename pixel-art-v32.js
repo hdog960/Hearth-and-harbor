@@ -192,6 +192,7 @@ function drawTownGround(g,season,tick,garden){
   g.fillStyle='#8c5c3f';g.fillRect(p.x,p.y,72,45);
   for(let r=0;r<5;r++){g.fillStyle='#7d5038';g.fillRect(p.x,p.y+6+r*9,72,3)}
   g.fillStyle='#a8724f';for(let i=0;i<14;i++)g.fillRect(p.x+((i*29)%66)+3,p.y+((i*17)%39)+3,3,3);
+  if(garden&&garden.farm)return;// v4.3: crops are drawn by farm-v43.js
   const v=garden?.[k]||0;
   if(!v){g.fillStyle=P.l2;for(let c=0;c<3;c++)g.fillRect(p.x+12+c*21,p.y+18+(c%2)*12,3,3);return}
   for(let c=0;c<5;c++)for(let r=0;r<3;r++){const x=p.x+9+c*12,y=p.y+6+r*12;
@@ -473,6 +474,6 @@ function drawLighting(g,{minute=720,scene='town',objects=[],lowCanvas=null}={}){
  }
  return true;
 }
-const api={ART,P,SEASONS,ready:false,failed:false,onready:[],setScale:k=>{K=k||1},draw,has,shadow,drawCharacter,characterHeight,drawTownGround,drawRoom,drawFurniture,drawProp,drawFind,drawMuseum,drawGrove,drawResidenceRoom,drawLighting,drawSleeper,icon:(ch)=>frame('icons','icon:'+ch)?{img:sheets.icons,f:frame('icons','icon:'+ch)}:null,ramp,charKey,tinted,_frame:frame};
+const api={ART,P,SEASONS,GARDEN_PLOTS,ready:false,failed:false,onready:[],setScale:k=>{K=k||1},draw,has,shadow,drawCharacter,characterHeight,drawTownGround,drawRoom,drawFurniture,drawProp,drawFind,drawMuseum,drawGrove,drawResidenceRoom,drawLighting,drawSleeper,icon:(ch)=>frame('icons','icon:'+ch)?{img:sheets.icons,f:frame('icons','icon:'+ch)}:null,ramp,charKey,tinted,_frame:frame};
 root.HearthPixel=api;
 })(window);

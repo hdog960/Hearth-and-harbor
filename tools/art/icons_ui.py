@@ -91,6 +91,11 @@ G = {
  '🌧': ["...SSS...", ".SSwwwS..", "SwwwwwwS.", "SwwwwwwwS", ".SSSSSSS.", ".b..b..b.", "b..b..b..", ".b..b..b.", "........."],
  '⚙': ["...s.s...", ".s.sss.s.", "..sSSSs..", "ssS...Sss", ".sS...Ss.", "ssS...Sss", "..sSSSs..", ".s.sss.s.", "...s.s..."],
  '🕯': ["....o....", "...oyo...", "....y....", "...ccc...", "...cCc...", "...ccc...", "...cCc...", "..sssss..", "........."],
+ '🥔': [".........", "...hhh...", "..hHhhh..", ".hhhhHhh.", ".hhHhhhh.", ".hhhhhHh.", "..hhHhh..", "...hhh...", "........."],
+ '🧅': ["....g....", "...gg....", "....g....", "...ccc...", "..cCccc..", ".ccCcccc.", ".cccCccc.", "..cccCc..", "...nnn..."],
+ '🎃': ["....G....", "....n....", ".ooooooo.", "ooHooHooo", "oooooooHo", "oHoooHooo", "ooooooooo", ".oHoooHo.", "..ooooo.."],
+ '🥬': ["..g.g.g..", ".gLgLgLg.", "gLggLggLg", "ggLgggLgg", ".gggLggg.", "..gLgLg..", "...ggg...", "...LgL...", "....g...."],
+ '🌾': ["...y.y...", "..y.y.y..", "...yyy...", "..y.y.y..", "...yyy...", "....G....", "....G....", "...GGG...", "....G...."],
  '🏮': ["....i....", "..iiiii..", ".rrrrrrr.", "rrryyyrrr", "rrryyyrrr", "rrryyyrrr", ".rrrrrrr.", "..iiiii..", "....o...."],
 }
 ALIASES = {'❤️': '❤', '♥️': '♥', '🖌️': '🖌', '☀️': '☀', '⚙️': '⚙'}

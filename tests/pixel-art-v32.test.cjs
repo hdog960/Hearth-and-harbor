@@ -58,7 +58,7 @@ test('character ramp matches the art tools and picks the right sprite for each c
 
 test('game.js uses the pixel art everywhere with the old art as a fallback',()=>{
  for(const hook of [
-  "if(window.HearthPixel?.drawTownGround(g,state.season,tick,state.garden))return;",
+  "if(window.HearthPixel?.drawTownGround(g,state.season,tick,{farm:true})){farm?.draw(g,window.HearthPixel.GARDEN_PLOTS,tick);return}",
   "const drawn=window.HearthPixel?.drawProp(g,obj,state.season,tick);",
   "if(window.HearthPixel?.drawCharacter(g,lifeSeasons.chapter(o.id)===2?{...o,hair:'#c6b9b2'}:o,x,y,dir,moving,expression,tick))return;",
   "if(window.HearthPixel?.drawRoom(g,state.homeStyle||0))return;",

@@ -25,7 +25,7 @@ test('eight steps in a sensible order; each completes from what the player actua
  s.quests.fish=1;g.check();assert.deepEqual([...s.guide.done],['fish'],'done out of order still counts');
  assert.equal(g.current().title,'Say hello to Mabel','but the card still suggests the first open step');
  s.met=['mabel'];g.check();assert.equal(g.current().eyebrow,'Settling in · 2 of 8');
- s.cafeWork.shifts=1;s.cooking.made=1;g.mark('nap');s.garden[1]=2;s.youngResidents.pip.memories=[{}];s.placed=[{}];g.check();
+ s.cafeWork.shifts=1;s.cooking.made=1;g.mark('nap');s.farm={planted:1};s.youngResidents.pip.memories=[{}];s.placed=[{}];g.check();
  assert.equal(s.guide.done.length,8);assert.ok(s.guide.finished);assert.ok(notes.includes('FINISHED'));
  assert.equal(coins.reduce((a,b)=>a+b,0),8*15+50,'small coin rewards along the way');
  assert.ok(notes.filter(n=>n.startsWith('✓ ')).length===8,'each step has a little story beat');

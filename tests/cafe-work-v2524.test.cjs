@@ -156,12 +156,11 @@ test('invalid, repeated or out-of-range garden harvests do not alter records',()
  assert.equal(t.cafe.record.plots.length,0);
 });
 test('garden UI and payout path both enforce harvest caps without deleting growing blossoms',()=>{
- const game=read('game.js');
- assert.ok(game.includes('cafeWork.canHarvest(i)'),"UI read");
- assert.ok(game.includes('disabled'),"button locked after paid harvest");
- assert.ok(game.includes('if(!cafeWork.recordHarvest(i))'),"transaction guard before resetting plot");
- assert.ok(game.includes("This plot needs until tomorrow for another harvest."));
- assert.ok(game.includes('const reward=state.gardenBoost[i]?38:24'),"existing reward unchanged");
+ // v4.3: the garden moved to farm-v43.js. A plot pays out only when its crop is ready, then resets or regrows.
+ const farm=read('farm-v43.js');
+ assert.ok(farm.includes("function harvest(i){const f=F(),p=f.plots[i];if(!p||!ready(p))return;"),'only ready crops harvest');
+ assert.ok(farm.includes("if(cr.regrow&&p.h<2){p.h++;p.d=cr.days-cr.regrow;"),'growing plants are never deleted early');
+ assert.ok(read('game.js').includes("function garden(){farm.open()}"));
 });
 test('game uses same save key and sanitizes new café record on old imports',()=>{
  const game=read('game.js');
