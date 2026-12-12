@@ -100,7 +100,7 @@ test('v3.3: the whole world renders on one pixel grid, with a pixel typeface for
  assert.match(game,/const lowCanvas=document\.createElement\('canvas'\),lowCtx=lowCanvas\.getContext\('2d',\{alpha:false\}\)/);
  assert.match(game,/window\.HearthPixelFont\?\.install\(lowCtx,3\)/);
  assert.match(game,/if\(!beginPixelWorld\(\)\)\{ctx\.save\(\);/);
- assert.match(game,/HearthGrove\.drawFront\(ctx,\{tick\}\);\n ctx\.restore\(\);\n const pixelLit=[^\n]*\n endPixelWorld\(\);/);
+ assert.match(game,/HearthGrove\.drawFront\(ctx,\{tick\}\);\n(?: if\(guide[^\n]*\n)? ctx\.restore\(\);\n const pixelLit=[^\n]*\n endPixelWorld\(\);/);
  assert.match(game,/function drawScene\(\)\{if\(!W\|\|!H\)return;\n ctx=screenCtx;/,'every frame starts from the screen context, even after an error');
  assert.match(game,/canvas=\$\('scene'\),screenCtx=canvas\.getContext\('2d',\{alpha:false\}\);let ctx=screenCtx;/);
  const i=index.indexOf('pixel-font-v33.js'),g=index.indexOf('game.js?v=');assert.ok(i>0&&i<g);

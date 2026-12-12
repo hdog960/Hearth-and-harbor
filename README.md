@@ -20,6 +20,13 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v4.0: "Settling In"
+
+- **A real beginning:** a new game opens with a welcome letter from Mabel that explains who you are, whose cottage this is, and who Pip is.
+- **Always one next step:** a small card above Poppy's needs shows one thing to do and why. Tap **Go** and Poppy walks there, and a bouncing pixel arrow marks the spot. The first eight steps ("Settling in") introduce the café, cooking, resting, the garden, Pip, fishing and decorating, each with a little story moment and a few coins. They complete whenever you do them, in any order.
+- **After that,** the card points at today's goals, or at Poppy's needs when one runs low. Tap × to hide a tip, or turn tips off in the Menu.
+- **Fresh start:** this version starts a brand-new game once on each device. The old game is kept, and **Menu → Restore my old save** brings it back.
+
 ## What's new in v3.9: "Pixel Kitchen"
 
 - **The kitchen in pixel art:** the recipe book's plated dishes and every cooking stage (whisking, flipping, chopping and more) are now shown as pixel art in their own colours, animated in a gentle pixel-art step. Cooking plays exactly as before.

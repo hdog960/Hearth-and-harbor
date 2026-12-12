@@ -117,7 +117,7 @@ test('v2.9.6 is actually connected to the playable world and offline Home Screen
  assert.match(game,/youngNeighbors\.drawSocial\(ctx,tick\)/);
  assert.match(game,/youngNeighbors\.advance\(dt\)/);
  assert.ok(html.includes('wren-neighbor-v295.js?v=2.9.8'));
- assert.ok(/game\.js\?v=3\.\d/.test(html));
+ assert.ok(/game\.js\?v=[34]\.\d/.test(html));
  assert.match(sw,/hearth-harbor-v300-chosen-generations/);
  assert.match(game,/const SAVE='hearth-harbor-save-v1'/);
  const src=read('wren-neighbor-v295.js');

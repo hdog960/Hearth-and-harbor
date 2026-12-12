@@ -190,7 +190,7 @@ test('renderer uses real resident sprites, actual animated poses, and pauses aut
   'onDinnerStart:(guests)=>',
   'roomAutonomy.set(id,'
  ])assert.ok(core.includes(token),token);
- assert.match(core,/Hearth & Harbor:? [^\n]*v3\.\d/); // v3.1: version shown once, in the Menu footer
+ assert.match(core,/Hearth & Harbor:? [^\n]*v[34]\.\d/); // v3.1: version shown once, in the Menu footer
  assert.ok(html.includes('supper-together-v2515.css'));
  assert.ok(sw.includes("'./supper-together-v2515.css'"));
  assert.match(sw,/const CACHE='hearth-harbor-v[0-9]+-[a-z-]+'/); // Release cache changes each version.

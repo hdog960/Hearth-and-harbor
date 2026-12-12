@@ -239,8 +239,8 @@ test('phone build loads bond engine, saved family history, and actual in-world g
  assert.ok(html.includes('pip-family-bond-v294.js?v=2.9.4'));
  assert.ok(html.includes('pip-family-bond-v294.css?v=2.9.4'));
  assert.ok(html.indexOf('pip-family-bond-v294.js')<html.indexOf('little-sprouts-v272.js'));
- assert.ok(/family-atlas-v271\.js\?v=3\.\d/.test(html));
- assert.ok(/game\.js\?v=3\.\d/.test(html));
+ assert.ok(/family-atlas-v271\.js\?v=[34]\.\d/.test(html));
+ assert.ok(/game\.js\?v=[34]\.\d/.test(html));
  assert.match(game,/littleSprouts\.familyBond\.drawWall\(ctx,tick\)/);
  assert.match(game,/littleSprouts\.familyBond\.request\(\)/);
  assert.match(game,/action\.startsWith\('pi292-'\)/);

@@ -19,6 +19,17 @@ const fail=[];const check=(ok,msg)=>{console.log((ok?'  ✓ ':'  ✗ ')+msg);if(
  check(errors.length===0,'page loads without script errors'+(errors.length?': '+errors.join(' | '):''));
  await page.waitForFunction(()=>window.HearthPixel?.ready,null,{timeout:15000}).catch(()=>{});
  check(await page.evaluate(()=>!!window.HearthPixel?.ready),'pixel-art sprite sheets load');
+ // v4.0: a brand-new game opens with the letter, then the guide card points at the first step and Go walks there.
+ const g1=await page.evaluate(async()=>{const w=document.querySelector('#modalContent .welcome-letter');document.querySelector('[data-act="welcome-done"]')?.click();
+  await new Promise(r=>setTimeout(r,1300));const g=document.getElementById('guide');return {letter:!!w,shown:!g.classList.contains('hidden'),title:g.querySelector('b')?.textContent||''}});
+ check(g1.letter&&g1.shown&&g1.title==='Say hello to Mabel','new games open with the letter and the first guide step ('+JSON.stringify(g1)+')');
+ await page.evaluate(()=>document.querySelector('#guide .guide-go').click());
+ await page.waitForFunction(()=>!document.getElementById('conversation').classList.contains('hidden'),null,{timeout:20000}).catch(()=>{});
+ await settle(1500);
+ const g2=await page.evaluate(()=>({talk:document.getElementById('talkName').textContent,met:(HearthDebug.state.met||[]).length,done:HearthDebug.state.guide.done.join()}));
+ await page.evaluate(()=>document.getElementById('talkClose')?.click());await settle(1300);
+ const g3=await page.evaluate(()=>document.querySelector('#guide b')?.textContent);
+ check(g2.talk==='Mabel'&&g2.met>0&&g2.done==='hello'&&/Café/.test(g3),'Go walks to Mabel, the step completes, and the next one appears ('+JSON.stringify({...g2,next:g3})+')');
  // Save round trip — catches a save that silently resets on load.
  await page.evaluate(()=>{const s=HearthDebug.state;s.coins=4321;s.name='Smoke';HearthDebug.save()});
  await page.reload({waitUntil:'load'});await load();
@@ -77,6 +88,13 @@ const fail=[];const check=(ok,msg)=>{console.log((ok?'  ✓ ':'  ✗ ')+msg);if(
  for(const sc of ['home','town','museum','town','grove','town']){await page.evaluate(sc=>HearthDebug.goScene(sc),sc);await settle(900)}
  check(sceneErrors.length===0,'no scene errors walking the late-game town and scenes'+(sceneErrors.length?': '+[...new Set(sceneErrors)].slice(0,3).join(' | '):''));
  await page.evaluate(()=>HearthDebug.handleAction('tester-restore',''));await settle(500);
+ // v4.0: the one-time fresh start moves an old save aside, and the Menu can bring it back.
+ const fresh=await page.evaluate(()=>{const s=HearthDebug.state;s.coins=777;s.name='Before';HearthDebug.save();localStorage.removeItem('hearth-harbor-fresh-start-v40');return true});
+ await page.reload({waitUntil:'load'});await load();
+ const f1=await page.evaluate(()=>({coins:HearthDebug.state.coins,name:HearthDebug.state.name,backup:!!localStorage.getItem('hearth-harbor-save-before-v40')}));
+ await page.evaluate(()=>{document.getElementById('closeModal')?.click();HearthDebug.handleAction('old-save-yes','')});await settle(400);await page.waitForLoadState('load');await load();
+ const f2=await page.evaluate(()=>({coins:HearthDebug.state.coins,name:HearthDebug.state.name,backup:!!localStorage.getItem('hearth-harbor-save-before-v40')}));
+ check(f1.coins!==777&&f1.name!=='Before'&&f1.backup&&f2.coins===777&&f2.name==='Before'&&!f2.backup,'fresh start sets the old save aside once, and it can be restored ('+JSON.stringify({f1,f2})+')');
  await browser.close();
  console.log(fail.length?`\n${fail.length} browser check(s) failed`:'\nAll browser checks passed');
  process.exit(fail.length?1:0);

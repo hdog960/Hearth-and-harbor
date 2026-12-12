@@ -229,11 +229,11 @@ test('the real iPhone game includes both historical and new milestone action rou
  assert.match(child,/growth\.advance\?\.\(\)/);
  assert.match(game,/littleSprouts\.growth\.visual\(\)\.scale/);
  assert.match(game,/littleSprouts\.growth\.drawWall\(ctx,tick\)/);
- assert.ok(/pip-growth-v280\.js\?v=3\.\d/.test(html));
- assert.ok(/pip-routines-v273\.js\?v=3\.\d/.test(html));
- assert.ok(/pip-projects-v278\.js\?v=3\.\d/.test(html));
- assert.ok(/little-sprouts-v272\.js\?v=3\.\d/.test(html));
- assert.ok(/game\.js\?v=3\.\d/.test(html));
+ assert.ok(/pip-growth-v280\.js\?v=[34]\.\d/.test(html));
+ assert.ok(/pip-routines-v273\.js\?v=[34]\.\d/.test(html));
+ assert.ok(/pip-projects-v278\.js\?v=[34]\.\d/.test(html));
+ assert.ok(/little-sprouts-v272\.js\?v=[34]\.\d/.test(html));
+ assert.ok(/game\.js\?v=[34]\.\d/.test(html));
  assert.match(sw,/hearth-harbor-v300-chosen-generations/);
  assert.match(game,/const SAVE='hearth-harbor-save-v1'/);
 });

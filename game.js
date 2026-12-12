@@ -132,6 +132,7 @@ function cleanSave(raw){
    placed:Array.isArray(raw.placed)?raw.placed.filter(f=>f&&furnitureTypes.some(t=>t.id===f.kind)).slice(0,80).map(f=>({kind:f.kind,x:number(f.x,550,220,940),z:number(f.z,610,300,1030),rot:number(f.rot,0,0,3)|0})):[]};
  res.cooking=cleanCookingSave(raw.cooking);
  res.dailyGoals=cleanDailyGoals(raw.dailyGoals);
+ res.guide=window.HearthGuide?window.HearthGuide.clean(raw.guide):raw.guide;
  return res;
 }
 let state=DEF();
@@ -155,14 +156,21 @@ let dateMoment=null; // In-world meetups; no time or rewards granted until both 
 let player={x:597,y:654,target:null,facing:'front',walk:0,bodyBob:0},cam={x:597,y:654},W=0,H=0,DPR=1,last=0,tick=0;
 let displayScale=1;let worldScale=1;
 const furnitureTypes=[{id:'bed',name:'Cloud-soft bed',emoji:'🛏️',cost:95},{id:'sofa',name:'Peach sofa',emoji:'🛋️',cost:75},{id:'plant',name:'Fern in pot',emoji:'🪴',cost:25},{id:'books',name:'Storybook shelf',emoji:'📚',cost:70},{id:'lamp',name:'Honey lamp',emoji:'💡',cost:40},{id:'rug',name:'Patchwork rug',emoji:'🧶',cost:35},{id:'chair',name:'Wooden chair',emoji:'🪑',cost:30},{id:'flowers',name:'Flower vase',emoji:'💐',cost:20}];
+// v4.0: one fresh start, as the player asked, so the new Settling In opening plays from the beginning.
+// Runs once per device. The old save is kept in a backup slot and can be restored from the Menu.
+const FRESH_START='hearth-harbor-fresh-start-v40',OLD_SAVE='hearth-harbor-save-before-v40';
+try{if(!localStorage.getItem(FRESH_START)){const old=localStorage.getItem(SAVE);if(old){localStorage.setItem(OLD_SAVE,old);localStorage.removeItem(SAVE)}localStorage.setItem(FRESH_START,new Date().toISOString())}}catch(e){}
 try{state=cleanSave(JSON.parse(localStorage.getItem(SAVE)||'{}')||{})}catch(e){state=DEF()}
 
 function save(){try{localStorage.setItem(SAVE,JSON.stringify(state))}catch(e){}};
 function notify(message){$('toast').textContent=message;$('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),2900)}
 function drawBar(id,v){$(id).style.width=clamp(v,0,100)+'%';$(id).style.background=v<25?'#ef7e79':v<50?'#e7ba65':'#67bd88'}
+var guide=null;// v4.0 Settling In guide (var: updateUI runs before the guide is set up)
 function updateUI(){const seasons=['SPRING','SUMMER','AUTUMN','WINTER'],h=Math.floor((state.minute%1440)/60),m=Math.floor(state.minute%60);$('dateText').textContent=`${seasons[state.season%4]} · DAY ${state.day} · ${((h+11)%12+1)}:${String(m).padStart(2,'0')} ${h>=12?'PM':'AM'}`;$('coinText').textContent=Math.floor(state.coins);$('heartText').textContent=state.hearts;const selected=scene==='residence'&&controlledResident?NPCS.find(n=>n.id===controlledResident):null,curNeeds=selected?lifeFor(selected.id).needs:null;$('playerName').textContent=selected?selected.name+' ✦':state.name;drawBar('needFood',curNeeds?curNeeds.food:state.needs.hunger);drawBar('needFun',curNeeds?curNeeds.fun:state.needs.fun);drawBar('needSocial',curNeeds?curNeeds.social:state.needs.social);drawBar('needEnergy',curNeeds?curNeeds.energy:state.needs.energy);$('locationText').textContent=scene==='grove'?'✦ CLOVERBANK GROVE ✦':scene==='museum'?'✦ THE LITTLE MUSEUM ✦':scene==='town'?'✦ MAPLEWOOD VILLAGE ✦':scene==='residence'?`✦ ${apartmentName(activeResidence).toUpperCase()} ✦`:'✦ YOUR LITTLE COTTAGE ✦';$('prompt').textContent=scene==='grove'?'FOLLOW THE TRAIL · VISIT THE THREE CLEARINGS':scene==='museum'?'TAP AN EXHIBIT · FOLLOW THE GOLDEN WALKWAY':scene==='town'?(festival.active(state.day)?'🎊 FESTIVAL DAYS · TAP THE PLAZA BOARD':'TAP TO WALK · TAP A NEIGHBOR TO CHAT'):scene==='residence'?'TAP FURNITURE · MENU → HOUSEHOLD DAYBOOK':'TAP THE KITCHEN TO COOK · TAP FURNITURE TO USE';$('townBtn').classList.toggle('active',scene==='town');try{$('journalBtn').classList.toggle('has-news',dailyClaimable()||questDefs.some(q=>(state.quests[q.id]||0)>=q.max&&!state.quests[q.id+'_claimed']))}catch(e){}$('homeBtn').classList.toggle('active',scene==='home');$('timeBtn').textContent=speed===0?'Ⅱ':speed===1?'▶':speed===2?'▶▶':'▶▶▶'}
 function changeNeed(id,v){const rs=scene==='residence'&&controlledResident?lifeFor(controlledResident).needs:null;const key=rs&&id==='hunger'?'food':id;const needs=rs||state.needs;needs[key]=clamp(needs[key]+v,0,100);updateUI();save()}
+function oldSaveExists(){try{return !!localStorage.getItem(OLD_SAVE)}catch(e){return false}}
 function coins(v){state.coins=Math.max(0,state.coins+v);updateUI();save()}
+function guideTick(){if(guide){guide.check();guide.render()}}
 function task(id){state.quests[id]=(state.quests[id]||0)+1;save()}
 const personalityTalk={
  mabel:{compliments:['You noticed my flowers? That makes me so happy!','I pressed your compliment into my memory like a flower.'],gift:['I will put this somewhere sunny!','Oh! A new treasure for my greenhouse!']},
@@ -584,6 +592,7 @@ function updateRoutineStrip(){
 function runOwnHomeAction(kind){
  const a=HOME_ACTIONS[kind];if(!a||scene!=='home')return;
  const once=!residentDayRecord('player').done.includes(kind);if(once)residentDayRecord('player').done.push(kind);
+ if(kind==='rest')guide?.mark('nap');
  const boost=once?1+ownHomeComfort()*.004:.35;
  for(const [key,value] of Object.entries(a.boost)){
   const target=key==='food'?'hunger':key;
@@ -2209,6 +2218,7 @@ function drawScene(){if(!W||!H)return;
   if(scene==='home'||scene==='residence')familyTable.drawFront(ctx,{home:scene==='home'?'player':activeResidence,tick});
  }
  if(scene==='grove')HearthGrove.drawFront(ctx,{tick});
+ if(guide&&pixelWorld&&!modal&&!talk){const gt=guide.target();if(gt)window.HearthGuide.drawArrow(ctx,gt.x,gt.y-6,tick)}
  ctx.restore();
  const pixelLit=!!pixelWorld&&window.HearthPixel?.drawLighting(ctx,{minute:state.minute,scene,objects:scene==='town'?objects:scene==='grove'?[[550,1190],[666,925],[550,595],[654,310]].map(([x,y])=>({type:'lamp',x,y})):[],lowCanvas});
  endPixelWorld();
@@ -3085,17 +3095,16 @@ function dailyProgress(id){const g=DAILY_POOL[id],d=dailyGoals();return Math.max
 function dailyClaimable(){const d=dailyGoals();return d.ids.some(id=>!d.claimed.includes(id)&&dailyProgress(id)>=DAILY_POOL[id].need)}
 function claimDaily(id){const d=dailyGoals();if(!d.ids.includes(id)||d.claimed.includes(id)||dailyProgress(id)<DAILY_POOL[id].need)return journal();
  d.claimed.push(id);coins(DAILY_REWARD);let msg=`Goal reached! +${DAILY_REWARD} coins ✨`;if(d.claimed.length===d.ids.length){coins(DAILY_BONUS);msg=`All of today's goals done! +${DAILY_REWARD+DAILY_BONUS} coins 🌟`}save();notify(msg);return journal()}
-function firstSteps(){const pip=state.youngResidents?.pip||{};return [
- {text:'Say hello to a neighbor',done:(state.met||[]).length>0,hint:'Tap someone in town'},
- {text:'Work a shift at the Honeybun Café',done:(state.cafeWork?.shifts||0)>0,hint:'Tap the café in town'},
- {text:'Cook your first dish',done:(state.cooking?.made||0)>0,hint:'Home → Cook'},
- {text:'Catch a fish or an insect',done:(state.quests.fish||0)>0||(state.nature?.bugHunt?.total||0)>0,hint:'Collect → Pond Almanac or Meadow Net'},
- {text:'Place a piece of furniture',done:(state.placed||[]).length>0,hint:'Home → Arrange the cottage'},
- {text:'Spend an afternoon with Pip',done:(pip.memories||[]).length>0,hint:'Family → Pip’s Daybook'}]}
-function welcomeCard(){showModal('welcome',`<div class="hub"><header class="hub-head"><span class="hub-emblem">🌷</span><div><h2>Welcome to Maplewood</h2><p>A little village, six neighbors and a cottage that's all yours.</p></div></header>
- <ul class="hub-memories"><li><strong>👆 Tap the ground to walk</strong><small>Tap neighbors to chat, and tap the café, stalls, garden and pond to use them.</small></li>
- <li><strong>🍞 Keep Poppy happy</strong><small>Food, Fun, Social and Rest refill by eating, playing, chatting and napping at home.</small></li>
- <li><strong>📜 Not sure what to do?</strong><small>Your Journal has first steps and three small goals every day.</small></li></ul>
+function firstSteps(){// v4.0: the Settling In guide steps
+ if(guide)return guide.steps().map(x=>({text:x.text,done:x.done,hint:x.note}));
+ return window.HearthGuide.STEPS.map(x=>({text:x.title,done:false,hint:x.note}))}
+function welcomeCard(){showModal('welcome',`<div class="hub welcome-letter"><header class="hub-head"><span class="hub-emblem">💌</span><div><h2>Welcome home, ${escapeHtml(state.name)}</h2><p>A letter was waiting on the cottage doorstep…</p></div></header>
+ <div class="welcome-note"><p>Dear ${escapeHtml(state.name)},</p>
+ <p>The little cottage at the top of the lane is yours now, keys and all. Maplewood is a small place: six neighbors, one bakery, a pond full of fish, and a garden that grows whatever you plant.</p>
+ <p>There’s no rush here. Earn a few coins, keep yourself fed and rested, make friends, and make the cottage feel like home. You may meet <b>Pip</b>, a little one from a nearby family who loves visiting the square. They could use a friend.</p>
+ <p>Come find me by the flowers when you’re ready!<br>— Mabel 🌸</p></div>
+ <ul class="hub-memories"><li><strong>👆 Tap anywhere to walk</strong><small>Tap people to chat and buildings to go inside.</small></li>
+ <li><strong>⭐ Follow the little card</strong><small>It always shows one next thing to do. Tap <b>Go</b> and Poppy walks there.</small></li></ul>
  <p style="text-align:center;margin-top:14px">${btn('Let’s go! 🌼','welcome-done')}</p></div>`)}
 function journal(){const done=questDefs.filter(q=>(state.quests[q.id]||0)>=q.max).length;
  const goals=questDefs.map(q=>{const n=Math.min(q.max,state.quests[q.id]||0),claimed=state.quests[q.id+'_claimed'];return `<div class="hub-goal"><div class="hub-goal-text"><b>${claimed?'✓ ':''}${escapeHtml(q.text)}</b><small>${n} / ${q.max} · 🪙 ${q.reward}</small><i><u style="width:${Math.round(100*n/q.max)}%"></u></i></div><button data-act="claim" data-id="${q.id}" ${n<q.max||claimed?'disabled':''}>${claimed?'Done':'Claim'}</button></div>`}).join('');
@@ -3111,12 +3120,13 @@ function journal(){const done=questDefs.filter(q=>(state.quests[q.id]||0)>=q.max
   {icon:'🌷',label:'Community Diary',note:'Neighbors make the village',act:'vl-board'}])]}))}
 function menu(){const visiting=scene==='residence';showModal('hub-menu',HUB.page('hub-menu',{title:'Menu',intro:'Your progress saves on this device automatically.',
  sections:[visiting?HUB.section('This home',[{icon:'🧺',label:'Household',note:'Run this home',act:'hub-household'}]):'',
- HUB.section('You',[{icon:'🎀',label:'Your look',note:'Name, outfit and hair',act:'style-open'}]),
+ HUB.section('You',[{icon:'🎀',label:'Your look',note:'Name, outfit and hair',act:'style-open'},{icon:'⭐',label:'Guide tips',note:state.guide?.off?'Off · tap to turn on':'On · tap to turn off',act:'guide-toggle'}]),
  HUB.section('Saves',[
   {icon:'💾',label:'Save now',note:'Saving also happens on its own',act:'save'},
   {icon:'📤',label:'Export backup',note:'Download a copy of your save',act:'export'},
-  {icon:'📥',label:'Import backup',note:'Load a saved copy',act:'import'}])],
- bottom:`<p><strong>How to play</strong><br>Tap the ground to walk. Tap neighbors, homes, the café, stalls, the garden and the pond to interact. The bar at the bottom opens Home, People, Family, Collect and your Journal.</p><p>💚 No accounts, ads or purchases.</p>${showTester()&&window.HearthTester?window.HearthTester.panel(escapeHtml):''}<p class="hub-about" data-act="about-tap">Hearth & Harbor v3.9 · made with care</p>`}))}
+  {icon:'📥',label:'Import backup',note:'Load a saved copy',act:'import'},
+  ...(oldSaveExists()?[{icon:'↩️',label:'Restore my old save',note:'The game from before the v4.0 fresh start',act:'old-save-restore'}]:[])])],
+ bottom:`<p><strong>How to play</strong><br>Tap the ground to walk. Tap neighbors, homes, the café, stalls, the garden and the pond to interact. The little card above Poppy’s needs always suggests one next thing to do; tap Go to walk there. The bar at the bottom opens Home, People, Family, Collect and your Journal.</p><p>💚 No accounts, ads or purchases.</p>${showTester()&&window.HearthTester?window.HearthTester.panel(escapeHtml):''}<p class="hub-about" data-act="about-tap">Hearth & Harbor v4.0 · made with care</p>`}))}
 function openHub(kind){const map={'hub-home':()=>scene==='home'?ownDaybook():goScene('home'),'hub-household':householdHub,'hub-people':people,'hub-family':familyHub,'hub-album':albumHub,'hub-collect':collectHub,'hub-journal':journal,'hub-menu':menu};return (map[kind]||menu)()}
 function style(){const pendingName=$('nameInput')?.value;const outfit=['#f18bb0','#8cb2e5','#e8bc65','#83c5ad','#a29be2','#f2a577'],hair=['#453536','#895b47','#d3a76b','#393546','#b67360','#dba66a'],skin=['#f5dbb3','#eeb892','#c88d63','#8e5943','#5f4033'];
  showModal('style',`<h2>🎀 Make Your Own Villager</h2><p>A little pixel person with a style all their own.</p><label>Your name</label><input id="nameInput" class="input" maxlength="18" value="${escapeHtml(pendingName??state.name)}"/><h3>Outfit</h3><div class="swatches">${outfit.map(s=>`<button class="swatch" style="background:${s}" data-act="set-outfit" data-id="${s}"></button>`).join('')}</div><h3>Hair color</h3><div class="swatches">${hair.map(s=>`<button class="swatch" style="background:${s}" data-act="set-hair" data-id="${s}"></button>`).join('')}</div><h3>Haircut</h3><div class="haircuts">${['Bob','Side-part','Tousled','Ponytail','Buns'].map((n,i)=>`<button data-act="set-style" data-id="${i}" aria-pressed="${state.hairStyle===i}" class="haircut ${state.hairStyle===i?'selected':''}">${n}</button>`).join('')}</div><h3>Skin</h3><div class="swatches">${skin.map(s=>`<button class="swatch" style="background:${s}" data-act="set-skin" data-id="${s}"></button>`).join('')}</div>${btn('Save my look 🌷','save-look')}`)}
@@ -3185,10 +3195,14 @@ function handleAction(action,id){
  if(action==='hub-back'||/^hub-(home|household|people|family|album|collect|journal|menu)$/.test(action))return openHub(action==='hub-back'?id:action);
  if(action==='neighbor-page')return neighborPage(id);
  if(action==='daily-claim')return claimDaily(id);
- if(action==='welcome-done'){closeModal();return}
+ if(action==='welcome-done'){closeModal();guideTick();return}
+ if(action==='guide-toggle'){guide?.setOff(!state.guide?.off);notify(state.guide?.off?'Guide tips are off. Turn them on again in the Menu.':'Guide tips are on 🌼');return menu()}
+ if(action==='guide-go'){closeModal();setTimeout(()=>guide?.go(),60);return}
  if(action==='style-open')return style();
  if(action==='about-tap'){aboutTaps++;if(aboutTaps===5){notify('🧪 Tester saves unlocked');menu()}return}
  if(action==='tester-load'){const raw=window.HearthTester?.load(id,JSON.stringify(state));if(!raw)return notify('That tester save could not be loaded.');state=cleanSave(raw);save();location.reload();return}
+ if(action==='old-save-restore'){showModal('old-save',`<h2>↩️ Restore your old save?</h2><p>This brings back the game you were playing before the v4.0 fresh start. Your current game will be replaced.</p>${btn('Yes, restore my old game','old-save-yes')} ${btn('Keep playing this one','hub-menu')}`);return}
+ if(action==='old-save-yes'){try{const raw=JSON.parse(localStorage.getItem(OLD_SAVE)||'null');if(!raw)return notify('No old save was found.');state=cleanSave(raw);state.seenWelcome=true;save();localStorage.removeItem(OLD_SAVE);location.reload()}catch(e){notify('That old save could not be read.')}return}
  if(action==='tester-restore'){const raw=window.HearthTester?.restore();if(!raw)return;state=cleanSave(raw);save();location.reload();return}
  if(action==='queue-self'){closeModal();return queueOwnHomeAction(id)}
  if(action==='decor')return decorate();
@@ -3266,7 +3280,58 @@ function bind(){
 }
 // v3.1: hidden tester hook, only with ?debug in the address. Never used by normal play.
 if(/[?&]debug\b/.test(location.search))window.HearthDebug={get state(){return state},get scene(){return scene},get player(){return player},objects,findPath,isWalkable,nearestWalkable,goTo,goScene,handleAction,approachObject,save,updateUI};
-function start(){buildTown();resize();bind();updateUI();cam.x=player.x;cam.y=player.y;requestAnimationFrame(loop);setTimeout(()=>$('loading').classList.add('hidden'),150);dailyGoals();if(!state.seenWelcome){state.seenWelcome=true;save();setTimeout(welcomeCard,700)}
+
+// ---------- v4.0: Settling In guide ----------
+const GUIDE_OFFSET={house:-205,garden:-62,pond:-36,stall:-112,bugstand:-96,festivalstand:-120,museum:-200,residence:-150};
+function guideObj(action){return objects.find(o=>o.action===action)}
+function nearestNeighbor(){return NPCS.map(n=>({n,d:Math.hypot(n.x-player.x,n.y-player.y)})).sort((a,b)=>a.d-b.d)[0]?.n}
+function pipWhere(){try{return littleSprouts.routines.location().scene}catch(e){return ''}}
+function guideWhere(t){
+ if(scene!=='town'&&scene!=='home')return null;
+ const [kind,arg]=t.split(':');
+ if(kind==='npc'){if(scene!=='town')return null;const n=arg==='any'?nearestNeighbor():NPCS.find(n=>n.id===arg);return n?{x:n.x,y:n.y-128}:null}
+ if(kind==='obj'){if(scene!=='town')return null;const o=guideObj(arg);return o?{x:o.x,y:o.y+(GUIDE_OFFSET[o.type]??-92)}:null}
+ if(kind==='home'||kind==='decor'){if(scene==='town'){const o=guideObj('home');return o?{x:o.x,y:o.y-205}:null}
+  if(kind==='decor')return null;return arg==='kitchen'?{x:840,y:178}:{x:332,y:322}}
+ if(kind==='pip'){if(pipWhere()!==scene)return null;const p=littleSprouts.position();return {x:p.x,y:p.y-108}}
+ return null;
+}
+function guideGo(t,again){
+ const [kind,arg]=t.split(':');closeModal();
+ const toTown=()=>{if(scene!=='town')goScene('town')};
+ if(kind==='journal')return openHub('hub-journal');
+ if(kind==='decor')return decorate();
+ if(kind==='npc'){toTown();const n=arg==='any'?nearestNeighbor():NPCS.find(n=>n.id===arg);if(n){goTo(approachNeighbor(n),()=>openTalk(n.id));if(player.target)player.target.npcId=n.id}return}
+ if(kind==='obj'){toTown();const o=guideObj(arg);if(o)goTo(approachObject(o),()=>perform(o.action,o));return}
+ if(kind==='home'){
+  if(scene!=='home'){toTown();const o=guideObj('home');if(o)goTo(approachObject(o),()=>{goScene('home');if(!again)setTimeout(()=>guideGo(t,true),350)});return}
+  if(arg==='kitchen')return goTo(nearestWalkable({x:735,y:369},'home',true)||{x:735,y:369},()=>kitchen.openBook());
+  return queueOwnHomeAction('rest');
+ }
+ if(kind==='pip'){
+  const where=pipWhere();
+  if(where===scene){const p=littleSprouts.position();return goTo(nearestWalkable({x:p.x-64,y:p.y+38},scene,true)||{x:p.x-64,y:p.y+38},()=>littleSprouts.entry())}
+  if(where==='town'&&!again){toTown();return setTimeout(()=>guideGo(t,true),350)}
+  if(where==='home'&&!again){if(scene!=='home'){toTown();const o=guideObj('home');if(o)goTo(approachObject(o),()=>{goScene('home');setTimeout(()=>guideGo(t,true),350)})}return}
+  return notify('Pip is with their family right now. They visit the square most days. 🌱');
+ }
+}
+const DAILY_TARGET={chat:'npc:any',fish:'obj:fish',bug:'obj:bug-hunt',cook:'home:kitchen',work:'obj:cafe',garden:'obj:garden',home:'home:bed',pip:'pip'};
+function guideDaily(){const d=dailyGoals();let done=0,next=null;
+ for(const id of d.ids){const g=DAILY_POOL[id],n=dailyProgress(id),claimed=d.claimed.includes(id);if(claimed){done++;continue}
+  if(n>=g.need){if(!next)next={id,icon:'🎁',text:'A daily goal is done!',progress:'“'+g.text+'” is finished. Collect your coins in the Journal.',target:'journal'};continue}
+  if(!next)next={id,icon:g.icon,text:g.text,progress:n+' of '+g.need+' · worth '+DAILY_REWARD+' coins',target:DAILY_TARGET[id]||''}}
+ return {next,done,total:d.ids.length};
+}
+function settledCard(){showModal('settled',`<div class="hub"><header class="hub-head"><span class="hub-emblem">🏡</span><div><h2>You’re settled in!</h2><p>Maplewood is home now. Here’s what life here looks like from now on. (+50 coins)</p></div></header>
+ <ul class="hub-memories"><li><strong>📜 Three small goals each morning</strong><small>The guide card shows the next one. Finish all three for a bonus.</small></li>
+ <li><strong>🌱 Pip</strong><small>Keep sharing outings. After a few days together you can offer Pip a home, and watch them grow up.</small></li>
+ <li><strong>🎪 Festivals</strong><small>Days 3 to 5 of every season bring a festival to the plaza, with games and a market.</small></li>
+ <li><strong>💌 Neighbors</strong><small>Chat often. Friendships unlock visits, favors and little stories around town.</small></li></ul>
+ <p style="text-align:center;margin-top:14px">${btn('Back to Maplewood 🌼','welcome-done')}</p></div>`)}
+guide=window.HearthGuide.setup({getState:()=>state,save,notify,addCoins:v=>coins(v),go:t=>guideGo(t),where:guideWhere,daily:guideDaily,finished:settledCard,
+ canShow:()=>(scene==='town'||scene==='home')&&!placement&&!talk&&($('routineStrip')?.classList.contains('hidden')??true)});
+function start(){buildTown();resize();bind();updateUI();cam.x=player.x;cam.y=player.y;requestAnimationFrame(loop);setTimeout(()=>$('loading').classList.add('hidden'),150);dailyGoals();guide.bind();guideTick();setInterval(guideTick,1000);if(!state.seenWelcome){state.seenWelcome=true;save();setTimeout(welcomeCard,700)}
  // v3.0.1: restore offline play; sw.js registration was lost in the v0.7 rewrite. Network-first, so updates still arrive online.
  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{})}
 start();
