@@ -1,0 +1,8 @@
+/* Hearth & Harbor v4.1 — small comforts. */
+/* the one conversation option that matters today */
+#talkActions .talk-special{background:#f2c14e!important;color:#3b2b3a!important;box-shadow:inset 0 -3px 0 #c8902e,0 -2px 0 #3b2b3a,0 2px 0 #3b2b3a,-2px 0 0 #3b2b3a,2px 0 0 #3b2b3a!important}
+#talkActions button[data-act="bye"]{grid-column:1/-1}
+/* a slow fade to night while Poppy sleeps until morning */
+#scene{transition:filter 1.2s ease}
+body.hh-sleeping #scene{filter:brightness(.25) saturate(.6)}
+@media (prefers-reduced-motion:reduce){#scene{transition:none}}

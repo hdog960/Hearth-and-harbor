@@ -269,6 +269,22 @@ function drawFurniture(g,kind,x,y){
  if(kind!=='rug')shadow(g,x,y+2,kind==='bed'||kind==='kitchen'?66:kind==='sofa'?58:24,.2);
  return draw(g,'home',kind,x,y+(kind==='rug'?0:3));
 }
+// v4.1: Poppy asleep in the cottage bed — head on the pillow, quilt pulled up, little Zs drifting up.
+// bx,by is where the bed itself is drawn (drawFurniture(g,'bed',bx,by)).
+function drawSleeper(g,o,bx,by,t){
+ if(!ready||!has('home','bed'))return false;
+ const c=charCanvas(o,'front',0,'happy')||charCanvas(o,'front',0,'neutral'),f=frame('home','bed');if(!c||!f)return false;
+ const [sx,sy,w,h,ax,ay]=f,ox=bx-ax*ART,oy=by+3-ay*ART,HEAD=15;
+ // head (top rows of the standing sprite) resting on the left pillow
+ g.drawImage(c,0,0,c.width,HEAD,ox+(14-c.width/2)*ART,oy+(20-HEAD)*ART,c.width*ART,HEAD*ART);
+ // the quilt, redrawn over the shoulders, with a little bump where Poppy is
+ g.drawImage(sheets.home,sx,sy+19,w,h-19,ox,oy+19*ART,w*ART,(h-19)*ART);
+ g.fillStyle='rgba(59,43,58,.18)';g.fillRect(ox+6*ART,oy+21*ART,17*ART,ART);
+ // Zs
+ g.save();g.fillStyle='#fff4d9';g.strokeStyle='#3b2b3a';g.font='13px sans-serif';g.textAlign='center';
+ for(let k=0;k<3;k++){const ph=(t*.6+k/3)%1,zx=ox+(22+ph*10+k*2)*ART,zy=oy+(8-ph*16)*ART;g.globalAlpha=ph<.15?ph/.15:ph>.8?(1-ph)/.2:1;g.fillText('Z',zx,zy)}
+ g.restore();return true;
+}
 // ------------------------------------------------------------------ town props
 const SEASONAL={festivalstand:1,grovegate:1};
 const LABELS={festivalstand:['Festival Plaza',141],tradeboard:['Village Trades',145],projectboard:['Town Projects',144],grovegate:['Cloverbank Grove',190],museum:['Little Museum',204],bugstand:['Meadow Net',125]};
@@ -457,6 +473,6 @@ function drawLighting(g,{minute=720,scene='town',objects=[],lowCanvas=null}={}){
  }
  return true;
 }
-const api={ART,ready:false,failed:false,onready:[],setScale:k=>{K=k||1},draw,has,shadow,drawCharacter,characterHeight,drawTownGround,drawRoom,drawFurniture,drawProp,drawFind,drawMuseum,drawGrove,drawResidenceRoom,drawLighting,icon:(ch)=>frame('icons','icon:'+ch)?{img:sheets.icons,f:frame('icons','icon:'+ch)}:null,ramp,charKey,tinted,_frame:frame};
+const api={ART,ready:false,failed:false,onready:[],setScale:k=>{K=k||1},draw,has,shadow,drawCharacter,characterHeight,drawTownGround,drawRoom,drawFurniture,drawProp,drawFind,drawMuseum,drawGrove,drawResidenceRoom,drawLighting,drawSleeper,icon:(ch)=>frame('icons','icon:'+ch)?{img:sheets.icons,f:frame('icons','icon:'+ch)}:null,ramp,charKey,tinted,_frame:frame};
 root.HearthPixel=api;
 })(window);

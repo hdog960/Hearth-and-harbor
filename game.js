@@ -152,6 +152,7 @@ const selfPortrait=()=>({id:'player',name:state.name,skin:color(state.skin),hair
 let scene='town',activeResidence=null,controlledResident=null,householdQueue=[],householdBusy=false,householdCurrent=null,previousTownSpot=null,speed=1,modal=null,talk=null,placement=null,toastTimer=0,uiTimer=0;
 const roomAutonomy=new Map();
 let householdHold=null; // Temporary in-world activity; never serialized
+let sleepTonight=false; // v4.1: the next nap in the cottage bed sleeps through to morning
 let dateMoment=null; // In-world meetups; no time or rewards granted until both arrive
 let player={x:597,y:654,target:null,facing:'front',walk:0,bodyBob:0},cam={x:597,y:654},W=0,H=0,DPR=1,last=0,tick=0;
 let displayScale=1;let worldScale=1;
@@ -583,6 +584,7 @@ function ownDaybook(){
 function updateRoutineStrip(){
  const strip=$('routineStrip');if(!strip)return;
  const show=(scene==='home'||scene==='residence')&&(householdBusy||householdQueue.length>0);
+ document.body.classList.toggle('hh-sleeping',!!householdHold?.sleep);
  strip.classList.toggle('hidden',!show);
  if(!show)return;
  const name=scene==='home'?state.name:(NPCS.find(n=>n.id===controlledResident)?.name||'Neighbor');
@@ -630,7 +632,8 @@ function nextOwnHomeAction(){
 }
 function startHouseholdHold(kind,where,id){
  if(scene!==where||householdCurrent!==kind||!HOME_ACTIONS[kind])return;
- householdHold={kind,where,id,remaining:3.8,duration:3.8};
+ const sleeping=kind==='rest'&&where==='home'&&sleepTonight;sleepTonight=false;
+ householdHold={kind,where,id,remaining:sleeping?4.5:3.8,duration:sleeping?4.5:3.8,sleep:sleeping};
  player.facing='front';updateRoutineStrip();
 }
 function advanceHouseholdHold(dt){
@@ -642,9 +645,22 @@ function advanceHouseholdHold(dt){
  a.remaining=Math.max(0,a.remaining-dt*speed);
  if(a.remaining>0)return;
  householdHold=null;
- if(a.where==='home'){runOwnHomeAction(a.kind);nextOwnHomeAction()}
+ if(a.where==='home'){runOwnHomeAction(a.kind);if(a.sleep)sleepUntilMorning();nextOwnHomeAction()}
  else{runHouseholdAction(a.id,a.kind);nextHouseholdAction()}
  updateRoutineStrip();
+}
+// v4.1: the bed offers a nap, and from evening on, a full night's sleep that starts the next day.
+function evening(){const h=Math.floor(state.minute/60);return h>=19||h<5}
+function bedChoice(){
+ if(!evening())return queueOwnHomeAction('rest');
+ showModal('bed',`<div class="hub"><header class="hub-head"><span class="hub-emblem">🌙</span><div><h2>Time for bed?</h2><p>It’s getting late. A good night’s sleep fills Rest and starts a fresh day at 6 AM.</p></div></header>
+ <div class="hub-grid">${btn('🌙 Sleep until morning','bed-sleep')}${btn('💤 Just a short nap','bed-nap')}</div></div>`);
+}
+function sleepUntilMorning(){
+ const toMorning=(state.minute>=360?1440-state.minute:0)+360-(state.minute<360?state.minute:0);
+ state.needs.energy=100;state.needs.hunger=Math.max(20,state.needs.hunger-12);
+ state.minute+=toMorning;// the clock loop rolls the day over on the next frame
+ notify('Good night, Poppy… 🌙');save();
 }
 function stopRoutine(preserve=false){
  if(!preserve&&scene==='residence'&&controlledResident&&manualDaybooks.clear(activeResidence,controlledResident))save();
@@ -2205,8 +2221,9 @@ function drawScene(){if(!W||!H)return;
    drawCoupleSparkles(ctx);
  }else{
   if(scene==='residence')drawResidenceFurniture(ctx);else if(scene==='home')drawHomeFurniture(ctx);
-  drawCharacter(ctx,playerDef(),player.x,player.y,player.facing,!!player.target,householdHold?.kind==='chat'?'happy':'neutral');
-  if(householdHold&&householdHold.where===scene)drawHouseholdActivity(ctx,player.x,player.y,householdHold.kind,1-householdHold.remaining/householdHold.duration,3);
+  const asleep=scene==='home'&&householdHold?.kind==='rest'&&householdHold.where==='home'&&!player.target&&window.HearthPixel?.drawSleeper(ctx,playerDef(),332,430,tick);// v4.1: naps happen in bed
+  if(!asleep)drawCharacter(ctx,playerDef(),player.x,player.y,player.facing,!!player.target,householdHold?.kind==='chat'?'happy':'neutral');
+  if(householdHold&&householdHold.where===scene&&!asleep)drawHouseholdActivity(ctx,player.x,player.y,householdHold.kind,1-householdHold.remaining/householdHold.duration,3);
   if(scene==='home'){littleSprouts.homeHelp.drawBanner(ctx,tick);littleSprouts.homeRhythms.drawHome(ctx,tick);littleSprouts.familyBond.drawWall(ctx,tick);littleSprouts.homeEchoes.drawWall(ctx,tick);littleSprouts.dreams.drawKeepsake(ctx,tick);littleSprouts.growth.drawWall(ctx,tick);littleSprouts.familyLegacy.draw(ctx,tick);littleSprouts.rituals.draw(ctx,tick);littleSprouts.draw(ctx,{scene,tick,drawSprite:(child,x,y,routine)=>{if(!window.HearthPixel?.drawCharacter(ctx,{...child,id:'pip',teen:littleSprouts.growth?.stage===3},x,y,routine?.facing||'front',!!routine?.moving,'happy',tick)){ellipse(ctx,'#21474444',x,y,21,6);drawArt(ctx,charArt(child,routine?.facing||'front',routine?.moving?(Number.isFinite(routine.stride)?Math.floor(routine.stride)%2:Math.floor(tick*8)%2):routine?.project?Math.floor(tick*2.5)%2:0,'happy'),x,y,littleSprouts.growth.visual().scale)}}});
    const cottageGuest=littleSprouts.homeVisits.guestPose();
    if(cottageGuest){littleSprouts.homeVisits.drawShared(ctx,tick);
@@ -2472,6 +2489,7 @@ function clickWorld(x,y){if(modal||talk)return;if(householdBusy&&!placement){sto
   const near=fixed.find(o=>Math.hypot(wx-o.x,wy-(o.y-35))<80);
   if(near){
    if(near.kind==='kitchen')goTo(nearestWalkable({x:near.x-105,y:near.y+60},'home',true)||bounds,()=>kitchen.openBook());
+   else if(near.kind==='rest')bedChoice();
    else queueOwnHomeAction(near.kind);
   }else goTo(bounds);
   return;
@@ -2849,30 +2867,33 @@ const bugHunt=window.HearthBugHunt.setup({getState:()=>state,notify,showModal,sa
 const fishingGame=window.HearthFishing.setup({getState:()=>state,notify,showModal,save,updateUI,task});
 const kitchen=new window.HearthKitchen({getState:()=>state,save,coins,changeNeed,notify,showModal,getResidents:()=>scene==='residence'?roomResidents().map(n=>({id:n.id,name:n.name})):[],feedResident:(id,food,social)=>{const life=state.residentLife[id];if(life){life.needs.food=clamp(life.needs.food+food,0,100);life.needs.social=clamp(life.needs.social+social,0,100)}},bondResident:(id,amount)=>{state.relations[id]=clamp((state.relations[id]||0)+amount,0,100)},openFamilyTable:()=>familyTable.board()});
 function buttonClick(e){const b=e.target.closest('[data-act]');if(!b)return;handleAction(b.dataset.act,b.dataset.id||'')}
-function talkChoices(mode='main'){
- const options=mode==='romance'?[['spark','💞 Share a spark'],['date-invite','🌷 Ask on a date'],['reflect','📖 Remember together'],['partner','💕 Make it official'],['talk-back','← Back']]:mode==='more'?[['about-partner','💕 Ask about their partner'],['invite','📅 Arrange visit'],['housemate','🏡 Home life'],['mediate','🕊️ Make peace'],['join','✨ Join in'],['help','🌟 Help with dream'],['compliment','💗 Compliment'],['gift','🎁 Gift'],['talk-back','← Back']]:[['chat','💬 Chat'],['ask','🌤 Their day'],['discover','🌱 Get to know'],['romance-menu','💗 Feelings'],['more-talk','✨ More'],['bye','See you!']];
- if(mode==='main'&&scene==='town'&&neighborScenes.current()?.pair.includes(talk))options.splice(1,0,['nm-join','💌 Join our shared moment']);
- if(mode==='main'&&scene==='town'&&['rosie','oliver','bea'].includes(talk))options.splice(1,0,['trade-station','🧺 Help with today’s shop commission']);
-  if(mode==='main'&&scene==='town'&&villageLife.available())options.splice(1,0,['vl-begin','🌷 Help prepare Maplewood']);
- if(mode==='main'&&scene==='town'&&['mabel','bea','finn','rosie'].includes(talk))options.splice(1,0,['stew-board','🌿 Improve the village']);
- if(mode==='main'&&scene==='town'&&festivalMarket.open()&&['bea','rosie','oliver'].includes(talk))options.splice(1,0,['fmarket-overview','🎪 Visit the festival stalls']);
- if(mode==='main'&&scene==='town'&&community.festivalOpen()&&community.hosts().some(m=>m.id===talk))options.splice(1,0,['comm-talk','🎪 Help with the festival']);
- if(mode==='main'&&scene==='town'&&littleSprouts.adventures.eligible(talk))
-   options.splice(1,0,['pa281-direct','🌼 Pip’s growing adventure']);
- if(mode==='main'&&scene==='town'&&littleSprouts.helpers.eligible(talk))
-   options.splice(1,0,['ph284-direct','🧵 Make a neighborhood craft with Pip']);
- if(mode==='main'&&scene==='town'&&littleSprouts.responses.eligible(talk))
-   options.splice(1,0,['pr287-direct','🌷 Remember Pip’s neighborhood project']);
- if(mode==='main'&&scene==='town'&&littleSprouts.homeVisits.inviteEligible(talk))
-   options.splice(1,0,['pv289-invite','🏡 Invite a friend to meet Pip at home']);
- if(mode==='main'&&scene==='town'&&littleSprouts.homeVisits.greetEligible(talk))
-   options.splice(1,0,['pv289-greet','🌷 Greet our cottage visitor']);
- if(mode==='main'&&scene==='town'&&littleSprouts.guides.eligible()&&littleSprouts.routines.location().mentorId===talk)
-    options.splice(1,0,['pm279-direct','🌼 Join Pip’s guide reflection']);
-  if(mode==='main'&&scene==='town'&&littleSprouts.neighbors.adultNear(talk)&&
+function talkChoices(mode='main'){// v4.1: a calm first menu — Chat, one thing that matters today, a gift, and More
+ if(mode==='romance'){const options=[['spark','💞 Share a spark'],['date-invite','🌷 Ask on a date'],['reflect','📖 Remember together'],['partner','💕 Make it official'],['talk-back','← Back']];$('talkActions').innerHTML=options.map(([act,label])=>'<button data-act="'+act+'">'+label+'</button>').join('');return}
+ const ex=[];
+ if(scene==='town'&&neighborScenes.current()?.pair.includes(talk))ex.push(['nm-join','💌 Join our shared moment']);
+ if(scene==='town'&&['rosie','oliver','bea'].includes(talk))ex.push(['trade-station','🧺 Help with today’s shop commission']);
+  if(scene==='town'&&villageLife.available())ex.push(['vl-begin','🌷 Help prepare Maplewood']);
+ if(scene==='town'&&['mabel','bea','finn','rosie'].includes(talk))ex.push(['stew-board','🌿 Improve the village']);
+ if(scene==='town'&&festivalMarket.open()&&['bea','rosie','oliver'].includes(talk))ex.push(['fmarket-overview','🎪 Visit the festival stalls']);
+ if(scene==='town'&&community.festivalOpen()&&community.hosts().some(m=>m.id===talk))ex.push(['comm-talk','🎪 Help with the festival']);
+ if(scene==='town'&&littleSprouts.adventures.eligible(talk))
+   ex.push(['pa281-direct','🌼 Pip’s growing adventure']);
+ if(scene==='town'&&littleSprouts.helpers.eligible(talk))
+   ex.push(['ph284-direct','🧵 Make a neighborhood craft with Pip']);
+ if(scene==='town'&&littleSprouts.responses.eligible(talk))
+   ex.push(['pr287-direct','🌷 Remember Pip’s neighborhood project']);
+ if(scene==='town'&&littleSprouts.homeVisits.inviteEligible(talk))
+   ex.push(['pv289-invite','🏡 Invite a friend to meet Pip at home']);
+ if(scene==='town'&&littleSprouts.homeVisits.greetEligible(talk))
+   ex.push(['pv289-greet','🌷 Greet our cottage visitor']);
+ if(scene==='town'&&littleSprouts.guides.eligible()&&littleSprouts.routines.location().mentorId===talk)
+    ex.push(['pm279-direct','🌼 Join Pip’s guide reflection']);
+  if(scene==='town'&&littleSprouts.neighbors.adultNear(talk)&&
     !littleSprouts.data.meetings.some(m=>m.id===talk&&m.day===state.day))
-    options.splice(1,0,['pn275-direct','🌼 Invite Pip to learn together']);
-  $('talkActions').innerHTML=options.map(([act,label])=>'<button data-act="'+act+'">'+label+'</button>').join('');
+    ex.push(['pn275-direct','🌼 Invite Pip to learn together']);
+   const options=mode==='more'?[...ex.slice(1),['ask','🌤 Their day'],['discover','🌱 Get to know'],['romance-menu','💗 Feelings'],...[['about-partner','💕 Ask about their partner'],['invite','📅 Arrange visit'],['housemate','🏡 Home life'],['mediate','🕊️ Make peace'],['join','✨ Join in'],['help','🌟 Help with dream'],['compliment','💗 Compliment']],['talk-back','← Back']]
+  :[['chat','💬 Chat'],...ex.slice(0,1).map(([a,l])=>[a,l,'talk-special']),['gift','🎁 Give a gift'],['more-talk','✨ More'],['bye','See you!']];
+ $('talkActions').innerHTML=options.map(([act,label,cls])=>'<button data-act="'+act+'"'+(cls?' class="'+cls+'"':'')+'>'+label+'</button>').join('');
 }
 function openTalk(id){const n=NPCS.find(a=>a.id===id);if(!n)return;closeModal();talk=id;n.emotion='happy';n.emotionUntil=tick+1.2;const r=state.relations[id]||0;
  $('talkName').textContent=n.name;$('talkRole').textContent=`${n.job} · ${friendshipRank(r)} · ♥ ${r} · ${romanceName(heartRecord(n.id))}`;$('talkPortrait').textContent='';const portrait=document.createElement('canvas');portrait.width=54;portrait.height=54;portrait.className='portrait-canvas';const pg=portrait.getContext('2d');pg.imageSmoothingEnabled=false;pg.drawImage(charArt(n,'front',0,'happy'),4,0,88,79,0,0,54,54);$('talkPortrait').append(portrait);
@@ -3126,7 +3147,7 @@ function menu(){const visiting=scene==='residence';showModal('hub-menu',HUB.page
   {icon:'📤',label:'Export backup',note:'Download a copy of your save',act:'export'},
   {icon:'📥',label:'Import backup',note:'Load a saved copy',act:'import'},
   ...(oldSaveExists()?[{icon:'↩️',label:'Restore my old save',note:'The game from before the v4.0 fresh start',act:'old-save-restore'}]:[])])],
- bottom:`<p><strong>How to play</strong><br>Tap the ground to walk. Tap neighbors, homes, the café, stalls, the garden and the pond to interact. The little card above Poppy’s needs always suggests one next thing to do; tap Go to walk there. The bar at the bottom opens Home, People, Family, Collect and your Journal.</p><p>💚 No accounts, ads or purchases.</p>${showTester()&&window.HearthTester?window.HearthTester.panel(escapeHtml):''}<p class="hub-about" data-act="about-tap">Hearth & Harbor v4.0 · made with care</p>`}))}
+ bottom:`<p><strong>How to play</strong><br>Tap the ground to walk. Tap neighbors, homes, the café, stalls, the garden and the pond to interact. The little card above Poppy’s needs always suggests one next thing to do; tap Go to walk there. The bar at the bottom opens Home, People, Family, Collect and your Journal.</p><p>💚 No accounts, ads or purchases.</p>${showTester()&&window.HearthTester?window.HearthTester.panel(escapeHtml):''}<p class="hub-about" data-act="about-tap">Hearth & Harbor v4.1 · made with care</p>`}))}
 function openHub(kind){const map={'hub-home':()=>scene==='home'?ownDaybook():goScene('home'),'hub-household':householdHub,'hub-people':people,'hub-family':familyHub,'hub-album':albumHub,'hub-collect':collectHub,'hub-journal':journal,'hub-menu':menu};return (map[kind]||menu)()}
 function style(){const pendingName=$('nameInput')?.value;const outfit=['#f18bb0','#8cb2e5','#e8bc65','#83c5ad','#a29be2','#f2a577'],hair=['#453536','#895b47','#d3a76b','#393546','#b67360','#dba66a'],skin=['#f5dbb3','#eeb892','#c88d63','#8e5943','#5f4033'];
  showModal('style',`<h2>🎀 Make Your Own Villager</h2><p>A little pixel person with a style all their own.</p><label>Your name</label><input id="nameInput" class="input" maxlength="18" value="${escapeHtml(pendingName??state.name)}"/><h3>Outfit</h3><div class="swatches">${outfit.map(s=>`<button class="swatch" style="background:${s}" data-act="set-outfit" data-id="${s}"></button>`).join('')}</div><h3>Hair color</h3><div class="swatches">${hair.map(s=>`<button class="swatch" style="background:${s}" data-act="set-hair" data-id="${s}"></button>`).join('')}</div><h3>Haircut</h3><div class="haircuts">${['Bob','Side-part','Tousled','Ponytail','Buns'].map((n,i)=>`<button data-act="set-style" data-id="${i}" aria-pressed="${state.hairStyle===i}" class="haircut ${state.hairStyle===i?'selected':''}">${n}</button>`).join('')}</div><h3>Skin</h3><div class="swatches">${skin.map(s=>`<button class="swatch" style="background:${s}" data-act="set-skin" data-id="${s}"></button>`).join('')}</div>${btn('Save my look 🌷','save-look')}`)}
@@ -3196,6 +3217,8 @@ function handleAction(action,id){
  if(action==='neighbor-page')return neighborPage(id);
  if(action==='daily-claim')return claimDaily(id);
  if(action==='welcome-done'){closeModal();guideTick();return}
+ if(action==='bed-sleep'){closeModal();sleepTonight=true;return queueOwnHomeAction('rest')}
+ if(action==='bed-nap'){closeModal();sleepTonight=false;return queueOwnHomeAction('rest')}
  if(action==='guide-toggle'){guide?.setOff(!state.guide?.off);notify(state.guide?.off?'Guide tips are off. Turn them on again in the Menu.':'Guide tips are on 🌼');return menu()}
  if(action==='guide-go'){closeModal();setTimeout(()=>guide?.go(),60);return}
  if(action==='style-open')return style();

@@ -20,6 +20,12 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v4.1: "Small Comforts"
+
+- **Naps in bed:** resting at home now tucks Poppy into bed, eyes closed, with little Zs drifting up.
+- **Sleep until morning:** from 7 PM on, tapping the bed offers a full night's sleep. The screen fades to night and a fresh day starts at 6 AM with Rest topped up.
+- **Calmer conversations:** chats open with just Chat, one highlighted thing that matters today, Give a gift, More and See you. Everything else is under More.
+
 ## What's new in v4.0: "Settling In"
 
 - **A real beginning:** a new game opens with a welcome letter from Mabel that explains who you are, whose cottage this is, and who Pip is.

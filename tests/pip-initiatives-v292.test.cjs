@@ -272,7 +272,7 @@ test('phone source uses existing real 3.8s action and child world tap, no new na
  assert.match(game,/action\.startsWith\('pb294-'\)/);
  assert.match(game,/action\.startsWith\('phe299-'\)/);
  assert.match(game,/if\(!littleSprouts\.initiatives\.request\(\)&&!littleSprouts\.familyBond\.request\(\)\)littleSprouts\.entry\(\)/);
- assert.match(game,/householdHold=\{kind,where,id,remaining:3\.8,duration:3\.8\}/);
+ assert.match(game,/householdHold=\{kind,where,id,remaining:sleeping\?4\.5:3\.8,duration:sleeping\?4\.5:3\.8,sleep:sleeping\}/);
  assert.match(little,/getSchedule:\(\)=>approaches\.schedule\(initiatives\.schedule\(routines\.location\(\)\)\)/);
  assert.match(little,/initiatives\.drawDuringHold\(g,pos,tick\)/);
  assert.match(little,/initiatives\.panel\(\)/);
