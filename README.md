@@ -20,6 +20,23 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v5.1: "The Village Charter"
+
+Maplewood now grows over years, one new place at a time.
+
+- **Years on the clock.** The top of the screen shows the year (Y1, Y2…). A year is 28 days: four 7-day seasons.
+- **How a new place arrives.** From the village's first autumn, a neighbour starts dreaming of something Maplewood is missing. Talk to them to hear the idea. Then:
+  - ask three neighbours who know you well (12 ♥) to back it
+  - choose one of the six empty lots (look for the little flags)
+  - chip in for each of the three building stages and watch the builders work, lending a hand to save a day
+  - cut the ribbon on opening day.
+- **Founded by Poppy.** Every new place carries a brass plaque saying who founded it, and in which year and season.
+- **Slow on purpose.** After each opening, two whole seasons pass before anyone dreams of the next place. Places are grouped into eras: A Growing Village, then The Town, then The Harbor.
+- **Crumb & Kettle Bakery** (Oliver's dream; Hazel runs it, 7am–7pm). Three of the season's four bakes are on sale each day. Once a day, bake with Hazel: knead the dough, pick the right shape, and pull it out when it's golden. The Pastry Book holds 16 pastries, four per season.
+- **Petal & Stem** (Mabel's dream; Ivy runs it). Pick three stems and send the bouquet to a neighbour for hearts, once a day. There are 12 named bouquets to discover (Ivy drops hints) and an album of pressed flowers.
+- **Orchard Row.** A new quiet lane south of Pond Lane, with three of the empty lots waiting along it.
+- Find it all under Menu → Village Charter.
+
 ## What's new in v5.0: "Places to Go"
 
 - **Knock on doors.** Every neighbour's house has its own door. Knock, and whoever is home comes out to chat. Once you're close friends (25 ♥), you can just walk in.

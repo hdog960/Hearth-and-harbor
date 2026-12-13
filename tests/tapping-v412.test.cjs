@@ -12,7 +12,7 @@ test('buildings, signs and neighbours answer only taps on their own picture',()=
  assert.ok(!/hit\.dist<\(hit\.o\.type==='house'\?150/.test(game),'no more big tap circles round houses');
 });
 test('a building is entered at its front door',()=>{
- assert.ok(game.includes("const access=o.type==='house'||o.type==='residence'||o.type==='museum'?{x:o.x,y:o.y+16}:"));
+ assert.ok(game.includes("const access=o.type==='house'||o.type==='residence'||o.type==='museum'||o.type==='shop'"));assert.ok(game.includes("?{x:o.x,y:o.y+16}:"));
 });
 test('the Tap log records every tap and can be copied from the Menu',()=>{
  assert.ok(game.includes("{icon:'🧭',label:'Tap log',note:'Copy what your last taps did',act:'tap-log'}"));

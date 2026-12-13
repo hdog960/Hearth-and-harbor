@@ -18,6 +18,12 @@ const LAYOUT={
  tradeboard:{x:810,y:990},projectboard:{x:1520,y:1110},board:{x:880,y:1700},bugstand:{x:1575,y:1930},fairgate:{x:1565,y:470},
  picnic:{x:2130,y:1700},arch:{x:1050,y:1560}
 };
+// v5.1 The Village Charter: empty lots where the village's new places can be built. Each has a footpath to a lane.
+const LOTS=[
+ {id:'hearth-east',name:'Hearth Lane, east end',x:2085,y:740},{id:'hearth-west',name:'Hearth Lane, west end',x:300,y:730},
+ {id:'pond-east',name:'Pond Lane, by the water',x:1965,y:1760},
+ {id:'orchard-1',name:'Orchard Row, first lot',x:340,y:2075},{id:'orchard-2',name:'Orchard Row, middle lot',x:615,y:2075},{id:'orchard-3',name:'Orchard Row, last lot',x:890,y:2075}
+];
 const PLAZA={x:1300,y:1290,rx:156,ry:112};
 // v5.0: Clover Meadow, the wildflower field off Pond Lane where the bugs live
 const MEADOW={x0:1130,x1:1830,y0:1950,y1:2250};
@@ -72,6 +78,11 @@ const ROADS=[
  [[[560,745],[560,808]],24],[[[1250,740],[1250,812]],24],[[[1850,755],[1850,822]],24],
  [[[560,1230],[560,1305]],24],[[[1300,1160],[1300,1200]],26],[[[1990,1225],[1990,1306]],26],
  [[[700,1755],[700,1830]],24],[[[1400,1765],[1400,1832]],24],
+ // v5.1 Orchard Row: a quiet lane south of Pond Lane, waiting for the village to grow along it
+ [[[230,2163],[620,2167],[900,2158],[1050,2155],[1050,1838]],42],
+ // footpaths to the empty lots (see LOTS)
+ [[[2085,750],[2085,815]],24],[[[300,740],[300,820]],24],[[[1965,1770],[1965,1856]],24],
+ [[[340,2085],[340,2163]],24],[[[615,2085],[615,2166]],24],[[[890,2085],[890,2158]],24],
  // garden gate, pond shore, picnic meadow
  [[[801,712],[801,812]],22],[[[2150,1300],[2200,1480],[2140,1660]],28],[[[1720,1842],[1640,1960],[1560,2040]],26]
 ];
@@ -93,7 +104,7 @@ function warp(x,y){const key=x+','+y;let r=memo.get(key);if(r)return r.slice();
  r=hit?[Math.round(x+hit.d[0]),Math.round(y+hit.d[1])]:dry(Math.round(x+sx/sw),Math.round(y+sy/sw));if(memo.size<5000)memo.set(key,r);return r.slice()}
 const marked=new WeakSet();
 const PAIRS=[['x','y'],['walkX','walkY'],['cx','cy']];
-const HT={
+const HT={LOTS,
  W,H,LAYOUT,PLAZA,POND,GARDEN,ROADS,warp,MEADOW,LAKE,RIVER,BRIDGE,DOCK,lakeDist,riverDist,waterDist,riverHalf,lakeShape,onBridge,onDock,dry,
  // can't walk here: open water (the bridge and the dock are fine)
  wet:(x,y)=>(!onBridge(x,y)&&!onDock(x,y)&&waterDist(x,y)<8)||islandDist(x,y)<20||(y<1900&&x>riverX(y)&&!(y>1236&&y<1372&&x<2680)),riverX,ISLAND,islandDist,

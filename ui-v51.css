@@ -1,0 +1,22 @@
+/* Hearth & Harbor v5.1 — the Village Charter and its shops (builds on ui-v50.css .hh-panel) */
+#modalContent .hh-steps-list{margin:0;padding-left:22px;font-size:13.5px;line-height:1.5}
+#modalContent .hh-plaque{margin:4px auto;max-width:260px;text-align:center;padding:14px 12px;background:linear-gradient(#f3d27a,#d9aa45);box-shadow:0 0 0 3px #8a6230,inset 0 0 0 2px #fbe7a6;color:#4a3320}
+#modalContent .hh-plaque small{display:block;font-size:10.5px;letter-spacing:.12em;font-weight:700}
+#modalContent .hh-plaque b{display:block;font-size:22px;margin:4px 0;font-family:inherit}
+#modalContent .hh-item.dim,#modalContent .hh-chips .dim{opacity:.5}
+#modalContent .hh-dough{text-align:center;font-size:26px;letter-spacing:6px;color:#c79a5e;padding:10px 0}
+#modalContent .hh-oven{position:relative;height:34px;margin:12px 4px;display:flex;box-shadow:0 0 0 3px #3b2b3a}
+#modalContent .hh-oven i{display:block;height:100%}
+#modalContent .hh-oven .pale{flex:42;background:#f3e3b8}#modalContent .hh-oven .gold{flex:20;background:#e8b341}#modalContent .hh-oven .dark{flex:38;background:#8c5a32}
+#modalContent .hh-oven b{position:absolute;top:-6px;bottom:-6px;width:6px;margin-left:-3px;background:#3b2b3a;left:0}
+#modalContent .hh-swatches{display:flex;flex-wrap:wrap;gap:6px}
+#modalContent .hh-swatches span{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;background:#fbf3e2;box-shadow:0 0 0 2px #d9c39a;font-size:12px}
+#modalContent .hh-swatches i,#modalContent .hh-stem i{display:inline-block;width:12px;height:12px;box-shadow:0 0 0 2px #3b2b3a}
+#modalContent .hh-bouquet{display:flex;justify-content:center;gap:10px;margin:8px 0}
+#modalContent .hh-bouquet span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;width:76px;text-align:center}
+#modalContent .hh-bouquet span i{display:block;width:30px;height:30px;background:var(--c);box-shadow:0 0 0 3px #3b2b3a,0 10px 0 -4px #5f9a4e}
+#modalContent .hh-bouquet .empty{height:44px;justify-content:center;font-size:22px;color:#b9a58a;box-shadow:inset 0 0 0 2px #d9c39a}
+#modalContent button.hh-stem{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font-size:13px;margin:0}
+#modalContent .hh-opening .hh-plaque{margin:10px auto}
+#modalContent .hh-stars i{font-style:normal;color:#d9c39a}#modalContent .hh-stars i.on{color:#e0a92e}
+#modalContent .hh-swatches span{opacity:1;color:#3b2b3a;filter:none}
