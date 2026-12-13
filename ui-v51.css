@@ -66,3 +66,13 @@
 #modalContent .hh-row .hh-line{display:flex;gap:10px;align-items:center}
 #modalContent .hh-row.hh-stack .hh-seg{margin:4px 0 0}
 #modalContent .hh-row.hh-stack .hh-seg button{font-size:12.5px;padding:7px 4px}
+/* v5.7 the town era */
+#modalContent .hh-choice{display:block;width:100%;text-align:left;margin:0 0 6px;padding:10px 12px;font-size:14px}
+#modalContent .hh-sky{position:relative;height:260px;margin:8px 0;background:radial-gradient(ellipse at 50% 120%,#2e3b66,#0d1330 70%);box-shadow:0 0 0 3px #3b2b3a;overflow:hidden}
+#modalContent .hh-sky svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#modalContent .hh-sky button{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;padding:0;border:0;background:radial-gradient(circle,#ffffff 0 3px,rgba(255,243,168,.35) 4px,transparent 10px);box-shadow:none;border-radius:50%;min-width:0}
+#modalContent .hh-sky button.bright{background:radial-gradient(circle,#ffffff 0 5px,rgba(255,243,168,.55) 6px,transparent 14px)}
+#modalContent .hh-sky button.lit{background:radial-gradient(circle,#fff3a8 0 5px,rgba(255,243,168,.7) 6px,transparent 16px)}
+#modalContent .hh-wedding .hh-ico{background:#fad0da}
+#modalContent .hh-sky button{border:0!important;outline:0;background-color:transparent!important;box-shadow:none!important;transform:none!important}
+#modalContent .hh-sky button::before,#modalContent .hh-sky button::after{display:none!important}

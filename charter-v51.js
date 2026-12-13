@@ -34,6 +34,29 @@ const PLACES=[
  {id:'toys',era:2,name:'The Toy Tinker',short:'toy shop',icon:'🧸',host:'finn',keeper:'Tobias',ready:true,
   dream:'Finn spins a little wooden top on the table and watches it wobble. “I carve these for fun, you know. What if Maplewood had a whole toy shop? Wind-up birds, kites, a tin train going round and round…”',
   gives:'Seasonal toys to collect and give, and a tinkering bench full of wind-up surprises.',stages:[['Foundation',170,2],['Frame',220,2],['Shelves full of toys',270,2]]}
+,
+ // ---------------------------------------------------------------- Era 3: The Town
+ {id:'theatre',era:3,name:'The Lantern Theatre',short:'theatre',icon:'🎭',host:'bea',keeper:'Calliope',ready:true,
+  dream:'Bea is practising a dramatic bow in the square. “Maplewood is full of stories. We need a stage! Velvet curtains, footlights, a show every evening, and a play the whole village can be in.”',
+  gives:'A show every evening, two plays a season to collect, and rehearsals that end in your own opening night.',stages:[['A deep foundation',220,3],['Raising the hall and the stage',280,3],['Velvet curtains and footlights',340,2]]},
+ {id:'market',era:3,name:'The Market Hall',short:'market hall',icon:'🧺',host:'rosie',keeper:'Rosie',ready:true,
+  dream:'Rosie looks at her little stall and laughs. “Travelling sellers keep asking where they can set up, and I keep saying ‘nowhere, sorry!’ What if we built a proper market hall? Saturday markets, with everybody?”',
+  gives:'Saturday market days with travelling sellers: rare seeds, pantry bundles, fabrics and toys from other seasons.',stages:[['Clearing and footings',200,2],['A long timber frame',260,3],['Stalls, awnings and lanterns',300,2]]},
+ {id:'icecream',era:3,name:'The Scoop',short:'ice cream parlour',icon:'🍨',host:'oliver',keeper:'Sunny',ready:true,
+  dream:'Oliver fans himself with a menu. “It’s so hot today. You know what this village needs? An ice cream parlour. Seasonal flavours, sundaes with silly names, a striped awning…”',
+  gives:'Seasonal ice cream, sundaes to build and name, and treats for friends.',stages:[['Foundation',190,2],['Frame and freezer room',240,2],['Striped awning and a cone sign',290,2]]},
+ {id:'bathhouse',era:3,name:'Willow Springs Bathhouse',short:'bathhouse',icon:'♨️',host:'mabel',keeper:'Mrs. Kaya',ready:true,
+  dream:'Mabel rubs her back after a long day in the garden. “There’s a warm spring under the old willow, did you know? We could build a little bathhouse over it. A soak at the end of the day… heaven.”',
+  gives:'A long warm soak every day, neighbours to chat with in the water, and the children splashing in the shallows.',stages:[['Piping the spring',230,3],['Stone pool and timber walls',280,3],['A blue roof and lanterns',320,2]]},
+ {id:'observatory',era:3,name:'The Stargazer’s Dome',short:'observatory',icon:'🔭',host:'jun',keeper:'Professor Orrin',ready:true,
+  dream:'Jun lies back in the grass, pointing up. “I’ve been reading about the stars. If we built a dome with a real telescope, we could map every constellation over Maplewood, season by season.”',
+  gives:'Constellations to trace each night, a star journal to fill, and meteor showers to wish on.',stages:[['Foundation',240,3],['The round tower',300,3],['The dome and the telescope',360,3]]},
+ {id:'gazebo',era:3,name:'The Rose Gazebo',short:'rose gazebo',icon:'🌹',host:'finn',keeper:'',ready:true,
+  dream:'Finn clears his throat and turns pink. “I was thinking… everyone should have somewhere beautiful to get married. A white gazebo, with climbing roses. Somewhere to come back to every anniversary.”',
+  gives:'A place for your own wedding, quiet moments with your partner, and anniversaries each year.',stages:[['Levelling the lawn',150,2],['A white frame',200,2],['Climbing roses',240,3]]},
+ {id:'carousel',era:3,name:'The Painted Carousel',short:'carousel',icon:'🎠',host:'bea',keeper:'Mr. Tumble',ready:true,
+  dream:'Bea sketches a wooden horse with flowers in its mane. “Imagine a carousel! Painted animals going round and round, music playing, the children laughing. I’d paint every single one.”',
+  gives:'A ride every day on a new painted animal, and free rides for the children.',stages:[['The round platform',220,2],['The centre pole and canopy',260,3],['Painted animals and music',320,3]]}
 ];
 const FRIENDS=['mabel','rosie','oliver','jun','bea','finn'],BACKERS=3,BACK_HEARTS=12;
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x),num=(v,a,b,d=0)=>Number.isFinite(+v)?Math.max(a,Math.min(b,Math.round(+v))):d;
@@ -195,7 +218,8 @@ function setup(api){
    for(let k=0;k<5;k++){R(P.l1,0,30+k*6,2,4);R(P.b2,1,32+k*6,1,1);R(P.l1,64,30+k*6,2,4)}
    R(P.out,2,60,62,3);R(P.s2,3,60,60,2);R(P.gold,36,56,2,3);
    return}
-  // a plain shop front for places whose own look comes later
+  // every other place has its own front (places-v57.js)
+  if(root.HearthTown57){root.HearthTown57.front(id,R,P,tick);return}
   R(P.out,1,10,64,19);R(P.s1,2,11,62,17);R(P.out,3,28,60,33);R(P.c2,4,29,58,31);R(P.out,38,36,14,25);R(P.w1,39,37,12,24)}
  return {PLACES,ERAS,tick,arrive,talkOption,handle,board,objects,objFor,sig,draw,state:S,isOpen,place,rec,yearOf,seasonOf,lots:()=>LOTS}
 }

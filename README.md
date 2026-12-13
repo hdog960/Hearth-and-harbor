@@ -20,6 +20,20 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v5.7: "The Town"
+
+Once Maplewood has its first places, a third era of dreams opens on the Charter board. Each one still needs backers, a lot and three building stages, so they arrive slowly, across a lifetime or two:
+
+- **The Lantern Theatre** (Bea): watch the evening show, rehearse a part (learn your lines in a little quiz), then play opening night on a Friday.
+- **The Market Hall** (Rosie): travelling sellers bring rare seeds, fabric and toys on Saturday mornings; Rosie's grocery is open the rest of the week.
+- **The Scoop** (Oliver): build a sundae from two scoops of what's in season and a topping. Every new combination you name goes in the sundae book, and you can treat a friend or the children.
+- **The Bathhouse** (Mabel): one warm soak a day, with neighbours (and the kids) to chat with.
+- **The Observatory** (Jun): on clear nights, trace tonight's constellation star by star to fill the star journal, and make a wish.
+- **The Rose Gazebo** (Finn): marry your partner under the roses, sit together any evening, and celebrate each anniversary.
+- **The Carousel** (Bea): a ride a day, with new animals unlocking as you go.
+
+Every shop now has its own storefront in the village, including the Tailor, the Diamond Studio, the Schoolhouse and the Toy shop.
+
 ## What's new in v5.6: "Sparkles, Lessons and Toys"
 
 Three more places for the Village Charter, each arriving in turn after the tailor.
