@@ -232,7 +232,7 @@ test('every touched production module and mobile asset is wired to a real featur
  const html=read('index.html'),sw=read('sw.js'),game=read('game.js'),
   little=read('little-sprouts-v272.js'),visits=read('pip-home-visits-v289.js'),
   css=read('pip-guest-echoes-v290.css');
- assert.ok(/pip\-guest\-echoes\-v290\.js\?v=(2\.9\.0|4\.[0-9])/.test(html));
+ assert.ok(/pip\-guest\-echoes\-v290\.js\?v=(2\.9\.0|[45]\.[0-9]+)/.test(html));
  assert.ok(html.includes('pip-guest-echoes-v290.css?v=2.9.0'));
  assert.ok(html.indexOf('pip-home-visits-v289.js')<html.indexOf('pip-guest-echoes-v290.js'));
  assert.ok(html.indexOf('pip-guest-echoes-v290.js')<html.indexOf('little-sprouts-v272.js'));

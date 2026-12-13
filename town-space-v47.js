@@ -15,10 +15,12 @@ const LAYOUT={
  cottage:{x:560,y:735},cafe:{x:1250,y:730},library:{x:700,y:1745},townhall:{x:1300,y:1150},
  res:[{x:1850,y:745},{x:1400,y:1755},{x:560,y:1220}],          // Rosewood, Willow Lane, Clover Court
  museum:{x:1990,y:1215},grovegate:{x:2600,y:1302},stall:{x:1075,y:1312},festivalstand:{x:1505,y:1246},
- tradeboard:{x:1110,y:1455},projectboard:{x:1520,y:1110},board:{x:880,y:1700},bugstand:{x:1560,y:2070},
+ tradeboard:{x:810,y:990},projectboard:{x:1520,y:1110},board:{x:880,y:1700},bugstand:{x:1575,y:1930},fairgate:{x:1565,y:470},
  picnic:{x:2130,y:1700},arch:{x:1050,y:1560}
 };
 const PLAZA={x:1300,y:1290,rx:156,ry:112};
+// v5.0: Clover Meadow, the wildflower field off Pond Lane where the bugs live
+const MEADOW={x0:1130,x1:1830,y0:1950,y1:2250};
 // v4.10: Mirror Lake fills the south-east corner and runs off the map; the Willowrun leaves it and flows north
 // along the east edge, so water closes the village in on two sides. Main Street crosses it on a bridge.
 const LAKE={x:2390,y:2250,rx:560,ry:400};
@@ -64,6 +66,8 @@ const ROADS=[
  [[[880,820],[905,1000],[880,1180],[900,1305]],42],[[[1660,824],[1700,1000],[1670,1180],[1690,1300]],42],
  [[[1040,1305],[1020,1480],[1060,1680],[1050,1838]],42],[[[1760,1304],[1800,1520],[1760,1700],[1740,1842]],42],
  [[[2140,840],[2230,1020],[2210,1200],[2200,1300]],42],
+ // Festival Lane, north through the woods to the Festival Meadow gate
+ [[[1560,824],[1585,690],[1555,560],[1565,470],[1560,330]],40],
  // front-door footpaths
  [[[560,745],[560,808]],24],[[[1250,740],[1250,812]],24],[[[1850,755],[1850,822]],24],
  [[[560,1230],[560,1305]],24],[[[1300,1160],[1300,1200]],26],[[[1990,1225],[1990,1306]],26],
@@ -90,7 +94,7 @@ function warp(x,y){const key=x+','+y;let r=memo.get(key);if(r)return r.slice();
 const marked=new WeakSet();
 const PAIRS=[['x','y'],['walkX','walkY'],['cx','cy']];
 const HT={
- W,H,LAYOUT,PLAZA,POND,GARDEN,ROADS,warp,LAKE,RIVER,BRIDGE,DOCK,lakeDist,riverDist,waterDist,riverHalf,lakeShape,onBridge,onDock,dry,
+ W,H,LAYOUT,PLAZA,POND,GARDEN,ROADS,warp,MEADOW,LAKE,RIVER,BRIDGE,DOCK,lakeDist,riverDist,waterDist,riverHalf,lakeShape,onBridge,onDock,dry,
  // can't walk here: open water (the bridge and the dock are fine)
  wet:(x,y)=>(!onBridge(x,y)&&!onDock(x,y)&&waterDist(x,y)<8)||islandDist(x,y)<20||(y<1900&&x>riverX(y)&&!(y>1236&&y<1372&&x<2680)),riverX,ISLAND,islandDist,
  bounds:{minx:150,maxx:W-150,miny:330,maxy:H-170},

@@ -60,7 +60,7 @@ test('four permanent upgrades each cost exactly two payments; repeated build can
  assert.equal(state.coins,625);
  assert.equal(x.saves,8);
  assert.equal(x.updates,8);
- town.board();assert.match(x.modals.at(-1).html,/4 of 4 projects completed/);
+ town.board();assert.match(x.modals.at(-1).html,/4 of 4 built/);
 });
 test('missing coins cannot advance a project or push balance below zero',()=>{
  const x=create({coins:22});

@@ -159,12 +159,12 @@ test('celebration disappears after leaving town or advancing to a new game day',
 });
 test('game-world architecture has correct load order and safe old save key',()=>{
  const game=read('game.js'),html=read('index.html'),sw=read('sw.js'),child=read('little-sprouts-v272.js');
- assert.ok(/pip\-world\-keepsakes\-v285\.js\?v=(2\.8\.5|4\.[0-9])/.test(html));
+ assert.ok(/pip\-world\-keepsakes\-v285\.js\?v=(2\.8\.5|[45]\.[0-9]+)/.test(html));
  assert.ok(html.includes('pip-world-keepsakes-v285.css?v=2.8.5'));
  assert.ok(html.indexOf('pip-helpers-v284.js')<html.indexOf('pip-world-keepsakes-v285.js'));
  assert.ok(html.indexOf('pip-world-keepsakes-v285.js')<html.indexOf('little-sprouts-v272.js'));
- assert.ok(/little-sprouts-v272\.js\?v=[34]\.\d/.test(html));
- assert.ok(/game\.js\?v=[34]\.\d/.test(html));
+ assert.ok(/little-sprouts-v272\.js\?v=[345]\.\d/.test(html));
+ assert.ok(/game\.js\?v=[345]\.\d/.test(html));
  assert.match(sw,/hearth-harbor-v300-chosen-generations/);
  for(const file of ['pip-world-keepsakes-v285.js','pip-world-keepsakes-v285.css'])
   assert.ok(sw.includes("'./"+file+"'"));

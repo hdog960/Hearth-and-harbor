@@ -20,6 +20,15 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v5.0: "Places to Go"
+
+- **Knock on doors.** Every neighbour's house has its own door. Knock, and whoever is home comes out to chat. Once you're close friends (25 ♥), you can just walk in.
+- **The Storybook Library is a real room.** Walk in, borrow a book from the shelves, and read it in the armchair by the lamp. Jun is at the desk 9am–6pm. Two reads a day. Some books give you a small boost for the day (catching bugs, the garden, cooking, friendships). Read all twelve for a gold bookmark.
+- **Clover Meadow.** Meadow Net is now a wildflower meadow off Pond Lane. Butterflies flutter, ladybirds scuttle, grasshoppers hop and dragonflies dart. Tap one and Poppy runs after it with her net.
+- **The Festival Meadow.** Festival Lane runs north out of the village to a gate in the woods. On festival days it opens onto a meadow with a stage, a crafts stall, a treats stall, the community tent, picnic blankets and a centrepiece for the season. The rest of the week the gate is shut.
+- **Tidier menus.** Village Trades, Rosie's Little Market, Rosie's Pantry Counter, the trade job cards and Town Projects now share one clean, compact style. The "buy herbs" button on Rosie's job takes you straight to her counter.
+- **More room in the village.** The old festival stand is gone from the square, the trades board moved to its own spot by the lane, the arch no longer hides Rosie's sign, and the fence is off the path.
+
 ## What's new in v4.12: "Tap and Go"
 
 - **Tap a spot and Poppy walks there.** In the bigger village, taps on the east and south sides were being pulled back to the old map's edges; now a tap anywhere on open ground is exactly where she goes.

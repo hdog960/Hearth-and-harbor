@@ -124,17 +124,20 @@ function setup(api){
  };
  const total=()=>IDS.reduce((a,id)=>a+(data().totals[id]||0),0);
  const history=()=>data().memories.slice(-8).reverse().map(m=>'<li><span>'+({rosie:'🍎',oliver:'🥐',bea:'🎨'}[m.id])+'</span><b>Day '+m.day+' · '+NAMES[m.id]+'</b><small>'+('★'.repeat(m.stars))+('☆'.repeat(3-m.stars))+(m.dish?' · '+esc(DISHES[m.dish]):m.item?' · '+esc(STOCK.find(x=>x.id===m.item)?.name):' · Welcome card')+'</small></li>').join('');
+ // v5.0: a tidy ledger. One row per neighbour: what they need, what you have, what it pays, and one button.
+ const ICON={rosie:'🍎',oliver:'🥐',bea:'🎨'};
  function board(){
   session=null;
   const rows=IDS.map(id=>{
-   const o=offer(state().day,id),done=completed(id),ready=available(id),count=data().totals[id]||0;
-   const line=id==='rosie'?'Bring 2 '+o.stock.name+' · Your pantry: '+(state().cooking?.pantry?.[o.stock.id]||0):
-    id==='oliver'?'Bring one real cooked plate · '+(state().cooking?.dishes?.length||0)+' saved dishes':
-    '6 coins for supplies · Your coins: '+Math.floor(state().coins);
-   return '<article class="vt-contract '+(done?'is-done':'')+'"><div class="vt-contract-top"><span class="vt-host-icon">'+({rosie:'🍎',oliver:'🥐',bea:'🎨'}[id])+'</span><div><small>'+NAMES[id]+' · '+o.place+'</small><h3>'+o.name+'</h3></div></div><p>'+o.text+'</p><div class="vt-contract-meta"><small>'+esc(line)+'</small><span>🪙 '+o.reward+(id==='oliver'?' + plate bonus':id==='bea'?' (minus 6 supplies)':'')+'</span></div><button data-act="trade-travel" data-id="'+id+'" '+(done?'disabled':'')+'>'+(done?'✓ Completed today':ready?'Visit '+NAMES[id]+' to help':'Visit · gather supplies first')+'</button><small class="vt-count">Completed together '+count+' times</small></article>';
+   const o=offer(state().day,id),done=completed(id),ready=available(id);
+   const need=id==='rosie'?o.quantity+' '+o.stock.name.toLowerCase()+' · you have '+(state().cooking?.pantry?.[o.stock.id]||0):
+    id==='oliver'?'1 dish you cooked · you have '+(state().cooking?.dishes?.length||0):'6 coins of paint · you have '+Math.floor(state().coins);
+   return '<div class="hh-row'+(done?' dim':'')+'"><span class="hh-emo">'+ICON[id]+'</span><div><b>'+esc(o.name)+'</b><small>'+NAMES[id]+' · '+esc(need)+'</small><small>🪙 '+o.reward+(id==='oliver'?' + a tip for a great dish':'')+'</small></div>'
+    +(done?'<span class="hh-tag">✓ Done today</span>':'<button data-act="trade-travel" data-id="'+id+'">'+(ready?'Go help':'Go')+'</button>')+'</div>';
   }).join('');
   const memories=history();
-  showModal('trade-board','<div class="vt-ui"><div class="vt-eyebrow">THE LIVING VILLAGE · REAL DAILY WORK</div><div class="vt-cover"><small>MAPLEWOOD MAKERS</small><h2>Little Trades & Kindness</h2><p>Three neighbors, three different activities. Give real pantry goods, deliver a dish you cooked or paint a card with Bea. Each commission pays once per in-game day.</p><div class="vt-total">✦ '+total()+' village commissions remembered</div></div><div class="vt-grid">'+rows+'</div><h3 class="vt-history-heading">Your village work journal</h3><ul class="vt-history">'+(memories||'<li>No deliveries yet. A little job is waiting for you!</li>')+'</ul><button class="vt-back" data-act="trade-close">Close journal</button></div>');
+  showModal('trade-board','<div class="hh-panel"><header><span class="hh-ico">🧺</span><div><h2>Village Trades</h2><p>Three little jobs for your neighbours. Each pays once a day. '+total()+' done so far.</p></div></header><div class="hh-list">'+rows+'</div>'
+   +(memories?'<p class="hh-section">Recent work</p><ul class="hh-mini">'+memories+'</ul>':'')+'</div>');
  }
  function travel(id){
   const o=offer(state().day,id);if(!o)return board();
@@ -144,14 +147,18 @@ function setup(api){
  function station(id){
   if(!api.isTown()||!IDS.includes(id))return board();
   const o=offer(state().day,id);
-  if(completed(id))return showModal('trade-station','<div class="vt-ui"><h2>✨ '+NAMES[id]+' thanks you!</h2><p>You already helped here today. Your work has been remembered in the village journal.</p><button data-act="trade-board">Return to the ledger</button></div>');
-  const intro='<div class="vt-ui"><div class="vt-eyebrow">'+esc(o.place.toUpperCase())+'</div><h2>'+o.name+'</h2><p>'+o.text+'</p>';
+  const head='<header><span class="hh-ico">'+ICON[id]+'</span><div><h2>'+esc(o.name)+'</h2><p>'+NAMES[id]+' · '+esc(o.place)+'</p></div></header><p class="hh-body">'+esc(o.text)+'</p>';
+  const back='<button class="hh-link" data-act="trade-board">← All village trades</button>';
+  if(completed(id))return showModal('trade-station','<div class="hh-panel">'+head+'<p class="hh-note">✨ Done for today. '+NAMES[id]+' says thank you! Come back tomorrow for a new job.</p>'+back+'</div>');
   if(id==='oliver'){
-   const choices=(state().cooking?.dishes||[]).map((d,i)=>Object.hasOwn(DISHES,d?.id)?'<button class="vt-plate" data-act="trade-start" data-id="oliver:'+i+'"><b>'+esc(DISHES[d.id])+'</b><span>'+('★'.repeat(clamp(d.quality|0,1,3)))+' · 🪙 '+(o.reward+clamp(d.quality|0,1,3)*4)+'</span></button>':'').join('');
-   return showModal('trade-station',intro+'<h3>Select one dish from your real shelf</h3><div class="vt-plates">'+(choices||'<p>You haven’t prepared a dish yet. Visit Hearth Kitchen first!</p>')+'</div><button data-act="trade-kitchen">Open Hearth Kitchen</button><button class="vt-back" data-act="trade-board">All village commissions</button></div>');
+   const choices=(state().cooking?.dishes||[]).map((d,i)=>Object.hasOwn(DISHES,d?.id)?'<div class="hh-row"><div><b>'+esc(DISHES[d.id])+'</b><small>'+('★'.repeat(clamp(d.quality|0,1,3)))+' · pays 🪙 '+(o.reward+clamp(d.quality|0,1,3)*4)+'</small></div><button data-act="trade-start" data-id="oliver:'+i+'">Wrap it</button></div>':'').join('');
+   return showModal('trade-station','<div class="hh-panel">'+head+(choices?'<p class="hh-section">Pick a dish from your shelf</p><div class="hh-list">'+choices+'</div>':'<p class="hh-note">You haven’t cooked anything yet. Cook a dish at home, then bring it here.</p><button class="hh-primary" data-act="trade-kitchen">🍳 Open your kitchen</button>')+back+'</div>');
   }
-  const ready=available(id),short=id==='rosie'?'You need '+o.quantity+' '+o.stock.name.toLowerCase()+' to fulfill this commission.':'The 6-coin supply fee is charged only when the card is finished.';
-  showModal('trade-station',intro+'<div class="vt-notice">'+(ready?'Ready! All your supplies are on hand.':short)+'</div><button data-act="trade-start" data-id="'+id+'" '+(!ready?'disabled':'')+'>Begin hands-on work</button>'+(id==='rosie'?'<button data-act="trade-kitchen">Visit the pantry</button>':'')+'<button class="vt-back" data-act="trade-board">All village commissions</button></div>');
+  const ready=available(id),have=id==='rosie'?(state().cooking?.pantry?.[o.stock.id]||0):0;
+  const note=ready?'✓ You have everything you need.':id==='rosie'?'You need '+o.quantity+' '+o.stock.name.toLowerCase()+' (you have '+have+'). Rosie’s counter sells them.':'You need 6 coins for paint.';
+  showModal('trade-station','<div class="hh-panel">'+head+'<p class="hh-note">'+note+'</p><div class="hh-actions">'
+   +(ready?'<button class="hh-primary" data-act="trade-start" data-id="'+id+'">Start helping</button>':id==='rosie'?'<button class="hh-primary" data-act="trade-kitchen" data-id="counter">🧺 Buy '+esc(o.stock.name.toLowerCase())+' at Rosie’s counter</button>':'')
+   +back+'</div></div>');
  }
  function start(token){
   if(typeof token!=='string')return;
@@ -237,7 +244,7 @@ function setup(api){
   if(action==='trade-choice')return choose(id);
   if(action==='trade-cancel')return cancel();
   if(action==='trade-close'){session=null;return closeModal()}
-  if(action==='trade-kitchen'){session=null;closeModal();return api.openKitchen()}
+  if(action==='trade-kitchen'){session=null;closeModal();return id==='counter'&&api.openCounter?api.openCounter():api.openKitchen()}
  }
  function drawBoard(g,x,y,day=1,tick=0){
   const counts=data().totals||{};

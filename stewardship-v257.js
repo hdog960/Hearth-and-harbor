@@ -41,14 +41,17 @@ function setup(api){
  const projectById=id=>PROJECTS.find(p=>p.id===id);
  const level=id=>record().phases[id]||0;
  const finished=id=>level(id)===2;
+ // v5.0: a tidy board. One card per project: who it's with, how far along, what it gives, and one button.
  function board(){
   const s=state(),r=record(),done=PROJECTS.filter(p=>r.phases[p.id]===2).length;
   const html=PROJECTS.map(p=>{
    const n=r.phases[p.id],cost=p.cost[n];
-   const status=n===2?'✓ Completed · Part of the village forever':n===1?'Building stage 2 / 2':'Building stage 1 / 2';
-   return '<section class="hs-project"><div class="hs-project-head"><span class="hs-icon">'+p.icon+'</span><div><h3>'+p.name+'</h3><small>With '+HOST[p.host]+' · '+status+'</small></div></div><p>'+p.intro+'</p><div class="hs-steps">'+p.stage.map((v,i)=>'<span class="'+(i<n?'built':i===n?'current':'')+'">'+(i<n?'✓ ':'◇ ')+v+'</span>').join('')+'</div><p class="hs-effect">'+p.benefit+'</p><div class="hs-actions">'+(n<2?'<button class="hs-primary" data-act="stew-build" data-id="'+p.id+'" '+(s.coins<cost?'disabled':'')+'>Contribute '+cost+' coins</button>':'<button class="hs-primary" data-act="stew-travel" data-id="'+p.id+'">Visit the finished place</button>')+'<span>'+(n<2?'🪙 '+Math.floor(s.coins)+' available':(r.visits[p.id]===s.day?'✓ Enjoyed today':'A daily stop awaits'))+'</span></div></section>';
+   const pips='<span class="hh-pips">'+p.stage.map((v,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</span>';
+   return '<div class="hh-row hh-project'+(n===2?' built':'')+'"><span class="hh-emo">'+p.icon+'</span><div><b>'+p.name+'</b><small>'+pips+'With '+HOST[p.host]+' · '+(n===2?'finished':'step '+(n+1)+' of 2')+'</small><small class="hh-gives">'+p.benefit+'</small></div>'
+    +(n<2?'<button data-act="stew-build" data-id="'+p.id+'" '+(s.coins<cost?'disabled':'')+'>🪙 '+cost+'</button>':(r.visits[p.id]===s.day?'<span class="hh-tag">✓ Today</span>':'<button data-act="stew-travel" data-id="'+p.id+'">Visit</button>'))+'</div>';
   }).join('');
-  showModal('steward-board','<div class="hs-ui"><div class="hs-kicker">MAPLEWOOD TOWN HALL · COMMUNITY PROJECTS</div><h2>🌿 The Village We Grow</h2><p>This is our shared home. Help neighbors build places you can actually visit and use. Every project changes the map, and your handiwork stays through all seasons.</p><div class="hs-status"><b>'+done+' of 4 projects completed</b><div class="hs-track"><i style="width:'+(done/4*100)+'%"></i></div><small>Build at your pace. No timers, upkeep costs or daily obligations.</small></div>'+html+'<p class="hs-foot">Projects improve the town for everyone. These are optional purchases with coins earned in the village, never real money.</p><button class="hs-secondary" data-act="stew-close">Back to Maplewood</button></div>');
+  showModal('steward-board','<div class="hh-panel"><header><span class="hh-ico">🌿</span><div><h2>Town Projects</h2><p>Chip in coins to build new spots around Maplewood. No timers, no upkeep. You have 🪙 '+Math.floor(s.coins)+'.</p></div></header>'
+   +'<div class="hh-progress"><i style="width:'+(done/PROJECTS.length*100)+'%"></i><span>'+done+' of '+PROJECTS.length+' built</span></div><div class="hh-list">'+html+'</div></div>');
  }
  function contribute(id){
   const p=projectById(id),s=state(),r=record();

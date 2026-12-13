@@ -58,10 +58,11 @@ test('the journal displays three actual shops with ready and short-supply states
  assert.equal(t.modal.key,'trade-board');
  for(const name of ['Rosie','Oliver','Bea'])assert.ok(t.modal.html.includes(name));
  assert.equal((t.modal.html.match(/data-act="trade-travel"/g)||[]).length,3);
- assert.match(t.modal.html,/village work journal/);
- assert.match(t.modal.html,/Bring 2 Berries/);
+ assert.match(t.modal.html,/Village Trades/);
+ assert.match(t.modal.html,/2 berries · you have \d+/);
+ assert.match(t.modal.html,/Go help/);
  const poor=harness({cooking:{pantry:{berry:0},dishes:[]}});
- poor.trades.board();assert.match(poor.modal.html,/gather supplies first/);
+ poor.trades.board();assert.match(poor.modal.html,/you have 0/);
 });
 test('walking to a real shop uses supplied town route and opens that station',()=>{
  const t=harness();t.trades.travel('rosie');

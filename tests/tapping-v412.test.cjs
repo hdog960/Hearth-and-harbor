@@ -7,7 +7,7 @@ test('a tap on plain ground walks there, anywhere in the village (no clamp to th
  assert.ok(!game.includes('goTo({x:clamp(wx,65,1460),y:clamp(wy,200,1440)})'));
 });
 test('buildings, signs and neighbours answer only taps on their own picture',()=>{
- assert.ok(game.includes('function townObjectAt(wx,wy)'));assert.ok(game.includes("const TAP_BOX={house:[112,205,6]"));
+ assert.ok(game.includes('function townObjectAt(wx,wy)'));assert.ok(/const TAP_BOX=\{[^}]*house:\[112,205,6\]/.test(game));
  assert.ok(game.includes('const character=NPCS.filter(n=>Math.abs(wx-n.x)<34&&wy>n.y-120&&wy<n.y+12)'));
  assert.ok(!/hit\.dist<\(hit\.o\.type==='house'\?150/.test(game),'no more big tap circles round houses');
 });

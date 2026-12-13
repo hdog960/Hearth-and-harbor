@@ -177,8 +177,8 @@ test('actual in-game touch routes both v2.9.7 club buttons and new v2.9.8 reunio
 });
 test('iPhone offline cache and live Canvas script use v2.9.8 without changing original storage',()=>{
  const html=read('index.html'),sw=read('sw.js'),game=read('game.js');
- assert.ok(/wren\-neighbor\-v295\.js\?v=(2\.9\.8|4\.[0-9])/.test(html));
- assert.ok(/game\.js\?v=[34]\.\d/.test(html));
+ assert.ok(/wren\-neighbor\-v295\.js\?v=(2\.9\.8|[45]\.[0-9]+)/.test(html));
+ assert.ok(/game\.js\?v=[345]\.\d/.test(html));
  assert.match(sw,/hearth-harbor-v300-chosen-generations/);
  assert.match(game,/const SAVE='hearth-harbor-save-v1'/);
  const src=read('wren-neighbor-v295.js');
