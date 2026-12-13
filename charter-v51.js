@@ -25,15 +25,15 @@ const PLACES=[
  {id:'tailor',era:2,name:'Thimble & Thread',short:'tailor',icon:'🧵',host:'rosie',keeper:'Margot',ready:true,
   dream:'Rosie tugs at her old apron. “I’ve patched this thing so many times there’s more patch than apron! Wouldn’t a proper tailor be wonderful? Bolts of fabric in every colour, something new to wear each season, clothes for the little ones as they grow…”',
   gives:'Seasonal fabrics, new outfits for the whole family, and sewing gifts with Margot.',stages:[['Laying the foundation',160,2],['Raising the frame',210,2],['Windows, shelves and a mannequin',260,2]]},
- {id:'studio',era:2,name:'The Sparkle Studio',short:'diamond painting studio',icon:'💎',host:'bea',keeper:'Opal',ready:false,
+ {id:'studio',era:2,name:'The Sparkle Studio',short:'diamond painting studio',icon:'💎',host:'bea',keeper:'Opal',ready:true,
   dream:'Bea holds a tiny glittering bead up to the light. “Have you ever tried diamond painting? Thousands of little sparkles, one at a time, until a whole picture shines. I’d love a studio where the whole village could sit and make them together.”',
   gives:'Diamond painting kits of every size, framing for your home, and studio nights with friends.',stages:[['Laying the foundation',170,2],['Raising the frame',220,2],['Big windows and long tables',280,2]]},
- {id:'school',era:2,name:'Maplewood Schoolhouse',short:'schoolhouse',icon:'🏫',host:'jun',keeper:'Mr. Alder',ready:false,
-  dream:'Jun taps a stack of books. “The children learn from whoever’s nearby. They deserve a real schoolhouse, with a bell.”',
-  gives:'Lessons for the village’s children, school days and a playground.',stages:[['Foundation',180,3],['Frame and bell tower',240,2],['Desks, chalkboards and a bell',300,2]]},
- {id:'toys',era:2,name:'The Toy Tinker',short:'toy shop',icon:'🧸',host:'finn',keeper:'Tobias',ready:false,
-  dream:'Finn spins a wooden top on the table. “I carve these for fun. What if Maplewood had a whole toy shop?”',
-  gives:'Toys to collect and give, and a tinkering bench.',stages:[['Foundation',170,2],['Frame',220,2],['Shelves full of toys',270,2]]}
+ {id:'school',era:2,name:'Maplewood Schoolhouse',short:'schoolhouse',icon:'🏫',host:'jun',keeper:'Mr. Alder',ready:true,
+  dream:'Jun taps a stack of books. “The children of Maplewood learn from whoever happens to be nearby. They deserve a real schoolhouse: desks, a blackboard, and a bell that rings in the morning.”',
+  gives:'School days that help your children grow, helping in class, and evening classes for grown-ups.',stages:[['Foundation',180,3],['Frame and bell tower',240,2],['Desks, chalkboards and a bell',300,2]]},
+ {id:'toys',era:2,name:'The Toy Tinker',short:'toy shop',icon:'🧸',host:'finn',keeper:'Tobias',ready:true,
+  dream:'Finn spins a little wooden top on the table and watches it wobble. “I carve these for fun, you know. What if Maplewood had a whole toy shop? Wind-up birds, kites, a tin train going round and round…”',
+  gives:'Seasonal toys to collect and give, and a tinkering bench full of wind-up surprises.',stages:[['Foundation',170,2],['Frame',220,2],['Shelves full of toys',270,2]]}
 ];
 const FRIENDS=['mabel','rosie','oliver','jun','bea','finn'],BACKERS=3,BACK_HEARTS=12;
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x),num=(v,a,b,d=0)=>Number.isFinite(+v)?Math.max(a,Math.min(b,Math.round(+v))):d;

@@ -20,6 +20,24 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v5.6: "Sparkles, Lessons and Toys"
+
+Three more places for the Village Charter, each arriving in turn after the tailor.
+
+- **The Sparkle Studio** (Bea's dream, run by Opal, 7am–10pm): real diamond painting.
+  - Every square of the canvas has a symbol. Pick a colour from the tray, then tap or drag across the canvas, and only that colour's squares take a drill, each faceted and sparkling. Zoom in for the big kits.
+  - 17 kits from 12×12 to 24×24: a heart, a strawberry, a toadstool, a teacup, a cat, a butterfly, a sunflower, an autumn leaf, a snowman, moon and stars, a fox, our cottage, a lighthouse, a bouquet and Maplewood in winter. Seasonal kits only appear in their season. AB (iridescent) kits unlock after 5 finished paintings, and glow-in-the-dark after 10.
+  - The canvas is saved square by square, so you can do a few minutes at a time.
+  - Finished paintings go to your gallery. Choose a frame (oak, gold, white, pink), hang up to four on the cottage wall, or give one to a neighbour (+10♥).
+  - Studio night every Thursday from 6 to 10pm: neighbours paint at the long tables, and finishing a painting there gives +2♥ with everyone.
+- **Maplewood Schoolhouse** (Jun's dream, Mr. Alder):
+  - Your school-age children attend on weekdays and grow a little each school day.
+  - Help in class once a day: a nature walk, art, reading or a kindness circle.
+  - Evening classes for grown-ups: cooking, gardening (extra growth tomorrow), music, and the history of Maplewood.
+- **The Toy Tinker** (Finn's dream, Tobias):
+  - Sixteen seasonal toys to collect. Give them to your children (bond +8) or neighbours (+6♥).
+  - A tinkering bench: build a wind-up toy from a base, a body and a topper, with eight named combinations to discover.
+
 ## What's new in v5.5: "Family"
 
 - **A baby.** With a partner, a new talk option appears: "👶 Talk about a family". About a week later the baby arrives, and you choose a girl, a boy or a surprise, and the name.

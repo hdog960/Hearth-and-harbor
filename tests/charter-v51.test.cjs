@@ -44,7 +44,7 @@ test('after an opening, two whole seasons pass before the next dream, and only o
  for(let i=0;i<3;i++){w.ch.handle('ch-pay','bakery');daysTo(w,w.s.day+2)}
  w.ch.handle('ch-open-done','bakery');const opened=w.s.day;assert.equal(w.ch.rec('flowers'),undefined);
  daysTo(w,opened+13);assert.equal(w.ch.rec('flowers'),undefined);daysTo(w,opened+14);assert.equal(w.ch.rec('flowers').st,'dream');
- assert.ok(w.C.PLACES.filter(p=>p.ready).length>=2);assert.ok(w.C.PLACES.some(p=>!p.ready),'places without rooms yet are never dreamt of');
+ assert.ok(w.C.PLACES.filter(p=>p.ready).length>=2);assert.ok(w.C.PLACES.every(p=>typeof p.ready==='boolean'),'every place says whether its room exists yet');
 });
 test('bad saves are cleaned: unknown places, stolen lots, strangers as backers',()=>{
  const {C,HT}=world(),ids=HT.LOTS.map(l=>l.id);

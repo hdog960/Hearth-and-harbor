@@ -48,3 +48,21 @@
 #modalContent .hh-seam i{position:absolute;top:4px;bottom:4px;width:4px;margin-left:-2px;background:#3b2b3a}
 #modalContent .hh-seam b{position:absolute;top:-10px;width:4px;height:50px;margin-left:-2px;background:#c0beca;box-shadow:0 0 0 2px #3b2b3a;left:0}
 #modalContent .hh-farewell .hh-ico{background:#e3e1e8}
+/* v5.6 diamond painting studio */
+#modalContent .hh-dp{max-width:100%}
+#modalContent .hh-dp-wrap{overflow:hidden;max-height:62vh;margin:6px 0;box-shadow:0 0 0 3px #3b2b3a;background:#f7f2ea}
+#modalContent .hh-dp-wrap.zoom{overflow:auto}
+#modalContent .hh-dp-wrap canvas{display:block;touch-action:none}
+#modalContent .hh-dp-wrap.hand canvas{touch-action:pan-x pan-y}
+#modalContent .hh-dp-tray{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+#modalContent .hh-dp-tray button{flex:1 0 44px;display:flex;flex-direction:column;align-items:center;gap:1px;margin:0;padding:5px 2px;min-width:0;font-size:12px}
+#modalContent .hh-dp-tray button i{width:22px;height:16px;box-shadow:0 0 0 2px #3b2b3a;border-radius:3px}
+#modalContent .hh-dp-tray button b{font-size:15px;line-height:1}
+#modalContent .hh-dp-tray button.on{box-shadow:inset 0 0 0 3px #7bbf6a;background:#eef6e6}
+#modalContent .hh-dp-tray button.done{opacity:.45}
+#modalContent canvas.hh-thumb{width:48px;height:48px;image-rendering:pixelated;flex:0 0 48px;box-shadow:0 0 0 2px #3b2b3a}
+#modalContent canvas.hh-thumb.big{width:160px;height:160px;display:block;margin:8px auto}
+#modalContent .hh-row.hh-stack{flex-direction:column;align-items:stretch}
+#modalContent .hh-row .hh-line{display:flex;gap:10px;align-items:center}
+#modalContent .hh-row.hh-stack .hh-seg{margin:4px 0 0}
+#modalContent .hh-row.hh-stack .hh-seg button{font-size:12.5px;padding:7px 4px}
