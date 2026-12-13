@@ -14,21 +14,51 @@ const W=2700,H=2500;
 const LAYOUT={
  cottage:{x:560,y:735},cafe:{x:1250,y:730},library:{x:700,y:1745},townhall:{x:1300,y:1150},
  res:[{x:1850,y:745},{x:1400,y:1755},{x:560,y:1220}],          // Rosewood, Willow Lane, Clover Court
- museum:{x:1990,y:1215},grovegate:{x:2470,y:1302},stall:{x:1075,y:1312},festivalstand:{x:1505,y:1246},
- tradeboard:{x:1110,y:1455},projectboard:{x:1520,y:1110},board:{x:880,y:1700},bugstand:{x:2310,y:2120},
- picnic:{x:2330,y:1790},arch:{x:1050,y:1560}
+ museum:{x:1990,y:1215},grovegate:{x:2600,y:1302},stall:{x:1075,y:1312},festivalstand:{x:1505,y:1246},
+ tradeboard:{x:1110,y:1455},projectboard:{x:1520,y:1110},board:{x:880,y:1700},bugstand:{x:1560,y:2070},
+ picnic:{x:2130,y:1700},arch:{x:1050,y:1560}
 };
 const PLAZA={x:1300,y:1290,rx:156,ry:112};
-const POND={x:2060,y:1975,rx:184,ry:109};
-const GARDEN={x:722,y:612};                       // the four plots keep their spacing; garden object sits at +80,+90
+// v4.10: Mirror Lake fills the south-east corner and runs off the map; the Willowrun leaves it and flows north
+// along the east edge, so water closes the village in on two sides. Main Street crosses it on a bridge.
+const LAKE={x:2390,y:2250,rx:560,ry:400};
+const lakeShape=a=>1+.10*Math.sin(3*a+.7)+.06*Math.sin(5*a+2.1)+.035*Math.sin(9*a+.4);
+// the river's course: a few control points smoothed into a gentle meander (Catmull-Rom), sampled every ~18 units
+const RIVER_CTRL=[[2440,2000],[2430,1760],[2480,1560],[2415,1400],[2405,1300],[2445,1170],[2490,1000],[2430,840],[2380,690],[2430,520],[2470,340],[2425,140],[2440,-80]];
+const RIVER=[];for(let i=0;i<RIVER_CTRL.length-1;i++){const p0=RIVER_CTRL[Math.max(0,i-1)],p1=RIVER_CTRL[i],p2=RIVER_CTRL[i+1],p3=RIVER_CTRL[Math.min(RIVER_CTRL.length-1,i+2)];
+ const n=Math.ceil(Math.hypot(p2[0]-p1[0],p2[1]-p1[1])/18);for(let k=0;k<n;k++){const t=k/n,t2=t*t,t3=t2*t;
+  RIVER.push([0,1].map(c=>.5*((2*p1[c])+(-p0[c]+p2[c])*t+(2*p0[c]-5*p1[c]+4*p2[c]-p3[c])*t2+(-p0[c]+3*p1[c]-3*p2[c]+p3[c])*t3)))}}
+RIVER.push(RIVER_CTRL[RIVER_CTRL.length-1]);
+// wider where it leaves the lake, and never quite the same width twice
+const riverHalf=y=>44+Math.max(0,(y-1450)/500)*26+Math.sin(y/97)*6+Math.sin(y/41+1)*3;
+// a little wooded island out on the lake
+const ISLAND={x:2350,y:2275,rx:125,ry:72};
+const BRIDGE={x0:2318,x1:2522,y0:1252,y1:1352};          // Main Street's crossing
+const DOCK={x0:1899,x1:1959,y0:1975,y1:2105};             // the fishing dock at the end of Pond Lane
+// where Poppy fishes from: the end of the dock
+const POND={x:1929,y:2088,rx:60,ry:40};
+const GARDEN={x:722,y:612};
+function segD(x,y,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy||1;let t=((x-ax)*dx+(y-ay)*dy)/l;t=Math.max(0,Math.min(1,t));return [Math.hypot(x-ax-t*dx,y-ay-t*dy),ay+t*dy]}
+// signed distance to open water in world units: negative in the water, positive on land
+function islandDist(x,y){const dx=(x-ISLAND.x)/ISLAND.rx,dy=(y-ISLAND.y)/ISLAND.ry,a=Math.atan2(dy,dx);return (Math.hypot(dx,dy)/(1+.12*Math.sin(3*a+1)+.06*Math.sin(7*a))-1)*ISLAND.ry}
+function lakeDist(x,y){if(x<LAKE.x-LAKE.rx*1.2-230||y<LAKE.y-LAKE.ry*1.2-230)return 400;// far from the lake: skip the maths
+ const dx=(x-LAKE.x)/LAKE.rx,dy=(y-LAKE.y)/LAKE.ry,q=Math.hypot(dx,dy),a=Math.atan2(dy,dx);return Math.max((q/lakeShape(a)-1)*Math.min(LAKE.rx,LAKE.ry),-islandDist(x,y))}
+function riverDist(x,y){if(x<2200||x>2700||y>2080)return 1e9;let best=1e9;for(let i=1;i<RIVER.length;i++){const a=RIVER[i-1],b=RIVER[i];if((a[1]<y-140&&b[1]<y-140)||(a[1]>y+140&&b[1]>y+140))continue;const [d,yy]=segD(x,y,a[0],a[1],b[0],b[1]);best=Math.min(best,d-riverHalf(yy))}return best}
+// the river's centre line at height y (the river is the village's east edge)
+function riverX(y){for(let i=1;i<RIVER.length;i++){const a=RIVER[i-1],b=RIVER[i];if((y<=a[1]&&y>=b[1])||(y>=a[1]&&y<=b[1])){const t=(y-a[1])/((b[1]-a[1])||1);return a[0]+(b[0]-a[0])*t}}return RIVER[0][0]}
+function waterDist(x,y){return Math.min(lakeDist(x,y),riverDist(x,y))}
+const onBridge=(x,y)=>x>BRIDGE.x0&&x<BRIDGE.x1&&y>BRIDGE.y0+16&&y<BRIDGE.y1-16;
+const onDock=(x,y)=>x>DOCK.x0+8&&x<DOCK.x1-8&&y>DOCK.y0&&y<DOCK.y1-8;
+// pushes a spot that would land in the water back onto the nearest dry ground
+function dry(x,y,m=26){if(waterDist(x,y)>=m||onBridge(x,y)||onDock(x,y))return [x,y];for(let r=12;r<700;r+=12)for(let k=0;k<24;k++){const a=k/24*Math.PI*2,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;if(waterDist(px,py)>=m)return [Math.round(px),Math.round(py)]}return [x,y]}                       // the four plots keep their spacing; garden object sits at +80,+90
 // roads: [points, half-width]. Lanes run *in front of* each row; door paths run from each door down to its lane.
 const ROADS=[
  // Main Street, west edge to the grove gate and on into the woods
- [[[150,1318],[420,1300],[760,1310],[1060,1302],[1300,1292],[1560,1300],[1840,1312],[2150,1300],[2470,1302],[2700,1290]],56],
+ [[[150,1318],[420,1300],[760,1310],[1060,1302],[1300,1292],[1560,1300],[1840,1312],[2150,1300],[2420,1302],[2600,1302],[2760,1290]],50],
  // Hearth Lane, in front of the top row
  [[[330,818],[600,808],[880,820],[1250,812],[1560,824],[1850,822],[2140,840]],46],
  // Pond Lane, in front of the bottom row, ending at the pond's shore
- [[[420,1840],[700,1828],[1050,1838],[1400,1832],[1720,1842],[1900,1858]],46],
+ [[[420,1840],[700,1828],[1050,1838],[1400,1832],[1720,1842],[1900,1870],[1929,1985]],46],
  // the west loop, the two cross streets between rows, and the east loop
  [[[330,818],[270,980],[300,1160],[300,1318]],42],[[[300,1318],[330,1560],[420,1840]],42],
  [[[880,820],[905,1000],[880,1180],[900,1305]],42],[[[1660,824],[1700,1000],[1670,1180],[1690,1300]],42],
@@ -39,7 +69,7 @@ const ROADS=[
  [[[560,1230],[560,1305]],24],[[[1300,1160],[1300,1200]],26],[[[1990,1225],[1990,1306]],26],
  [[[700,1755],[700,1830]],24],[[[1400,1765],[1400,1832]],24],
  // garden gate, pond shore, picnic meadow
- [[[801,712],[801,812]],22],[[[1900,1858],[2010,1860]],30],[[[2150,1300],[2280,1520],[2330,1760]],28]
+ [[[801,712],[801,812]],22],[[[2150,1300],[2200,1480],[2140,1660]],28],[[[1720,1842],[1640,1960],[1560,2040]],26]
 ];
 // ------------------------------------------------------------------ carrying the old village across
 // each old landmark → where it stands now
@@ -49,16 +79,20 @@ const OLD={cottage:[385,470],cafe:[925,455],library:[385,1070],townhall:[1060,97
 const NEW={...Object.fromEntries(Object.entries(LAYOUT).filter(([k])=>k!=='res').map(([k,v])=>[k,[v.x,v.y]])),
  res0:[LAYOUT.res[0].x,LAYOUT.res[0].y],res1:[LAYOUT.res[1].x,LAYOUT.res[1].y],res2:[LAYOUT.res[2].x,LAYOUT.res[2].y],
  plaza:[PLAZA.x,PLAZA.y],pond:[POND.x,POND.y],garden:[GARDEN.x+80,GARDEN.y+90]};
-const ANCHORS=Object.keys(OLD).map(k=>({o:OLD[k],d:[NEW[k][0]-OLD[k][0],NEW[k][1]-OLD[k][1]]}));
+const ANCHORS0=Object.keys(OLD).map(k=>({o:OLD[k],d:[NEW[k][0]-OLD[k][0],NEW[k][1]-OLD[k][1]]}));
 // the old map's corners go to the new map's corners, so far-off spots stay at the edges
-for(const [o,n] of [[[80,190],[200,380]],[[1440,190],[2500,380]],[[80,1460],[200,2250]],[[1440,1460],[2500,2250]]])ANCHORS.push({o,d:[n[0]-o[0],n[1]-o[1]]});
+const ANCHORS=ANCHORS0;for(const [o,n] of [[[80,190],[200,380]],[[1440,190],[2250,380]],[[80,1460],[200,2250]],[[1440,1460],[1700,2250]]])ANCHORS.push({o,d:[n[0]-o[0],n[1]-o[1]]});
 // a spot follows the landmarks nearest it (inverse-distance weighting, sharp enough to move with one landmark)
-function warp(x,y){let sx=0,sy=0,sw=0;for(const a of ANCHORS){const dx=x-a.o[0],dy=y-a.o[1],d2=dx*dx+dy*dy;if(d2<1)return [Math.round(x+a.d[0]),Math.round(y+a.d[1])];const w=1/(d2*d2*d2);sx+=w*a.d[0];sy+=w*a.d[1];sw+=w}
- return [Math.round(x+sx/sw),Math.round(y+sy/sw)]}
+const memo=new Map();
+function warp(x,y){const key=x+','+y;let r=memo.get(key);if(r)return r.slice();
+ let sx=0,sy=0,sw=0,hit=null;for(const a of ANCHORS){const dx=x-a.o[0],dy=y-a.o[1],d2=dx*dx+dy*dy;if(d2<1){hit=a;break}const w=1/(d2*d2*d2);sx+=w*a.d[0];sy+=w*a.d[1];sw+=w}
+ r=hit?[Math.round(x+hit.d[0]),Math.round(y+hit.d[1])]:dry(Math.round(x+sx/sw),Math.round(y+sy/sw));if(memo.size<5000)memo.set(key,r);return r.slice()}
 const marked=new WeakSet();
 const PAIRS=[['x','y'],['walkX','walkY'],['cx','cy']];
 const HT={
- W,H,LAYOUT,PLAZA,POND,GARDEN,ROADS,warp,
+ W,H,LAYOUT,PLAZA,POND,GARDEN,ROADS,warp,LAKE,RIVER,BRIDGE,DOCK,lakeDist,riverDist,waterDist,riverHalf,lakeShape,onBridge,onDock,dry,
+ // can't walk here: open water (the bridge and the dock are fine)
+ wet:(x,y)=>(!onBridge(x,y)&&!onDock(x,y)&&waterDist(x,y)<8)||islandDist(x,y)<20||(y<1900&&x>riverX(y)&&!(y>1236&&y<1372&&x<2680)),riverX,ISLAND,islandDist,
  bounds:{minx:150,maxx:W-150,miny:330,maxy:H-170},
  // one old position → new, as [x,y] / {x,y} / spread into translate(...)
  p:a=>warp(a[0],a[1]),pp:(x,y)=>warp(x,y),xy:(x,y)=>{const [a,b]=warp(x,y);return {x:a,y:b}},

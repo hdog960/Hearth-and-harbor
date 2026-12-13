@@ -92,7 +92,7 @@ const fail=[];const check=(ok,msg)=>{console.log((ok?'  ✓ ':'  ✗ ')+msg);if(
   for(let k=0;k<60;k++){const dest=D.nearestWalkable({x:120+rnd()*1890,y:270+rnd()*1770},'town',true);if(!dest)continue;D.goTo(dest);for(let i=0;i<2500&&D.player.target;i++)D.step(.046);
    if(Math.hypot(D.player.x-dest.x,D.player.y-dest.y)<40)ok++;else fail++;D.player.target=null}return {ok,fail}});
  check(nav.fail===0&&nav.ok>50,'Poppy walks to every spot she is sent in the village ('+JSON.stringify(nav)+')');
- await page.evaluate(()=>HearthDebug.handleAction('tester-restore',''));await settle(500);
+ await Promise.all([page.waitForNavigation({waitUntil:'load'}).catch(()=>{}),page.evaluate(()=>HearthDebug.handleAction('tester-restore',''))]);await load();await settle(300);
  // v4.0: the one-time fresh start moves an old save aside, and the Menu can bring it back.
  const fresh=await page.evaluate(()=>{const s=HearthDebug.state;s.coins=777;s.name='Before';HearthDebug.save();localStorage.removeItem('hearth-harbor-fresh-start-v40');return true});
  await page.reload({waitUntil:'load'});await load();

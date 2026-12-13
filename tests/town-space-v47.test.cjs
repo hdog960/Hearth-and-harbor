@@ -29,10 +29,22 @@ test('the village data, ground, walking and camera all use the new layout',()=>{
  const game=read('game.js'),art=read('pixel-art-v32.js');
  assert.ok(game.includes('HT.deep(NATURE_SPOTS);HT.deep(COMMUNITY_EVENTS);HT.deep(VISIT_PLACES);HT.deep(COUPLE_RITUAL_PLACES);HT.deep(WEDDING_VENUES);HT.deep(DATE_PLACES);HT.deep(VILLAGER_ROUTINES);HT.deep(RESIDENCES);'));
  assert.ok(game.includes("[L.cottage,L.cafe,L.library,L.townhall].forEach((p,type)=>put('house',p.x,p.y,"),'buildings are placed from the layout');
- assert.ok(game.includes("if(o.type==='pond'&&((x-HT.POND.x)/HT.POND.rx)**2+((y-HT.POND.y)/HT.POND.ry)**2<1)return false;"));
+ assert.ok(game.includes("if(HT.wet(x,y))return false;"),'nobody walks on the water');
  assert.ok(game.includes("if(scene==='town'){const hw=W/2/worldScale"),'the camera stays on the painted village');
- assert.ok(art.includes('for(const [pts,w] of HT.ROADS)PATHS.push(')&&art.includes('const pond=((x-TPOND.x)/TPOND.rx)**2'));
+ assert.ok(art.includes('for(const [pts,w] of HT.ROADS)PATHS.push(')&&art.includes('const wd=HT?HT.waterDist(x,y)')&&art.includes('function drawWaterTop(g,tick,season)'));
  for(const f of ['stewardship-v257.js','festival-market-v258.js','memory-walk-v26.js','neighbor-scenes-v2510.js','village-life-v259.js','pip-routines-v273.js','wren-neighbor-v295.js','pip-world-keepsakes-v285.js','pip-guest-echoes-v290.js'])assert.ok(read(f).includes('HT.deep('),f+' moves its village spots');
+});
+
+test('Mirror Lake closes the south-east corner and the Willowrun runs north out of it, crossed by Main Street',()=>{
+ const HT=load();
+ assert.ok(HT.lakeDist(HT.W-20,HT.H-20)<0,'the lake runs off the corner of the map, closing the village in');
+ assert.ok(HT.riverDist(2430,200)<0&&HT.riverDist(2430,1700)<0,'the river runs the east side from the lake to the top edge');
+ assert.ok(HT.wet(2400,1420),'the river is water');assert.ok(!HT.wet(2400,1302),'Main Street crosses on the bridge');
+ assert.ok(!HT.wet(HT.POND.x,HT.POND.y),'the fishing dock reaches out over the lake');assert.ok(HT.lakeDist(HT.POND.x,HT.POND.y)<0);
+ assert.ok(HT.wet(HT.ISLAND.x,HT.ISLAND.y)&&HT.lakeDist(HT.ISLAND.x,HT.ISLAND.y)>0,'the island is land, out of reach');
+ for(const k of ['cottage','cafe','library','townhall','museum','stall','festivalstand','tradeboard','projectboard','board','bugstand','picnic','arch','grovegate'])assert.ok(HT.waterDist(HT.LAYOUT[k].x,HT.LAYOUT[k].y)>40,k+' is on dry land');
+ const [x,y]=HT.p([940,1290]);assert.ok(!HT.wet(x,y),'old spots that would land in the water are carried to the shore');
+ const game=read('game.js');assert.ok(game.includes("dist:o.type==='pond'&&HT.lakeDist(wx,wy)<0?0:"),'tapping the lake goes fishing');
 });
 
 test('neighbours step around scenery corners instead of freezing',()=>{

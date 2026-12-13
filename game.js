@@ -1906,17 +1906,18 @@ function buildTown(){objects.length=0;
  put('pond',HT.POND.x,HT.POND.y+1,{action:'fish'});put('garden',HT.GARDEN.x+80,HT.GARDEN.y+90,{action:'garden'});
  put('board',L.board.x,L.board.y,{action:'nature-gallery'});put('bugstand',L.bugstand.x,L.bugstand.y,{action:'bug-hunt'});put('picnic',L.picnic.x,L.picnic.y);put('arch',L.arch.x,L.arch.y);
  // benches look over the plaza, the pond and the lanes; lamps line the streets
- for(const [x,y] of [[1150,1215],[1455,1372],[1960,2120],[1020,745],[1580,1760],[430,1395]])put('bench',x,y);
+ for(const [x,y] of [[1150,1215],[1455,1372],[1830,1985],[1020,745],[1580,1760],[430,1395],[2060,1590]])put('bench',x,y);
  for(const [x,y] of [[420,1250],[780,1250],[1160,1385],[1445,1205],[1840,1255],[2330,1250],[710,760],[1100,760],[1560,765],[2020,775],[560,1890],[1220,1890],[1640,1895],[380,1050],[960,1050],[1600,1050],[2190,1080],[1000,1600],[1830,1600]])put('lamp',x,y);
  // flowerbeds by front doors
  for(const [p,k] of [[L.cottage,0],[L.cafe,1],[L.library,2],[L.townhall,3],[L.res[0],4],[L.res[1],1],[L.res[2],0],[L.museum,2]])put('flowerbed',p.x-118,p.y+22,{kind:k});
- put('fence',360,690);put('fence',2215,1880);
+ put('fence',360,690);put('fence',2240,1560);
+ for(const [dx,dy,k] of [[-55,8,0],[25,-6,2],[70,18,1]])put('tree',HT.ISLAND.x+dx,HT.ISLAND.y+dy,{kind:k});// the island's little grove
  // keep scenery off roads, out of buildings (and their roofs), and away from the pond, garden and plaza
  const builtBoxes=objects.filter(o=>['house','residence','museum','stall','festivalstand','tradeboard','projectboard','board','bugstand','picnic','arch','grovegate','bench','lamp','flowerbed','fence'].includes(o.type))
   .map(o=>o.type==='house'||o.type==='museum'?[o.x-135,o.y-240,o.x+135,o.y+30]:o.type==='residence'?[o.x-115,o.y-205,o.x+115,o.y+30]:[o.x-70,o.y-95,o.x+70,o.y+25]);
- const free=(x,y,road)=>HT.roadDist(x,y)>road&&!builtBoxes.some(b=>x>b[0]&&x<b[2]&&y>b[1]&&y<b[3])&&((x-HT.POND.x)/(HT.POND.rx+70))**2+((y-HT.POND.y)/(HT.POND.ry+60))**2>1&&
+ const free=(x,y,road)=>HT.roadDist(x,y)>road&&!builtBoxes.some(b=>x>b[0]&&x<b[2]&&y>b[1]&&y<b[3])&&HT.waterDist(x,y)>36&&!(x>HT.BRIDGE.x0-60&&x<HT.BRIDGE.x1+60&&Math.abs(y-1302)<120)&&
   !(x>HT.GARDEN.x-60&&x<HT.GARDEN.x+220&&y>HT.GARDEN.y-80&&y<HT.GARDEN.y+170)&&((x-HT.PLAZA.x)/(HT.PLAZA.rx+50))**2+((y-HT.PLAZA.y)/(HT.PLAZA.ry+50))**2>1;
- const trees=[];const tree=(x,y,k)=>{if(trees.some(t=>Math.hypot(t[0]-x,t[1]-y)<70))return;if(Math.abs(x-HT.POND.x)<HT.POND.rx+90&&y>HT.POND.y&&y<HT.POND.y+HT.POND.ry+230)return;/* tall canopies would hide the pond */trees.push([x,y]);put('tree',Math.round(x),Math.round(y),{kind:k})};
+ const trees=[];const tree=(x,y,k)=>{if(trees.some(t=>Math.hypot(t[0]-x,t[1]-y)<70))return;if(HT.waterDist(x,y)<44||HT.waterDist(x,y+150)<0&&HT.waterDist(x,y)<170||(x>HT.BRIDGE.x0-50&&x<HT.BRIDGE.x1+50&&Math.abs(y-1302)<110)||(Math.abs(x-HT.LAYOUT.grovegate.x)<150&&y>1150&&y<1500))return;/* trees stand back from the water, and tall canopies never hide it */trees.push([x,y]);put('tree',Math.round(x),Math.round(y),{kind:k})};
  // woods all round the edge…
  for(let x=60;x<HT.W;x+=120){tree(x+hash(x)*50,250+hash(x+1)*70,x%3?0:1);tree(x+hash(x+2)*50,HT.H-90+hash(x+3)*50,x%4?0:2)}
  for(let y=330;y<HT.H-100;y+=125){tree(55+hash(y)*55,y+hash(y+4)*50,y%3?0:2);tree(HT.W-70+hash(y+5)*40,y+hash(y+6)*50,y%4?1:0)}
@@ -2063,7 +2064,7 @@ function drawStatic(obj,g){
  if(type==='bench')drawArt(g,benchArt(),x,y,1.24);if(type==='picnic')drawArt(g,picnicArt(),x,y,1.05);if(type==='board')drawArt(g,welcomeBoardArt(),x,y,1.0);if(type==='arch')drawArt(g,flowerArchArt(),x,y,1.15);if(type==='fence')drawArt(g,fenceArt(),x,y,1.0);if(type==='flowerbed')drawArt(g,flowerbedArt(obj.kind),x,y,1.0);
  if(type==='board')drawName(g,'Curiosity Cabinet',x,y-112);
  if(type==='lamp')drawArt(g,lampArt(),x,y,1.1);
- if(type==='pond'){const s=Math.sin(tick*2)*2;ellipse(g,'#d8fcf3',x+30,y-40+s,26,2)}
+ // v4.10: the lake paints its own sparkle
  if(type==='garden'){
   for(let i=0;i<8;i++){const xx=x-99+i*24;fill(g,'#fff5de',xx,y-108,12,7)}
   fill(g,'#fff3d1',x-60,y-117,84,15);fill(g,'#5c745e',x-47,y-114,59,2);// v4.7: drawn relative to the garden
@@ -2302,6 +2303,7 @@ function isWalkable(x,y,where=scene,ignoreNpc=false){
   return true;
  }
  const tb=HT.bounds;if(x<tb.minx||x>tb.maxx||y<tb.miny||y>tb.maxy)return false;
+ if(HT.wet(x,y))return false;// v4.10: Mirror Lake and the Willowrun (the bridge and dock are fine)
  // House foundations, market, garden plots, pond, and decorative props.
  for(const o of objects){
   if(o.type==='grovegate'&&Math.abs(x-o.x)<16&&Math.abs(y-(o.y-6))<16)return false;
@@ -2310,7 +2312,6 @@ function isWalkable(x,y,where=scene,ignoreNpc=false){
   if(o.type==='residence'&&Math.abs(x-o.x)<95&&y>o.y-80&&y<o.y-7)return false;
   if(o.type==='stall'&&Math.abs(x-o.x)<64&&y>o.y-47&&y<o.y+5)return false;
   if(o.type==='garden'&&x>HT.GARDEN.x-28&&x<HT.GARDEN.x+191&&y>HT.GARDEN.y-29&&y<HT.GARDEN.y+133)return false;
-  if(o.type==='pond'&&((x-HT.POND.x)/HT.POND.rx)**2+((y-HT.POND.y)/HT.POND.ry)**2<1)return false;
   if(o.type==='tree'&&Math.hypot(x-o.x,y-(o.y-15))<23)return false;
   if(o.type==='lamp'&&Math.hypot(x-o.x,y-o.y)<13)return false;
   if(o.type==='fence'&&Math.abs(x-o.x)<71&&Math.abs(y-o.y)<17)return false;
@@ -2343,7 +2344,10 @@ function navKey(where){
 function navGrid(where){
  const key=navKey(where);const hit=navCache.get(where);if(hit&&hit.key===key)return hit;
  const b=navBounds(where),w=Math.floor((b.maxx-b.minx)/NAV_CELL)+1,h=Math.floor((b.maxy-b.miny)/NAV_CELL)+1,g=new Uint8Array(w*h);
- for(let j=0;j<h;j++)for(let i=0;i<w;i++)g[j*w+i]=isWalkable(b.minx+i*NAV_CELL,b.miny+j*NAV_CELL,where,true)?1:0;
+ const open=new Uint8Array(w*h);for(let j=0;j<h;j++)for(let i=0;i<w;i++)open[j*w+i]=isWalkable(b.minx+i*NAV_CELL,b.miny+j*NAV_CELL,where,true)?1:0;
+ // v4.10: a cell counts as open only with a little clearance round it, so routes never graze a trunk or a corner
+ const C=6;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=j*w+i;if(!open[k])continue;const x=b.minx+i*NAV_CELL,y=b.miny+j*NAV_CELL;
+  g[k]=(isWalkable(x+C,y,where,true)&&isWalkable(x-C,y,where,true)&&isWalkable(x,y+C,where,true)&&isWalkable(x,y-C,where,true))?1:0}
  const nav={key,g,w,h,b};navCache.set(where,nav);return nav;
 }
 // is the straight walk from a to b clear? (checked every few units against the real collision shapes)
@@ -2390,7 +2394,7 @@ function goTo(dest,after){
 function approachObject(o){
  const access=o.type==='house'?{x:o.x+122,y:o.y+27}:
   o.type==='garden'?{x:HT.GARDEN.x+81,y:HT.GARDEN.y+152}:
-  o.type==='pond'?{x:HT.POND.x-70,y:HT.POND.y-HT.POND.ry-18}:
+  o.type==='pond'?{x:HT.POND.x,y:HT.POND.y-12}:
   o.type==='museum'?{x:o.x-149,y:o.y+40}:
   o.type==='grovegate'?{x:o.x-85,y:o.y+52}:
   o.type==='projectboard'?{x:o.x+75,y:o.y+65}:
@@ -2596,7 +2600,7 @@ function clickWorld(x,y){if(modal||talk)return;if(householdBusy&&!placement){sto
  const upgrade=stewardship.hit(wx,wy);if(upgrade){goTo(nearestWalkable({x:upgrade.walkX,y:upgrade.walkY},'town',true)||{x:upgrade.walkX,y:upgrade.walkY},()=>stewardship.use(upgrade.id));return}
  const character=NPCS.map(n=>({n,dist:Math.hypot(wx-n.x,wy-(n.y-66))})).sort((a,b)=>a.dist-b.dist)[0];
  if(character&&character.dist<84){const n=character.n;goTo(approachNeighbor(n),()=>openTalk(n.id));if(player.target)player.target.npcId=n.id;return}
- const actions=objects.filter(o=>o.action).map(o=>({o,dist:Math.hypot(wx-o.x,(wy-(o.type==='house'?o.y-100:o.type==='museum'?o.y-95:o.type==='residence'?o.y-77:o.type==='festivalstand'?o.y-80:o.type==='projectboard'?o.y-88:o.y-30)))})).sort((a,b)=>a.dist-b.dist);
+ const actions=objects.filter(o=>o.action).map(o=>({o,dist:o.type==='pond'&&HT.lakeDist(wx,wy)<0?0:Math.hypot(wx-o.x,(wy-(o.type==='house'?o.y-100:o.type==='museum'?o.y-95:o.type==='residence'?o.y-77:o.type==='festivalstand'?o.y-80:o.type==='projectboard'?o.y-88:o.y-30)))})).sort((a,b)=>a.dist-b.dist);
  const hit=actions[0];if(hit&&hit.dist<(hit.o.type==='house'?150:hit.o.type==='residence'?118:hit.o.type==='museum'?148:hit.o.type==='pond'?135:hit.o.type==='festivalstand'?118:hit.o.type==='projectboard'?115:hit.o.type==='discovery'?56:90)){
   const o=hit.o;goTo(approachObject(o),()=>perform(o.action,o));return;
  }
@@ -2612,6 +2616,7 @@ function update(dt){tick+=dt;pipPlay?.update(dt);if(speed>0){familyTable.update(
    if(wedged||isWalkable(xx,yy,scene,true)){player.x=xx;player.y=yy;player.facing=dy < -25?'back':Math.abs(dx)>Math.abs(dy)*1.1?'side':'front';next.stuck=0;}
    else if(isWalkable(xx,player.y,scene,true)&&Math.abs(dx)>1){player.x=xx;player.facing='side'}// v4.8: slide along an edge
    else if(isWalkable(player.x,yy,scene,true)&&Math.abs(dy)>1){player.y=yy;player.facing=dy<0?'back':'front'}
+   else if((()=>{const ux=dx/d*step,uy=dy/d*step;for(const sd of [1,-1]){const ax=player.x-uy*sd,ay=player.y+ux*sd;if(isWalkable(ax,ay,scene,true)){player.x=ax;player.y=ay;return true}}return false})()){}// v4.10: sidestep round a trunk
    else{next.stuck=(next.stuck||0)+1;// v4.8: plan again from here before giving up
     const again=next.stuck<=3?findPath(player,{x:next.x,y:next.y}):[];
     if(again.length)next.route=again;else{player.target=null;notify('Poppy can’t find a way there. Try a spot nearby!')}}
@@ -3211,7 +3216,7 @@ function menu(){const visiting=scene==='residence';showModal('hub-menu',HUB.page
   {icon:'📤',label:'Export backup',note:'Download a copy of your save',act:'export'},
   {icon:'📥',label:'Import backup',note:'Load a saved copy',act:'import'},
   ...(oldSaveExists()?[{icon:'↩️',label:'Restore my old save',note:'The game from before the v4.0 fresh start',act:'old-save-restore'}]:[])])],
- bottom:`<p><strong>How to play</strong><br>Tap the ground to walk. Tap neighbors, homes, the café, stalls, the garden and the pond to interact. The little card above Poppy’s needs always suggests one next thing to do; tap Go to walk there. The bar at the bottom opens Home, People, Family, Collect and your Journal.</p><p>💚 No accounts, ads or purchases.</p>${showTester()&&window.HearthTester?window.HearthTester.panel(escapeHtml):''}<p class="hub-about" data-act="about-tap">Hearth & Harbor v4.9 · made with care</p>`}))}
+ bottom:`<p><strong>How to play</strong><br>Tap the ground to walk. Tap neighbors, homes, the café, stalls, the garden and the pond to interact. The little card above Poppy’s needs always suggests one next thing to do; tap Go to walk there. The bar at the bottom opens Home, People, Family, Collect and your Journal.</p><p>💚 No accounts, ads or purchases.</p>${showTester()&&window.HearthTester?window.HearthTester.panel(escapeHtml):''}<p class="hub-about" data-act="about-tap">Hearth & Harbor v4.10 · made with care</p>`}))}
 function openHub(kind){const map={'hub-home':()=>scene==='home'?ownDaybook():goScene('home'),'hub-household':householdHub,'hub-people':people,'hub-family':familyHub,'hub-album':albumHub,'hub-collect':collectHub,'hub-journal':journal,'hub-menu':menu};return (map[kind]||menu)()}
 function style(){const pendingName=$('nameInput')?.value;const outfit=['#f18bb0','#8cb2e5','#e8bc65','#83c5ad','#a29be2','#f2a577'],hair=['#453536','#895b47','#d3a76b','#393546','#b67360','#dba66a'],skin=['#f5dbb3','#eeb892','#c88d63','#8e5943','#5f4033'];
  showModal('style',`<h2>🎀 Make Your Own Villager</h2><p>A little pixel person with a style all their own.</p><label>Your name</label><input id="nameInput" class="input" maxlength="18" value="${escapeHtml(pendingName??state.name)}"/><h3>Outfit</h3><div class="swatches">${outfit.map(s=>`<button class="swatch" style="background:${s}" data-act="set-outfit" data-id="${s}"></button>`).join('')}</div><h3>Hair color</h3><div class="swatches">${hair.map(s=>`<button class="swatch" style="background:${s}" data-act="set-hair" data-id="${s}"></button>`).join('')}</div><h3>Haircut</h3><div class="haircuts">${['Bob','Side-part','Tousled','Ponytail','Buns'].map((n,i)=>`<button data-act="set-style" data-id="${i}" aria-pressed="${state.hairStyle===i}" class="haircut ${state.hairStyle===i?'selected':''}">${n}</button>`).join('')}</div><h3>Skin</h3><div class="swatches">${skin.map(s=>`<button class="swatch" style="background:${s}" data-act="set-skin" data-id="${s}"></button>`).join('')}</div>${btn('Save my look 🌷','save-look')}`)}

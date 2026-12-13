@@ -129,8 +129,8 @@ function townGround(season){
  const type=new Uint8Array(GW*GH); // 0 grass 1 path 2 plaza 3 water 4 shore 5 garden
  for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){
   const x=GX0+(i+.5)*ART,y=GY0+(j+.5)*ART;let t=0;
-  const pond=((x-TPOND.x)/TPOND.rx)**2+((y-TPOND.y)/TPOND.ry)**2;
-  if(pond<1)t=pond<.84?3:4;
+  const wd=HT?HT.waterDist(x,y):(Math.sqrt(((x-TPOND.x)/TPOND.rx)**2+((y-TPOND.y)/TPOND.ry)**2)-1)*90;
+  if(wd<0)t=3;else if(wd<10+smooth(Math.floor(x/ART),Math.floor(y/ART),11,4)*22&&!(pathDepth(x,y)>4&&wd>6))t=4;
   else if(x>TGARD.x-16&&x<TGARD.x+179&&y>TGARD.y-19&&y<TGARD.y+125)t=5;
   else if(((x-TPLAZA.x)/TPLAZA.rx)**2+((y-TPLAZA.y)/TPLAZA.ry)**2<1)t=2;
   else if(pathDepth(x,y)>0)t=1;
@@ -167,12 +167,20 @@ function townGround(season){
    if(edge)col=pc[1];
    if(at(i,j+1)===0&&t===1&&!edge)col=pc[2];
   }else if(t===3){
-   const dd=((GX0+(i+.5)*ART-TPOND.x)/TPOND.rx)**2+((GY0+(j+.5)*ART-TPOND.y)/TPOND.ry)**2;
-   col=dd>.62?wa[2]:dd>.3?wa[1]:wa[0];
-   if((j+Math.floor(i/7))%9===0&&hash2(i>>2,j,6)>.55)col=wa[3];
+   // v4.10: shallows grade into deep water; the river carries long current lines, the lake soft ripples
+   const x=GX0+(i+.5)*ART,y=GY0+(j+.5)*ART,dep=HT?-HT.waterDist(x,y):40,riv=HT&&HT.riverDist(x,y)<HT.lakeDist(x,y);
+   const dz=dep+(smooth(i,j,5,7)-.5)*14;
+   col=dz<12?wa[2]:dz<(riv?30:95)?wa[1]:wa[0];
+   if(dz>=12&&dz<19&&(i+j)%2===0)col=wa[2];if(dz>=(riv?30:95)&&dz<(riv?36:108)&&(i+j)%2===0)col=wa[1];                                   // dithered shallow edge
+   if(riv){if(dz>12&&(j%7===0)&&hash2(i>>1,j>>3,6)>.45)col=wa[3]}
+   else if(dz>16&&(j+Math.floor(i/9))%11===0&&hash2(i>>2,j,6)>.6)col=wa[3];
   }else if(t===4){
-   col=hash2(i,j,12)>.6?st[2]:hash2(i,j,13)>.5?pc[3]:pc[2];
-   if(at(i,j+1)===3||at(i+1,j)===3||at(i-1,j)===3)col=st[0];
+   // sandy bank with pebbles, darker where it is wet against the water, grass creeping in at the top
+   col=hash2(i,j,13)>.45?pc[3]:pc[2];if(hash2(i,j,12)>.82)col=st[2];if(hash2(i,j,12)>.95)col=st[1];
+   const nearW=at(i,j+1)===3||at(i+1,j)===3||at(i-1,j)===3||at(i,j-1)===3,near2=at(i,j+2)===3||at(i+2,j)===3||at(i-2,j)===3||at(i,j-2)===3;
+   if(near2&&!nearW&&hash2(i,j,14)>.4)col=pc[1];
+   if(nearW)col=st[0];
+   if((at(i,j-1)===0||at(i,j-2)===0)&&hash2(i,j,15)>.35)col=G[1];
   }else if(t===5){
    const edge=at(i-1,j)!==5||at(i+1,j)!==5||at(i,j-1)!==5||at(i,j+1)!==5;
    col=edge?st[0]:pc[3];if(!edge&&n>.85)col=pc[4];
@@ -180,10 +188,55 @@ function townGround(season){
   const o=(j*GW+i)*4;d[o]=col[0];d[o+1]=col[1];d[o+2]=col[2];d[o+3]=255;
  }
  g.putImageData(img,0,0);
- // lily pads and reeds on the pond
- const pad=(x,y)=>{const i=Math.round((x-GX0)/ART),j=Math.round((y-GY0)/ART);g.fillStyle=P.l1;g.fillRect(i-2,j,5,2);g.fillStyle=P.l3;g.fillRect(i-1,j,3,1);g.fillStyle=P.fp;if(hash2(i,j,2)>.6)g.fillRect(i,j-1,1,1)};
- [[870,1225],[905,1275],[985,1215],[1010,1268],[950,1240],[1040,1235]].forEach(([x,y])=>pad(TPOND.x+(x-940)*1.22,TPOND.y+(y-1249)*1.22));
+ if(HT)waterLife(g,season);
  groundCache[season]=c;return c;
+}
+// v4.10: lily pads, reeds and cattails on Mirror Lake and the Willowrun, and boulders in the current (art pixels)
+function waterLife(g,season){
+ const I=x=>Math.round((x-GX0)/ART),J=y=>Math.round((y-GY0)/ART),winter=season===3;
+ const pad=(x,y,k)=>{const i=I(x),j=J(y);g.fillStyle=P.out;g.fillRect(i-3,j-1,7,4);g.fillStyle=P.l1;g.fillRect(i-3,j,6,2);g.fillStyle=k?P.l3:P.l2;g.fillRect(i-2,j-1,5,2);g.fillStyle=P.l1;g.fillRect(i,j-1,1,1);
+  if(!winter&&k&&season<2){g.fillStyle=P.fw;g.fillRect(i+1,j-2,2,1);g.fillStyle=P.fp;g.fillRect(i+1,j-3,1,1);g.fillRect(i+2,j-2,1,1)}};
+ const reeds=(x,y,n)=>{const i=I(x),j=J(y);for(let r=0;r<n;r++){const h=4+((r*7+i)%4),xx=i+r*2-n;g.fillStyle=winter?P.s3:r%2?P.l2:P.l1;g.fillRect(xx,j-h,1,h);
+   if(r%2===0&&!winter){g.fillStyle=P.w0;g.fillRect(xx,j-h-2,1,3)}else{g.fillStyle=winter?P.s4:P.l3;g.fillRect(xx-1,j-h+1,1,1)}}};
+ const rock=(x,y,s)=>{const i=I(x),j=J(y);g.fillStyle=P.out;g.fillRect(i-s-1,j-s,2*s+2,s+2);g.fillStyle=P.s2;g.fillRect(i-s,j-s,2*s,s+1);g.fillStyle=P.s4;g.fillRect(i-s+1,j-s,s,1);g.fillStyle=P.a3;g.fillRect(i-s-1,j+2,2*s+2,1)};
+ // lily pads float in the lake's calmer shallows
+ for(let k=0;k<900;k++){const x=1860+hash2(k,1,41)*840,y=1790+hash2(k,2,41)*720,d=-HT.waterDist(x,y);if(d<16||d>120||HT.riverDist(x,y)<HT.lakeDist(x,y))continue;
+  if(Math.abs(x-1929)<70&&y<2140)continue;if(hash2(Math.floor(x/90),Math.floor(y/70),5)<.5)continue;pad(x,y,k%3)}
+ // reeds and cattails in clumps along both banks, never on a road, the dock or the bridge
+ for(let k=0;k<1400;k++){const x=1780+hash2(k,3,43)*920,y=-20+hash2(k,4,43)*2540,d=HT.waterDist(x,y);if(d<2||d>14)continue;if(pathDepth(x,y)>-24)continue;
+  if(x>HT.DOCK.x0-40&&x<HT.DOCK.x1+40&&y>HT.DOCK.y0-60&&y<HT.DOCK.y1)continue;if(hash2(Math.floor(x/60),Math.floor(y/60),9)<.45)continue;reeds(x,y,3+k%3)}
+ // boulders break the river's current
+ for(const [x,y,s] of [[2425,1700,4],[2470,1510,3],[2408,1460,2],[2455,1110,4],[2470,960,2],[2410,780,3],[2440,600,2],[2460,430,4],[2415,230,3]])rock(x,y,s);
+}
+// v4.10: the moving parts of the water, the bridge and the dock, drawn over the ground every frame (world units)
+function drawWaterTop(g,tick,season){
+ if(!HT)return;
+ // sunlight glinting across the lake
+ for(let k=0;k<22;k++){const ph=(tick*.18+k*.37)%1,x=1950+hash2(k,7,1)*700+Math.sin(tick*.3+k)*30,y=1880+hash2(k,8,1)*560;if(HT.waterDist(x,y)>-30)continue;
+  g.globalAlpha=Math.sin(ph*Math.PI);g.fillStyle=P.a4;g.fillRect(snap(x),snap(y),9,3);g.fillRect(snap(x+3),snap(y-3),3,3);g.globalAlpha=1}
+ // the Willowrun's current runs north, away from the lake
+ const R=HT.RIVER;for(let k=0;k<34;k++){const t=((k/34)+tick*.035)%1,seg=t*(R.length-1),i=Math.floor(seg),f=seg-i;if(i>=R.length-1)continue;
+  const x=R[i][0]+(R[i+1][0]-R[i][0])*f+((k%3)-1)*16,y=R[i][1]+(R[i+1][1]-R[i][1])*f;if(HT.onBridge(x,y))continue;
+  g.globalAlpha=.85;g.fillStyle=P.a4;g.fillRect(snap(x),snap(y),3,12);g.fillStyle=P.a3;g.fillRect(snap(x),snap(y+12),3,6);g.globalAlpha=1}
+ // Main Street's plank bridge
+ const B=HT.BRIDGE;g.fillStyle=P.a1;g.fillRect(B.x0+12,B.y1-3,B.x1-B.x0-24,12);
+ g.fillStyle=P.out;g.fillRect(B.x0,B.y0+9,B.x1-B.x0,B.y1-B.y0-9);
+ for(let x=B.x0+3;x<B.x1-3;x+=12){g.fillStyle=(x/12|0)%2?P.w2:P.w3;g.fillRect(x,B.y0+12,9,B.y1-B.y0-15);g.fillStyle=P.w1;g.fillRect(x+9,B.y0+12,3,B.y1-B.y0-15)}
+ for(const y of [B.y0+3,B.y1-12]){g.fillStyle=P.out;g.fillRect(B.x0-3,y-3,B.x1-B.x0+6,12);g.fillStyle=P.w1;g.fillRect(B.x0,y,B.x1-B.x0,6);g.fillStyle=P.w3;g.fillRect(B.x0,y,B.x1-B.x0,3);
+  for(let x=B.x0;x<=B.x1-9;x+=48){g.fillStyle=P.out;g.fillRect(x-3,y-12,15,18);g.fillStyle=P.w0;g.fillRect(x,y-9,9,12);g.fillStyle=P.w2;g.fillRect(x,y-9,9,3)}}
+ // the fishing dock, and a little rowboat tied alongside
+ const D=HT.DOCK;g.fillStyle=P.a1;g.fillRect(D.x0+6,D.y1-3,D.x1-D.x0,9);
+ for(const [x,y] of [[D.x0,D.y0+30],[D.x1-9,D.y0+30],[D.x0,D.y1-12],[D.x1-9,D.y1-12]]){g.fillStyle=P.out;g.fillRect(x-3,y,15,21);g.fillStyle=P.w0;g.fillRect(x,y,9,18)}
+ g.fillStyle=P.out;g.fillRect(D.x0-3,D.y0,D.x1-D.x0+6,D.y1-D.y0);for(let y=D.y0+3;y<D.y1-3;y+=12){g.fillStyle=(y/12|0)%2?P.w2:P.w3;g.fillRect(D.x0,y,D.x1-D.x0,9);g.fillStyle=P.w1;g.fillRect(D.x0,y+9,D.x1-D.x0,3)}
+ // the rowboat: bow to the north, rocking gently on its mooring line
+ const bx=D.x1+27,by=D.y1-120+Math.round(Math.sin(tick*1.6))*3,rows=[[15,0],[12,3],[9,6],[6,9],[6,12],[3,15],[3,18],[3,21],[3,24],[3,27],[3,30],[3,33],[3,36],[3,39],[3,42],[3,45],[3,48],[3,51],[3,54],[3,57],[3,60],[3,63],[6,66],[6,69]];
+ const BW=36;g.fillStyle=P.a1;g.fillRect(bx+3,by+72,BW-6,6);g.fillRect(bx+9,by+78,BW-18,3);
+ for(const [inset,y] of rows){g.fillStyle=P.out;g.fillRect(bx+inset-3,by+y,BW-2*inset+6,3)}g.fillStyle=P.out;g.fillRect(bx+3,by+72,BW-6,3);
+ for(const [inset,y] of rows){g.fillStyle=y<6?P.r2:P.r1;g.fillRect(bx+inset,by+y,BW-2*inset,3)}
+ for(const [inset,y] of rows.slice(3,-1)){g.fillStyle=P.w2;g.fillRect(bx+inset+3,by+y,BW-2*inset-6,3)}
+ g.fillStyle=P.w1;for(const y of [27,45,60]){g.fillRect(bx+6,by+y,BW-12,3)}g.fillStyle=P.w3;for(const y of [27,45,60])g.fillRect(bx+6,by+y,BW-12,1);
+ g.fillStyle=P.w0;g.fillRect(bx-18,by+36,24,3);g.fillRect(bx+BW-6,by+40,24,3);g.fillStyle=P.w1;g.fillRect(bx-24,by+33,9,9);g.fillRect(bx+BW+15,by+37,9,9);
+ g.fillStyle=P.s4;for(let k=0;k<4;k++)g.fillRect(bx-3-k*6,by+6+k*3+((k+1)%2)*3,3,3);
 }
 const GARDEN_PLOTS=[0,1,2,3].map(i=>({x:TGARD.x+(i%2)*83,y:TGARD.y+Math.floor(i/2)*55}));
 function drawTownGround(g,season,tick,garden){
@@ -202,7 +255,7 @@ function drawTownGround(g,season,tick,garden){
    g.fillStyle=P.l1;g.fillRect(x,y+3,3,6);g.fillStyle=v===2?[P.fp,P.fy,P.fl][(c+r)%3]:P.l3;g.fillRect(x-3,y-3+(v===2?0:3),9,6);if(v===2){g.fillStyle=P.gold;g.fillRect(x,y,3,3)}}
  });
  // pond sparkle
- const s=Math.floor(tick*1.5)%6;g.fillStyle=P.a4;g.fillRect(snap(TPOND.x-60+s*29),snap(TPOND.y-23+(s%2)*36),9,3);g.fillRect(snap(TPOND.x+24-s*15),snap(TPOND.y+16),6,3);
+ drawWaterTop(g,tick,season);
  return true;
 }
 // ------------------------------------------------------------------ cottage room
