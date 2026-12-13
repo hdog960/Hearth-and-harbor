@@ -16,7 +16,7 @@ const PROJECTS=[
   intro:"Rosie and Oliver want a cheerful little market cart stocked with the village's seasonal produce.",
   stage:['A little wooden pushcart','Colorful striped awning and seasonal baskets'],benefit:'Collect one complimentary seasonal pantry parcel per day'}
 ];
-const HT=root.HearthTown||{deep:v=>v,o:v=>v,p:a=>a,x:v=>v,y:v=>v,shift(){}};HT.deep(PROJECTS);
+const HT=root.HearthTown||{deep:v=>v,o:v=>v,p:a=>a,pp:(x,y)=>[x,y],xy:(x,y)=>({x,y}),shift(){}};HT.deep(PROJECTS);
 const HOST={mabel:'Mabel',bea:'Bea',finn:'Finn',rosie:'Rosie'};
 const COLORS=[
  {fabric:'#d681ab',light:'#ffd5c3',bunting:'#f1cf83',produce:'#f3a8bc'},
@@ -166,7 +166,7 @@ function setup(api){
   g.restore();}
   // An eastern pond deck with posts, lookout planters, and water reflection.
   if(grade('deck')){
-   g.save();g.translate(HT.x(1054),HT.y(1270));
+   g.save();g.translate(...HT.pp(1054,1270));
    g.fillStyle='#6a715c';g.fillRect(-86,-4,160,48);
    g.fillStyle='#cba77a';g.fillRect(-89,-13,160,48);
    for(let i=0;i<8;i++){g.fillStyle=i%2?'#e0be8f':'#b88e66';g.fillRect(-88+i*20,-11,18,44);}
@@ -179,7 +179,7 @@ function setup(api){
   }
   // A real cart with visible season-specific produce, not another invisible button.
   if(grade('cart')){
-   g.save();g.translate(HT.x(443),HT.y(824));
+   g.save();g.translate(...HT.pp(443,824));
    g.fillStyle='#75543f';g.fillRect(-51,-40,103,42);g.fillStyle='#d09b65';g.fillRect(-46,-43,94,31);
    g.fillStyle='#674d40';for(const x of [-31,33]){g.beginPath();g.arc(x,10,12,0,Math.PI*2);g.fill();g.fillStyle='#d9c097';g.beginPath();g.arc(x,10,6,0,Math.PI*2);g.fill();}
    if(grade('cart')===2){
@@ -194,7 +194,7 @@ function setup(api){
  function festivalStalls(g,{season=0,day=1,tick=0}={}){
   const d=((day-1)%7)+1;if(d<3||d>5)return;
   const pal=COLORS[clamp(season,0,3)];
-  const stalls=[{x:HT.x(371),y:HT.y(690),label:'CRAFTS',kind:0},{x:HT.x(866),y:HT.y(866),label:'TREATS',kind:1}];
+  const stalls=[{...HT.xy(371,690),label:'CRAFTS',kind:0},{...HT.xy(866,866),label:'TREATS',kind:1}];
   for(const a of stalls){
    g.save();g.translate(a.x,a.y);
    g.fillStyle='rgba(60,84,66,.2)';g.beginPath();g.ellipse(0,4,65,13,0,0,Math.PI*2);g.fill();
@@ -213,7 +213,7 @@ function setup(api){
   }
   // Gentle ambient confetti drawn without allocating canvas textures or spawning NPCs.
   for(let i=0;i<12;i++){
-   const x=HT.x(450+((i*91+tick*8)%455)),y=HT.y(480+i%5*55)+Math.sin(tick*.7+i)*6;
+   const [x,y0]=HT.pp(450+((i*91+tick*8)%455),480+i%5*55),y=y0+Math.sin(tick*.7+i)*6;
    g.fillStyle=(i%3===0?pal.fabric:i%3===1?pal.light:pal.bunting);
    g.fillRect(x,y,4,3);
   }

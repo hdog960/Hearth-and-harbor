@@ -20,6 +20,13 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v4.9: "Maplewood Lanes"
+
+- **Maplewood is laid out like a real village.** Buildings sit in three rows along three lanes: Hearth Lane up top (your cottage and garden, the Honeybun Café, Rosewood Cottages), Main Street through the middle (Clover Court, Town Hall looking over the plaza, the Little Museum, and the gate out to Cloverbank Grove), and Pond Lane along the bottom (the Storybook Library, Willow Lane, and the pond).
+- **Every front door has its own little footpath** down to the lane in front of it, and no road runs behind a building any more. Cross streets wind between the houses to join the lanes.
+- The village is bigger, with woods all round the edge, groves in the corners and open meadow between the rows.
+- Neighbours' routines, festival stalls, town projects, meetup spots, and Pip's and Wren's wanderings moved with the buildings they belong to.
+
 ## What's new in v4.8: "Finding the Way"
 
 - **Real path-finding.** Poppy now plans routes on a fine walk map with A* and diagonal steps, and only cuts a corner when the straight line is actually clear. She no longer walks into a tree or lamp halfway and gives up.

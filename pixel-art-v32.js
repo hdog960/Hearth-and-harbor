@@ -115,11 +115,11 @@ const SEASONS=[
 const PATHS=[[[[600,210],[600,340],[606,520],[610,660],[610,850],[660,1000],[745,1140],[840,1240]],100],[[[200,677],[380,681],[595,685],[820,676],[1040,660],[1320,662]],92],[[[406,440],[424,540],[470,640]],74],[[[915,455],[902,535],[812,641]],74],[[[381,1030],[460,914],[570,815]],71],[[[1044,950],[953,867],[834,739]],72],[[[1080,790],[1190,850],[1314,872]],54],[[[1040,660],[1190,563],[1325,445]],49],[[[1070,980],[1172,1079],[1300,1110]],48],[[[380,1080],[305,1180],[218,1293]],49]];
 function segDist(px,py,ax,ay,bx,by){const vx=bx-ax,vy=by-ay,t=Math.max(0,Math.min(1,((px-ax)*vx+(py-ay)*vy)/(vx*vx+vy*vy)));return Math.hypot(px-ax-vx*t,py-ay-vy*t)}
 // v4.7: Maplewood spread out. Road shapes move with the village; roads widen a touch, not by the full stretch.
-const HT=window.HearthTown;if(HT)for(const row of PATHS){row[0]=row[0].map(HT.p);row[1]=Math.round(row[1]*1.1)}
+const HT=window.HearthTown;if(HT){PATHS.length=0;for(const [pts,w] of HT.ROADS)PATHS.push([pts.map(p=>[p[0],p[1]]),w*2])}// v4.9: Maplewood's own road plan
 const SEGS=[];for(const [pts,w] of PATHS)for(let i=0;i<pts.length-1;i++){const [ax,ay]=pts[i],[bx,by]=pts[i+1],h=w/2+2;SEGS.push({ax,ay,bx,by,h:w/2,x0:Math.min(ax,bx)-h,x1:Math.max(ax,bx)+h,y0:Math.min(ay,by)-h,y1:Math.max(ay,by)+h})}
 function pathDepth(x,y){let best=-1e9;for(const s of SEGS){if(x<s.x0||x>s.x1||y<s.y0||y>s.y1)continue;const d=s.h-segDist(x,y,s.ax,s.ay,s.bx,s.by);if(d>best)best=d}return best}
-const GX0=-150,GY0=-150,GW=HT?820:600,GH=HT?820:600;
-const TPOND=HT?HT.POND:{x:940,y:1249,rx:151,ry:89},TGARD=HT?HT.GARDEN:{x:683,y:326},TPLAZA=HT?{x:HT.x(604),y:HT.y(646),rx:154,ry:114}:{x:604,y:646,rx:128,ry:95};
+const GX0=-150,GY0=-150,GW=HT?Math.ceil((HT.W+300)/3):600,GH=HT?Math.ceil((HT.H+300)/3):600;
+const TPOND=HT?HT.POND:{x:940,y:1249,rx:151,ry:89},TGARD=HT?HT.GARDEN:{x:683,y:326},TPLAZA=HT?HT.PLAZA:{x:604,y:646,rx:128,ry:95};
 const groundCache={};
 function townGround(season){
  if(groundCache[season])return groundCache[season];

@@ -1893,29 +1893,39 @@ function travelToMuseum(){
 const HT=window.HearthTown;
 HT.deep(NATURE_SPOTS);HT.deep(COMMUNITY_EVENTS);HT.deep(VISIT_PLACES);HT.deep(COUPLE_RITUAL_PLACES);HT.deep(WEDDING_VENUES);HT.deep(DATE_PLACES);HT.deep(VILLAGER_ROUTINES);HT.deep(RESIDENCES);
 NPCS.forEach(n=>HT.o(n,['x','y']));
-if(scene==='town'&&player.x===597&&player.y===654){player.x=HT.x(597);player.y=HT.y(654);cam.x=player.x;cam.y=player.y}
+if(scene==='town'&&player.x===597&&player.y===654){player.x=HT.LAYOUT.cottage.x+40;player.y=HT.LAYOUT.cottage.y+90;cam.x=player.x;cam.y=player.y}
 const objects=[];
 function put(type,x,y,opts={}){const obj={type,x,y,...opts};objects.push(obj);return obj}
 function buildTown(){objects.length=0;
- for(const [x,y,type] of [[385,470,0],[925,455,1],[385,1070,2],[1060,970,3]])put('house',x,y,{kind:type,label:['Your Cottage','Honeybun Café','Storybook Library','Town Hall'][type],action:['home','cafe','library','hall'][type]});
+ // v4.9: Maplewood laid out by hand (see town-space-v47.js): rows of buildings on lanes, a footpath to every door
+ const L=HT.LAYOUT;
+ [L.cottage,L.cafe,L.library,L.townhall].forEach((p,type)=>put('house',p.x,p.y,{kind:type,label:['Your Cottage','Honeybun Café','Storybook Library','Town Hall'][type],action:['home','cafe','library','hall'][type]}));
  RESIDENCES.forEach((site,i)=>put('residence',site.x,site.y,{kind:i,action:'residence',id:String(i)}));
- put('tradeboard',479,957,{action:'trade-board'});put('projectboard',1250,990,{action:'stew-board'});put('festivalstand',820,667,{action:'festival-calendar'});put('museum',1314,850,{action:'museum-entry'});put('grovegate',1270,700,{action:'grove-entry'});put('stall',530,752,{action:'market'});put('pond',940,1250,{action:'fish'});put('garden',763,416,{action:'garden'});
- put('bench',730,780);put('bench',375,812);put('bench',1050,615);put('picnic',1125,830);put('board',1032,790,{action:'nature-gallery'});put('bugstand',674,980,{action:'bug-hunt'});put('arch',820,1025);put('fence',475,525);put('fence',1120,1080);for(const [x,y,k] of [[445,560,0],[780,810,1],[900,900,2],[320,925,3],[700,1125,4],[1040,550,1],[1080,895,0],[550,1010,2]])put('flowerbed',x,y,{kind:k});
- for(const [x,y] of [[610,530],[890,775],[495,1095],[1080,1165],[350,675]])put('lamp',x,y);
- for(const [x,y,n] of [[270,430,0],[265,830,1],[230,1100,0],[920,240,2],[1100,335,0],[1190,650,1],[1210,1100,0],[660,290,0],[560,1120,2],[870,1160,1],[1300,1250,0],[580,980,1],[147,650,0]])put('tree',x,y,{kind:n});
- const shrubs=[[250,590],[486,544],[1080,525],[630,405],[905,600],[1032,790],[300,995],[805,920],[1160,850],[650,1025],[1054,1087],[765,1071],[1180,1300]];
- shrubs.forEach(([x,y],i)=>put('shrub',x,y,{kind:i%2}));
- for(let i=0;i<94;i++){let x=125+hash(i*31)*1130,y=300+hash(i*37+7)*1050;
-  if((Math.abs(x-610)<120&&Math.abs(y-650)<120)||(Math.abs(x-790)<160&&Math.abs(y-750)<60)||(Math.abs(x-955)<130&&Math.abs(y-1280)<120))continue;
-  put('flower',x,y,{kind:i%5,scale:.60+(i%3)*.21});}
- // v4.7: spread the village out; the garden and pond follow their painted ground exactly
- for(const o of objects)if(o.type!=='residence')HT.o(o,['x','y']);// residences come from RESIDENCES, already spread
- for(const o of objects){if(o.type==='garden'){o.x=HT.GARDEN.x+80;o.y=HT.GARDEN.y+90}if(o.type==='pond'){o.x=HT.POND.x;o.y=HT.POND.y+1}}
- // a soft ring of trees frames the village edges, so the wider meadow ends in woods rather than nothing
- {const ring=[];for(let x=60;x<HT.W;x+=165)ring.push([x+hash(x)*60,205+hash(x+1)*40],[x+hash(x+2)*60,HT.bounds.maxy+150+hash(x+3)*50]);
-  for(let y=330;y<HT.bounds.maxy+100;y+=175)ring.push([45+hash(y)*40,y+hash(y+4)*60],[HT.bounds.maxx+150+hash(y+5)*60,y+hash(y+6)*60]);
-  ring.forEach(([x,y],i)=>put('tree',Math.round(x),Math.round(y),{kind:i%3===1?2:i%4===0?1:0}));
-  for(const [x,y,n] of [[1720,1960,0],[1590,2010,2],[2060,1250,1],[2110,1420,0],[860,2020,0],[1010,2070,1],[230,640,2],[1240,230,0],[1990,860,2]])put('tree',x,y,{kind:n});}
+ put('tradeboard',L.tradeboard.x,L.tradeboard.y,{action:'trade-board'});put('projectboard',L.projectboard.x,L.projectboard.y,{action:'stew-board'});put('festivalstand',L.festivalstand.x,L.festivalstand.y,{action:'festival-calendar'});
+ put('museum',L.museum.x,L.museum.y,{action:'museum-entry'});put('grovegate',L.grovegate.x,L.grovegate.y,{action:'grove-entry'});put('stall',L.stall.x,L.stall.y,{action:'market'});
+ put('pond',HT.POND.x,HT.POND.y+1,{action:'fish'});put('garden',HT.GARDEN.x+80,HT.GARDEN.y+90,{action:'garden'});
+ put('board',L.board.x,L.board.y,{action:'nature-gallery'});put('bugstand',L.bugstand.x,L.bugstand.y,{action:'bug-hunt'});put('picnic',L.picnic.x,L.picnic.y);put('arch',L.arch.x,L.arch.y);
+ // benches look over the plaza, the pond and the lanes; lamps line the streets
+ for(const [x,y] of [[1150,1215],[1455,1372],[1960,2120],[1020,745],[1580,1760],[430,1395]])put('bench',x,y);
+ for(const [x,y] of [[420,1250],[780,1250],[1160,1385],[1445,1205],[1840,1255],[2330,1250],[710,760],[1100,760],[1560,765],[2020,775],[560,1890],[1220,1890],[1640,1895],[380,1050],[960,1050],[1600,1050],[2190,1080],[1000,1600],[1830,1600]])put('lamp',x,y);
+ // flowerbeds by front doors
+ for(const [p,k] of [[L.cottage,0],[L.cafe,1],[L.library,2],[L.townhall,3],[L.res[0],4],[L.res[1],1],[L.res[2],0],[L.museum,2]])put('flowerbed',p.x-118,p.y+22,{kind:k});
+ put('fence',360,690);put('fence',2215,1880);
+ // keep scenery off roads, out of buildings (and their roofs), and away from the pond, garden and plaza
+ const builtBoxes=objects.filter(o=>['house','residence','museum','stall','festivalstand','tradeboard','projectboard','board','bugstand','picnic','arch','grovegate','bench','lamp','flowerbed','fence'].includes(o.type))
+  .map(o=>o.type==='house'||o.type==='museum'?[o.x-135,o.y-240,o.x+135,o.y+30]:o.type==='residence'?[o.x-115,o.y-205,o.x+115,o.y+30]:[o.x-70,o.y-95,o.x+70,o.y+25]);
+ const free=(x,y,road)=>HT.roadDist(x,y)>road&&!builtBoxes.some(b=>x>b[0]&&x<b[2]&&y>b[1]&&y<b[3])&&((x-HT.POND.x)/(HT.POND.rx+70))**2+((y-HT.POND.y)/(HT.POND.ry+60))**2>1&&
+  !(x>HT.GARDEN.x-60&&x<HT.GARDEN.x+220&&y>HT.GARDEN.y-80&&y<HT.GARDEN.y+170)&&((x-HT.PLAZA.x)/(HT.PLAZA.rx+50))**2+((y-HT.PLAZA.y)/(HT.PLAZA.ry+50))**2>1;
+ const trees=[];const tree=(x,y,k)=>{if(trees.some(t=>Math.hypot(t[0]-x,t[1]-y)<70))return;if(Math.abs(x-HT.POND.x)<HT.POND.rx+90&&y>HT.POND.y&&y<HT.POND.y+HT.POND.ry+230)return;/* tall canopies would hide the pond */trees.push([x,y]);put('tree',Math.round(x),Math.round(y),{kind:k})};
+ // woods all round the edge…
+ for(let x=60;x<HT.W;x+=120){tree(x+hash(x)*50,250+hash(x+1)*70,x%3?0:1);tree(x+hash(x+2)*50,HT.H-90+hash(x+3)*50,x%4?0:2)}
+ for(let y=330;y<HT.H-100;y+=125){tree(55+hash(y)*55,y+hash(y+4)*50,y%3?0:2);tree(HT.W-70+hash(y+5)*40,y+hash(y+6)*50,y%4?1:0)}
+ // …thickening into groves behind the rows and in the corners, thinning to single trees in the open
+ for(let k=0;k<1400&&trees.length<170;k++){const x=150+hash(k*7.3)*(HT.W-300),y=360+hash(k*3.1+9)*(HT.H-500);
+  const edge=y<560||y>2090||x<330||x>2390,grove=Math.sin(x/260+1.3)*Math.cos(y/210+.4)+Math.sin((x+y)/410);
+  if(edge?(grove<.2&&hash(k,5)>.25):hash(k,6)>.06)continue;if(free(x,y,edge?40:70))tree(x,y,k%5===0?2:k%3===0?1:0)}
+ for(let k=0;k<400;k++){const x=180+hash(k*5.7+3)*(HT.W-360),y=380+hash(k*9.1+1)*(HT.H-560);if(free(x,y,26)&&!trees.some(t=>Math.hypot(t[0]-x,t[1]-y)<55)&&objects.filter(o=>o.type==='shrub').length<46)put('shrub',Math.round(x),Math.round(y),{kind:k%2})}
+ for(let i=0;i<160;i++){const x=170+hash(i*31)*(HT.W-340),y=380+hash(i*37+7)*(HT.H-540);if(free(x,y,12))put('flower',Math.round(x),Math.round(y),{kind:i%5,scale:.60+(i%3)*.21})}
  refreshNatureFinds();
  NPCS.forEach(n=>{n.cx=n.x;n.cy=n.y;n.direction=0;n.moving=0;n.emotion='neutral';n.emotionUntil=0;n.wanderAngle=0;n.wanderDelay=0;n.routineKey='';n.routineRoute=[];n.routineGoal=null;n.routePause=0;n.pose='idle';n.moving=0;});
 }
@@ -2380,7 +2390,7 @@ function goTo(dest,after){
 function approachObject(o){
  const access=o.type==='house'?{x:o.x+122,y:o.y+27}:
   o.type==='garden'?{x:HT.GARDEN.x+81,y:HT.GARDEN.y+152}:
-  o.type==='pond'?{x:HT.POND.x,y:HT.POND.y+HT.POND.ry+25}:
+  o.type==='pond'?{x:HT.POND.x-70,y:HT.POND.y-HT.POND.ry-18}:
   o.type==='museum'?{x:o.x-149,y:o.y+40}:
   o.type==='grovegate'?{x:o.x-85,y:o.y+52}:
   o.type==='projectboard'?{x:o.x+75,y:o.y+65}:
@@ -2396,10 +2406,10 @@ function goScene(next){
  if(wilds&&wilds.has(next)){if(talk)closeTalk();closeModal();stopRoutine(true);scene=next;const sp=wilds.S(next).spawn;player.x=sp.x;player.y=sp.y;player.target=null;cam.x=sp.x;cam.y=sp.y-40;wilds.enter(next);resize();updateUI();save();return}
  if(wilds&&wilds.has(scene)){const site=HearthGrove.sites.find(x=>x.id===wilds.sceneToSite(scene));if(talk)closeTalk();closeModal();scene='grove';player.x=site?site.walkX:615;player.y=site?site.walkY:1232;player.target=null;cam.x=player.x;cam.y=player.y-60;
   if(next==='grove'){resize();updateUI();save();return}}
- if(scene==='grove'&&next==='town'){scene='town';goScene('town');{const g=objects.find(o=>o.type==='grovegate');player.x=g?g.x-105:HT.x(1165);player.y=g?g.y+64:HT.y(764)}cam.x=player.x;cam.y=player.y;snapPlayerToOpenGround();updateUI();save();return;}if(scene==='museum'&&next==='town'){scene='town';goScene('town');{const m=objects.find(o=>o.type==='museum');player.x=m?m.x-148:HT.x(1166);player.y=m?m.y+50:HT.y(900)}cam.x=player.x;cam.y=player.y;snapPlayerToOpenGround();updateUI();save();return;}if(scene==='residence'&&next==='town')return leaveResidence();if(dateMoment){const v=NPCS.find(n=>n.id===dateMoment.id);if(v)v.routineKey='';dateMoment=null;}if(talk)closeTalk();closeModal();stopPlacement();
+ if(scene==='grove'&&next==='town'){scene='town';goScene('town');{const g=objects.find(o=>o.type==='grovegate');player.x=g?g.x-95:2375;player.y=g?g.y+12:1314}cam.x=player.x;cam.y=player.y;snapPlayerToOpenGround();updateUI();save();return;}if(scene==='museum'&&next==='town'){scene='town';goScene('town');{const m=objects.find(o=>o.type==='museum');player.x=m?m.x:1990;player.y=m?m.y+70:1285}cam.x=player.x;cam.y=player.y;snapPlayerToOpenGround();updateUI();save();return;}if(scene==='residence'&&next==='town')return leaveResidence();if(dateMoment){const v=NPCS.find(n=>n.id===dateMoment.id);if(v)v.routineKey='';dateMoment=null;}if(talk)closeTalk();closeModal();stopPlacement();
  if(scene==='residence'&&controlledResident)manualDaybooks.remember(activeResidence,controlledResident,householdCurrent,householdQueue);
  scene=next;activeResidence=null;controlledResident=null;stopRoutine(true);
- if(next==='grove'){const r=groveRecord();if(r.visitDay!==state.day){r.visitDay=state.day;r.visits=Math.min(9999,r.visits+1)}player.x=615;player.y=1232;cam.x=615;cam.y=1124;}else if(next==='museum'){player.x=579;player.y=1395;cam.x=579;cam.y=1230;}else if(next==='home'){player.x=575;player.y=670;cam.x=575;cam.y=650;}else{player.x=HT.x(566);player.y=HT.y(621);cam.x=player.x;cam.y=player.y;}
+ if(next==='grove'){const r=groveRecord();if(r.visitDay!==state.day){r.visitDay=state.day;r.visits=Math.min(9999,r.visits+1)}player.x=615;player.y=1232;cam.x=615;cam.y=1124;}else if(next==='museum'){player.x=579;player.y=1395;cam.x=579;cam.y=1230;}else if(next==='home'){player.x=575;player.y=670;cam.x=575;cam.y=650;}else{player.x=HT.LAYOUT.cottage.x;player.y=HT.LAYOUT.cottage.y+60;cam.x=player.x;cam.y=player.y;}
  snapPlayerToOpenGround();resize();updateUI();save();notify(next==='grove'?'The woodland trail is yours to explore! 🌲':next==='museum'?'Welcome to the Little Museum! ✨':next==='home'?'Home sweet home! 🏡':'Out into the sunshine! 🌷')}
 function beginPlacement(obj){
  if(scene!=='home'&&scene!=='residence')return;
@@ -3201,7 +3211,7 @@ function menu(){const visiting=scene==='residence';showModal('hub-menu',HUB.page
   {icon:'📤',label:'Export backup',note:'Download a copy of your save',act:'export'},
   {icon:'📥',label:'Import backup',note:'Load a saved copy',act:'import'},
   ...(oldSaveExists()?[{icon:'↩️',label:'Restore my old save',note:'The game from before the v4.0 fresh start',act:'old-save-restore'}]:[])])],
- bottom:`<p><strong>How to play</strong><br>Tap the ground to walk. Tap neighbors, homes, the café, stalls, the garden and the pond to interact. The little card above Poppy’s needs always suggests one next thing to do; tap Go to walk there. The bar at the bottom opens Home, People, Family, Collect and your Journal.</p><p>💚 No accounts, ads or purchases.</p>${showTester()&&window.HearthTester?window.HearthTester.panel(escapeHtml):''}<p class="hub-about" data-act="about-tap">Hearth & Harbor v4.8 · made with care</p>`}))}
+ bottom:`<p><strong>How to play</strong><br>Tap the ground to walk. Tap neighbors, homes, the café, stalls, the garden and the pond to interact. The little card above Poppy’s needs always suggests one next thing to do; tap Go to walk there. The bar at the bottom opens Home, People, Family, Collect and your Journal.</p><p>💚 No accounts, ads or purchases.</p>${showTester()&&window.HearthTester?window.HearthTester.panel(escapeHtml):''}<p class="hub-about" data-act="about-tap">Hearth & Harbor v4.9 · made with care</p>`}))}
 function openHub(kind){const map={'hub-home':()=>scene==='home'?ownDaybook():goScene('home'),'hub-household':householdHub,'hub-people':people,'hub-family':familyHub,'hub-album':albumHub,'hub-collect':collectHub,'hub-journal':journal,'hub-menu':menu};return (map[kind]||menu)()}
 function style(){const pendingName=$('nameInput')?.value;const outfit=['#f18bb0','#8cb2e5','#e8bc65','#83c5ad','#a29be2','#f2a577'],hair=['#453536','#895b47','#d3a76b','#393546','#b67360','#dba66a'],skin=['#f5dbb3','#eeb892','#c88d63','#8e5943','#5f4033'];
  showModal('style',`<h2>🎀 Make Your Own Villager</h2><p>A little pixel person with a style all their own.</p><label>Your name</label><input id="nameInput" class="input" maxlength="18" value="${escapeHtml(pendingName??state.name)}"/><h3>Outfit</h3><div class="swatches">${outfit.map(s=>`<button class="swatch" style="background:${s}" data-act="set-outfit" data-id="${s}"></button>`).join('')}</div><h3>Hair color</h3><div class="swatches">${hair.map(s=>`<button class="swatch" style="background:${s}" data-act="set-hair" data-id="${s}"></button>`).join('')}</div><h3>Haircut</h3><div class="haircuts">${['Bob','Side-part','Tousled','Ponytail','Buns'].map((n,i)=>`<button data-act="set-style" data-id="${i}" aria-pressed="${state.hairStyle===i}" class="haircut ${state.hairStyle===i?'selected':''}">${n}</button>`).join('')}</div><h3>Skin</h3><div class="swatches">${skin.map(s=>`<button class="swatch" style="background:${s}" data-act="set-skin" data-id="${s}"></button>`).join('')}</div>${btn('Save my look 🌷','save-look')}`)}

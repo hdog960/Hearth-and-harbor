@@ -12,7 +12,7 @@ const SITE={
  bea:{x:837,y:919,kind:'paint'},
  finn:{x:1095,y:1199,kind:'pond'}
 };
-const HT=root.HearthTown||{deep:v=>v,o:v=>v,p:a=>a,x:v=>v,y:v=>v,shift(){}};HT.deep(SITE);
+const HT=root.HearthTown||{deep:v=>v,o:v=>v,p:a=>a,pp:(x,y)=>[x,y],xy:(x,y)=>({x,y}),shift(){}};HT.deep(SITE);
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const validDay=x=>Number.isInteger(x)&&x>=1&&x<=9999;
 const finite=Number.isFinite,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);

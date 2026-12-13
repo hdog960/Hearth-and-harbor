@@ -32,7 +32,7 @@ const SCENES=[
    {label:'🐟 Help sketch the fish',text:'Finn names the fish as Jun sketches them. You add little watercolors to the page and agree to leave it on the deck.',bond:5,tension:5,friend:3,fun:9,social:5},
    {label:'📚 Trade stories beside the water',text:'You tell a tale about an adventurous little fish. Finn supplies the ending, and Jun decides it should become a storybook.',bond:4,tension:6,friend:2,fun:7,social:8}]}
 ];
-const HT=root.HearthTown||{deep:v=>v,o:v=>v,p:a=>a,x:v=>v,y:v=>v,shift(){}};HT.deep(SCENES);
+const HT=root.HearthTown||{deep:v=>v,o:v=>v,p:a=>a,pp:(x,y)=>[x,y],xy:(x,y)=>({x,y}),shift(){}};HT.deep(SCENES);
 const NAMES={mabel:'Mabel',jun:'Jun',bea:'Bea',finn:'Finn',rosie:'Rosie',oliver:'Oliver'};
 const VALID=new Set(Object.keys(NAMES));
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));

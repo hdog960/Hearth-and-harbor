@@ -34,7 +34,7 @@ const ROLES={
      ['Tie a ribbon for good luck','Your little ribbon flutters over the path like a cheerful promise.'],
      ['Hang a star over the walkway','The small golden star will welcome the festival’s first visitor.']]}
 };
-const HT=root.HearthTown||{deep:v=>v,o:v=>v,p:a=>a,x:v=>v,y:v=>v,shift(){}};HT.deep(ROLES);
+const HT=root.HearthTown||{deep:v=>v,o:v=>v,p:a=>a,pp:(x,y)=>[x,y],xy:(x,y)=>({x,y}),shift(){}};HT.deep(ROLES);
 const IDS=Object.keys(ROLES);
 const CHOICES=3;
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
@@ -210,7 +210,7 @@ function setup(api){
   const entries=rec.filter(x=>currentCycle(x.day)===c).slice(-4);
   // Persistent, restrained hand-painted festival touches earned by helping neighbors.
   for(let i=0;i<entries.length;i++){
-   const e=entries[i],p=ROLES[e.id],x=HT.x(552)+i*44,y=HT.y(578);
+   const e=entries[i],p=ROLES[e.id],[bx,by]=HT.pp(552,578),x=bx+i*44,y=by;
    g.save();g.translate(x,y);
    g.strokeStyle='#896955';g.lineWidth=2;g.beginPath();g.moveTo(0,-18);g.lineTo(0,-1);g.stroke();
    g.fillStyle=['#e5a1b4','#f6d188','#8fc7aa'][e.choice];g.beginPath();g.moveTo(-13,0);g.lineTo(13,0);g.lineTo(0,18);g.fill();

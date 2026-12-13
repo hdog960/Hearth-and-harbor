@@ -39,12 +39,13 @@ test('service worker precaches the exact ?v= URLs and falls back ignoring ?v= of
 });
 
 test('Pip\'s morning meadow spot no longer stands on the Meadow Net stand',()=>{
- const stand=game.match(/put\('bugstand',(\d+),(\d+)/);
- assert.ok(stand,'Meadow Net stand exists');
- const sx=+stand[1],sy=+stand[2];
+ // v4.9: the stand is placed from Maplewood's layout and Pip's spot is carried across with it
+ const env={window:{}};require('node:vm').runInNewContext(read('town-space-v47.js'),env);const HT=env.window.HearthTown;
+ assert.ok(game.includes("put('bugstand',L.bugstand.x,L.bugstand.y"),'Meadow Net stand exists');
+ const sx=HT.LAYOUT.bugstand.x,sy=HT.LAYOUT.bugstand.y;
  const m=read('pip-routines-v273.js').match(/\{start:360,x:(\d+),y:(\d+),title:'Clover meadow play'/);
  assert.ok(m,'morning town spot exists');
- const x=+m[1],y=+m[2];
+ const [x,y]=HT.p([+m[1],+m[2]]);
  // The board spans ~60px either side; its "Meadow Net" name plate sits ~125px above the base.
  // Pip's feet must be beside it, in front of it, or above the name plate (the old 680,896 stood on the board).
  assert.ok(Math.abs(x-sx)>=80||y>sy+20||y<sy-140,`Pip at ${x},${y} is clear of the stand at ${sx},${sy}`);

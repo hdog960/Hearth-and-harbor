@@ -184,7 +184,7 @@ test('real game world taps, responsive PWA and old saves use the new milestone',
  assert.match(game,/youngNeighbors\.hitClub\(wx,wy\)/);
  assert.match(game,/youngNeighbors\.drawClub\(ctx,tick\)/);
  assert.match(game,/youngNeighbors\.inspectClub\(\)/);
- assert.ok(/wren\-neighbor\-v295\.js\?v=(2\.9\.8|4\.7)/.test(html));
+ assert.ok(/wren\-neighbor\-v295\.js\?v=(2\.9\.8|4\.[0-9])/.test(html));
  assert.ok(/game\.js\?v=[34]\.\d/.test(html));
  assert.match(sw,/hearth-harbor-v300-chosen-generations/);
  const w=read('wren-neighbor-v295.js');

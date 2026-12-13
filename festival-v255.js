@@ -1,7 +1,7 @@
 /* Hearth & Harbor v2.5.5 — Festival Days.
    Four original, distinct, touch-first village activities. No external assets. */
 (function(root){'use strict';
-const HT=root.HearthTown||{deep:v=>v,o:v=>v,p:a=>a,x:v=>v,y:v=>v,shift(){}};
+const HT=root.HearthTown||{deep:v=>v,o:v=>v,p:a=>a,pp:(x,y)=>[x,y],xy:(x,y)=>({x,y}),shift(){}};
 const THEMES=[
  {name:'Petal Parade',subtitle:'The village gathers to weave crowns of spring flowers.',icon:'🌷',host:['mabel','bea'],words:['Mabel has brought armfuls of flowers.','Bea paints the brightest petals she can find.'],colors:['#ed8fbe','#f8cd6c','#9cabe7','#8bd4b2'],symbols:['🌸','🌼','🪻','🌿']},
  {name:'Lantern Tide',subtitle:'Make a little wish and send a lantern over the summer harbor.',icon:'🏮',host:['finn','jun'],words:['Finn is watching the lanterns skim the water.','Jun has a wish written on a tiny scrap of paper.'],colors:['#ffcd77','#eea0a1','#9accd0','#d5b2f0'],symbols:['✨','🏮','🌟','💫']},
@@ -169,7 +169,7 @@ function setup(api){
  }
  function drawTown(g,{season=0,day=1,tick=0}={}){
   if(!active(day))return;
-  const theme=THEMES[season];g.save();g.translate(HT.x(605),HT.y(612));
+  const theme=THEMES[season];g.save();g.translate(...HT.pp(605,612));
   // Festive cobbles, seasonal pennants, and warm lights around the open plaza.
   g.strokeStyle='#fff3d1';g.lineWidth=5;g.beginPath();g.arc(0,22,124,Math.PI,0);g.stroke();
   for(let i=0;i<14;i++){const a=Math.PI+i*Math.PI/13,x=Math.cos(a)*123,y=22+Math.sin(a)*123;

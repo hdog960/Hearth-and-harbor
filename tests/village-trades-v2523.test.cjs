@@ -195,7 +195,7 @@ test('the physical village noticeboard is illustrated without external images or
 test('all three services connect to actual in-world affordances and game action routes',()=>{
  const game=read('game.js');
  for(const term of ['HearthVillageTrades.clean(raw.villageTrades)','HearthVillageTrades.setup({',
-  "put('tradeboard',479,957", "if(type==='tradeboard')", "if(action==='trade-board')return trades.board()",
+  "put('tradeboard',L.tradeboard.x,L.tradeboard.y", "if(type==='tradeboard')", "if(action==='trade-board')return trades.board()",
   "if(action.startsWith('trade-'))return trades.handle(action,id)", "trades.station('oliver')","trades.station('rosie')",
   "act:'trade-board'"]){
   assert.ok(game.includes(term),term);

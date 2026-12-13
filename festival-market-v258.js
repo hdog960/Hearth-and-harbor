@@ -7,7 +7,7 @@ const STALLS=[
  {id:'treats',name:'Festival Treats',host:'Oliver & Rosie',x:866,y:866,walkX:895,walkY:922}
 ];
 // v4.7: Maplewood spread out
-const HT=root.HearthTown||{deep:v=>v,o:v=>v,p:a=>a,x:v=>v,y:v=>v,shift(){}};HT.deep(STALLS);
+const HT=root.HearthTown||{deep:v=>v,o:v=>v,p:a=>a,pp:(x,y)=>[x,y],xy:(x,y)=>({x,y}),shift(){}};HT.deep(STALLS);
 const SEASONS=[
  {name:'Spring',craft:'Blossom Banner',treat:'Pink-berry blossom tea',flower:'🌸',colors:['#f3a5c8','#e9c66e','#80b5a1','#d9b0e9'],note:'Soft pink petals dance above the stalls.'},
  {name:'Summer',craft:'Sunshine Pennant',treat:'Golden honey lemonade',flower:'🌞',colors:['#efb75d','#8ebfd9','#e58d80','#9dbe78'],note:'The warm air smells of peaches and toasted sugar.'},

@@ -9,22 +9,29 @@ test('the village stretch loads before every other script and is cached offline'
  assert.ok(read('sw.js').includes("'./town-space-v47.js'"));
 });
 
-test('positions stretch once; sizes, costs and small numbers are left alone',()=>{
- const HT=load();assert.ok(HT.S>1.2&&HT.S<1.8);
- const t={a:{x:100,y:200,walkX:110,walkY:240,cost:[30,45]},where:[300,400],list:[{start:600,x:500,y:500}]};
+test('old village spots move with the landmark they were near; small numbers are left alone',()=>{
+ const HT=load();
+ assert.deepEqual([...HT.p([385,470])],[HT.LAYOUT.cottage.x,HT.LAYOUT.cottage.y],'a landmark lands exactly on its new spot');
+ const near=HT.p([395,480]);assert.ok(Math.abs(near[0]-(HT.LAYOUT.cottage.x+10))<6&&Math.abs(near[1]-(HT.LAYOUT.cottage.y+10))<6,'a spot beside the cottage stays beside it');
+ const t={a:{x:925,y:455,walkX:935,walkY:495,cost:[30,45]},where:[940,1250],list:[{start:600,x:940,y:1250}]};
  HT.deep(t);HT.deep(t);
- assert.deepEqual([t.a.x,t.a.y,t.a.walkX,t.a.walkY],[100,200,110,240].map(v=>Math.round(v*HT.S)));
- assert.deepEqual(JSON.parse(JSON.stringify(t.a.cost)),[30,45]);assert.deepEqual(JSON.parse(JSON.stringify(t.where)),[300,400].map(v=>Math.round(v*HT.S)));
- assert.equal(t.list[0].start,600,'non-position numbers stay put');
+ assert.deepEqual([t.a.x,t.a.y],[HT.LAYOUT.cafe.x,HT.LAYOUT.cafe.y]);assert.deepEqual(JSON.parse(JSON.stringify(t.a.cost)),[30,45]);
+ assert.deepEqual(JSON.parse(JSON.stringify(t.where)),[HT.POND.x,HT.POND.y]);assert.equal(t.list[0].start,600,'non-position numbers stay put');
 });
 
-test('the village data, ground, walking and camera all use the stretched layout',()=>{
+test('every building has a footpath from its front door down to a lane, and no road runs behind a building',()=>{
+ const HT=load(),L=HT.LAYOUT,doors=[L.cottage,L.cafe,L.library,L.townhall,L.museum,...L.res];
+ for(const d of doors)assert.ok(HT.roadDist(d.x,d.y+30)<0,'a path starts at the door at '+d.x+','+d.y);
+ for(const d of doors)for(let x=d.x-90;x<=d.x+90;x+=30)for(let y=d.y-180;y<=d.y-20;y+=20)assert.ok(HT.roadDist(x,y)>0,'no road under the building at '+d.x+','+d.y+' ('+x+','+y+')');
+});
+
+test('the village data, ground, walking and camera all use the new layout',()=>{
  const game=read('game.js'),art=read('pixel-art-v32.js');
  assert.ok(game.includes('HT.deep(NATURE_SPOTS);HT.deep(COMMUNITY_EVENTS);HT.deep(VISIT_PLACES);HT.deep(COUPLE_RITUAL_PLACES);HT.deep(WEDDING_VENUES);HT.deep(DATE_PLACES);HT.deep(VILLAGER_ROUTINES);HT.deep(RESIDENCES);'));
- assert.ok(game.includes("for(const o of objects)if(o.type!=='residence')HT.o(o,['x','y']);"),'buildings move, residences are not stretched twice');
+ assert.ok(game.includes("[L.cottage,L.cafe,L.library,L.townhall].forEach((p,type)=>put('house',p.x,p.y,"),'buildings are placed from the layout');
  assert.ok(game.includes("if(o.type==='pond'&&((x-HT.POND.x)/HT.POND.rx)**2+((y-HT.POND.y)/HT.POND.ry)**2<1)return false;"));
  assert.ok(game.includes("if(scene==='town'){const hw=W/2/worldScale"),'the camera stays on the painted village');
- assert.ok(art.includes('row[0]=row[0].map(HT.p)')&&art.includes('const pond=((x-TPOND.x)/TPOND.rx)**2'));
+ assert.ok(art.includes('for(const [pts,w] of HT.ROADS)PATHS.push(')&&art.includes('const pond=((x-TPOND.x)/TPOND.rx)**2'));
  for(const f of ['stewardship-v257.js','festival-market-v258.js','memory-walk-v26.js','neighbor-scenes-v2510.js','village-life-v259.js','pip-routines-v273.js','wren-neighbor-v295.js','pip-world-keepsakes-v285.js','pip-guest-echoes-v290.js'])assert.ok(read(f).includes('HT.deep('),f+' moves its village spots');
 });
 

@@ -24,7 +24,7 @@ const STOPS={
  mabel:{x:738,y:561},rosie:{x:565,y:801},oliver:{x:970,y:625},
  jun:{x:500,y:1010},bea:{x:835,y:823},finn:{x:985,y:1205}
 };
-const HT=root.HearthTown||{deep:v=>v,o:v=>v,p:a=>a,x:v=>v,y:v=>v,shift(){}};HT.deep(STOPS);
+const HT=root.HearthTown||{deep:v=>v,o:v=>v,p:a=>a,pp:(x,y)=>[x,y],xy:(x,y)=>({x,y}),shift(){}};HT.deep(STOPS);
 const THOUGHTS={
  mabel:['I still remember the flowers we imagined by your cottage window.','Pip gave our little garden a new way to welcome people.'],
  rosie:['I keep a little place ready for a new face at the market.','Pip reminded me to thank the people who make a day special.'],
