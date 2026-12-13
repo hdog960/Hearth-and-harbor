@@ -6,6 +6,7 @@
  */
 (function(root){'use strict';
 const CHILD={id:'pip',name:'Pip',stage:'Child',skin:'#d69e7c',hair:'#58424c',outfit:'#eab16e',kind:'overalls',style:3,x:790,y:898,emoji:'🌱'};
+if(root.HearthTown)root.HearthTown.o(CHILD,['x','y']);
 const ACTIONS={
  story:{name:'The Cloud-Boat Story',icon:'📚',need:'curiosity',steps:[
   {say:'Pip opens a storybook. Where should the cloud-boat sail?',answers:[['Over the berry fields','A cloud-boat discovers a sea of strawberry flowers.'],['Past the moonlit hill','The clouds leave a trail of silver stars.']]},

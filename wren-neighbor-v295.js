@@ -57,6 +57,7 @@ const ROUTINE=[
  {start:900,x:830,y:1070,label:'Meadow leaf discoveries',icon:'🍀',kind:'nature'},
  {start:1030,x:620,y:1000,label:'Heading toward the village path',icon:'🪶',kind:'story'}
 ];
+const HT=root.HearthTown||{deep:v=>v,o:v=>v,p:a=>a,x:v=>v,y:v=>v,shift(){}};HT.deep(ROUTINE);
 const OFFSETS=[[75,48],[-76,44],[68,-53],[-68,-53]];
 const dayOK=n=>Number.isInteger(n)&&n>=1&&n<=9999;
 const finite=Number.isFinite,obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
@@ -169,7 +170,7 @@ function setup(api){
  }
  function clubRows(){return clean(state().youngResidents?.wren).club.chapters.filter(r=>r.day<=day())}
  function clubSite(){
-  if(siteCache===undefined)siteCache=safeAt({x:865,y:994},82);
+  if(siteCache===undefined)siteCache=safeAt({x:HT.x(865),y:HT.y(994)},82);
   return siteCache;
  }
  function clubNext(){

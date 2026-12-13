@@ -114,9 +114,12 @@ const SEASONS=[
 ];
 const PATHS=[[[[600,210],[600,340],[606,520],[610,660],[610,850],[660,1000],[745,1140],[840,1240]],100],[[[200,677],[380,681],[595,685],[820,676],[1040,660],[1320,662]],92],[[[406,440],[424,540],[470,640]],74],[[[915,455],[902,535],[812,641]],74],[[[381,1030],[460,914],[570,815]],71],[[[1044,950],[953,867],[834,739]],72],[[[1080,790],[1190,850],[1314,872]],54],[[[1040,660],[1190,563],[1325,445]],49],[[[1070,980],[1172,1079],[1300,1110]],48],[[[380,1080],[305,1180],[218,1293]],49]];
 function segDist(px,py,ax,ay,bx,by){const vx=bx-ax,vy=by-ay,t=Math.max(0,Math.min(1,((px-ax)*vx+(py-ay)*vy)/(vx*vx+vy*vy)));return Math.hypot(px-ax-vx*t,py-ay-vy*t)}
+// v4.7: Maplewood spread out. Road shapes move with the village; roads widen a touch, not by the full stretch.
+const HT=window.HearthTown;if(HT)for(const row of PATHS){row[0]=row[0].map(HT.p);row[1]=Math.round(row[1]*1.1)}
 const SEGS=[];for(const [pts,w] of PATHS)for(let i=0;i<pts.length-1;i++){const [ax,ay]=pts[i],[bx,by]=pts[i+1],h=w/2+2;SEGS.push({ax,ay,bx,by,h:w/2,x0:Math.min(ax,bx)-h,x1:Math.max(ax,bx)+h,y0:Math.min(ay,by)-h,y1:Math.max(ay,by)+h})}
 function pathDepth(x,y){let best=-1e9;for(const s of SEGS){if(x<s.x0||x>s.x1||y<s.y0||y>s.y1)continue;const d=s.h-segDist(x,y,s.ax,s.ay,s.bx,s.by);if(d>best)best=d}return best}
-const GX0=-150,GY0=-150,GW=600,GH=600;
+const GX0=-150,GY0=-150,GW=HT?820:600,GH=HT?820:600;
+const TPOND=HT?HT.POND:{x:940,y:1249,rx:151,ry:89},TGARD=HT?HT.GARDEN:{x:683,y:326},TPLAZA=HT?{x:HT.x(604),y:HT.y(646),rx:154,ry:114}:{x:604,y:646,rx:128,ry:95};
 const groundCache={};
 function townGround(season){
  if(groundCache[season])return groundCache[season];
@@ -126,10 +129,10 @@ function townGround(season){
  const type=new Uint8Array(GW*GH); // 0 grass 1 path 2 plaza 3 water 4 shore 5 garden
  for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){
   const x=GX0+(i+.5)*ART,y=GY0+(j+.5)*ART;let t=0;
-  const pond=((x-940)/151)**2+((y-1249)/89)**2;
+  const pond=((x-TPOND.x)/TPOND.rx)**2+((y-TPOND.y)/TPOND.ry)**2;
   if(pond<1)t=pond<.84?3:4;
-  else if(x>667&&x<862&&y>307&&y<451)t=5;
-  else if(((x-604)/128)**2+((y-646)/95)**2<1)t=2;
+  else if(x>TGARD.x-16&&x<TGARD.x+179&&y>TGARD.y-19&&y<TGARD.y+125)t=5;
+  else if(((x-TPLAZA.x)/TPLAZA.rx)**2+((y-TPLAZA.y)/TPLAZA.ry)**2<1)t=2;
   else if(pathDepth(x,y)>0)t=1;
   type[j*GW+i]=t;
  }
@@ -164,7 +167,7 @@ function townGround(season){
    if(edge)col=pc[1];
    if(at(i,j+1)===0&&t===1&&!edge)col=pc[2];
   }else if(t===3){
-   const dd=((GX0+(i+.5)*ART-940)/151)**2+((GY0+(j+.5)*ART-1249)/89)**2;
+   const dd=((GX0+(i+.5)*ART-TPOND.x)/TPOND.rx)**2+((GY0+(j+.5)*ART-TPOND.y)/TPOND.ry)**2;
    col=dd>.62?wa[2]:dd>.3?wa[1]:wa[0];
    if((j+Math.floor(i/7))%9===0&&hash2(i>>2,j,6)>.55)col=wa[3];
   }else if(t===4){
@@ -179,10 +182,10 @@ function townGround(season){
  g.putImageData(img,0,0);
  // lily pads and reeds on the pond
  const pad=(x,y)=>{const i=Math.round((x-GX0)/ART),j=Math.round((y-GY0)/ART);g.fillStyle=P.l1;g.fillRect(i-2,j,5,2);g.fillStyle=P.l3;g.fillRect(i-1,j,3,1);g.fillStyle=P.fp;if(hash2(i,j,2)>.6)g.fillRect(i,j-1,1,1)};
- [[870,1225],[905,1275],[985,1215],[1010,1268],[950,1240],[1040,1235]].forEach(([x,y])=>pad(x,y));
+ [[870,1225],[905,1275],[985,1215],[1010,1268],[950,1240],[1040,1235]].forEach(([x,y])=>pad(TPOND.x+(x-940)*1.22,TPOND.y+(y-1249)*1.22));
  groundCache[season]=c;return c;
 }
-const GARDEN_PLOTS=[0,1,2,3].map(i=>({x:683+(i%2)*83,y:326+Math.floor(i/2)*55}));
+const GARDEN_PLOTS=[0,1,2,3].map(i=>({x:TGARD.x+(i%2)*83,y:TGARD.y+Math.floor(i/2)*55}));
 function drawTownGround(g,season,tick,garden){
  if(!ready)return false;
  g.drawImage(townGround(season),GX0,GY0,GW*ART,GH*ART);
@@ -199,7 +202,7 @@ function drawTownGround(g,season,tick,garden){
    g.fillStyle=P.l1;g.fillRect(x,y+3,3,6);g.fillStyle=v===2?[P.fp,P.fy,P.fl][(c+r)%3]:P.l3;g.fillRect(x-3,y-3+(v===2?0:3),9,6);if(v===2){g.fillStyle=P.gold;g.fillRect(x,y,3,3)}}
  });
  // pond sparkle
- const s=Math.floor(tick*1.5)%6;g.fillStyle=P.a4;g.fillRect(snap(890+s*24),snap(1230+(s%2)*30),9,3);g.fillRect(snap(960-s*12),snap(1262),6,3);
+ const s=Math.floor(tick*1.5)%6;g.fillStyle=P.a4;g.fillRect(snap(TPOND.x-60+s*29),snap(TPOND.y-23+(s%2)*36),9,3);g.fillRect(snap(TPOND.x+24-s*15),snap(TPOND.y+16),6,3);
  return true;
 }
 // ------------------------------------------------------------------ cottage room

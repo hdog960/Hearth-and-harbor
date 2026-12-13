@@ -1,6 +1,7 @@
 /* Hearth & Harbor v2.5.6 — Together in Maplewood.
    Resident-led, save-safe festival collaborations with three distinct interactive modes. */
 (function(root){'use strict';
+const HT=root.HearthTown||{deep:v=>v,o:v=>v,p:a=>a,x:v=>v,y:v=>v,shift(){}};
 const PEOPLE={mabel:'Mabel',bea:'Bea',finn:'Finn',jun:'Jun',rosie:'Rosie',oliver:'Oliver'};
 const MOMENTS=[
  {season:0,id:'mabel',mode:'pattern',title:'Weave a Petal Garland',intro:'“We need a garland worthy of the very first spring bloom!” Mabel offers you her basket of petals.',after:'Mabel hangs your garland on the village arch, just where everyone can admire it.',symbol:'🌸',accent:'#df8fb6'},
@@ -176,14 +177,14 @@ function setup(api){
   const h=hosts(),r=state().community||{moments:{},portraits:[]};
   for(let i=0;i<h.length;i++){
    if(!r.moments[cycle(day)+':'+h[i].id])continue;
-   const x=492+i*230,y=578-i*17;
+   const x=HT.x(492+i*230),y=HT.y(578-i*17);
    g.save();g.translate(x,y);g.globalAlpha=.92;
    g.strokeStyle=h[i].accent;g.lineWidth=7;g.beginPath();g.moveTo(-24,-40);g.quadraticCurveTo(0,-29+Math.sin(tick+i)*4,24,-40);g.stroke();
    for(let j=0;j<4;j++){g.fillStyle=palette[(j+i)%3];g.beginPath();g.arc(-20+j*13,-38+Math.sin(j+tick)*3,5,0,Math.PI*2);g.fill();}
    g.restore();
   }
   if(r.portraits.includes(cycle(day))){
-   g.save();g.translate(618,512);
+   g.save();g.translate(HT.x(618),HT.y(512));
    g.fillStyle='#98745b';g.fillRect(-31,-26,62,59);
    g.fillStyle='#f9e8b6';g.fillRect(-25,-20,50,46);
    g.fillStyle='#a8bfa1';g.fillRect(-20,-15,40,34);

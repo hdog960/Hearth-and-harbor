@@ -21,6 +21,7 @@ const ROUTES={
   {start:1080,x:765,y:756,title:'Bedtime wind-down',icon:'💛',prop:'pillow',note:'A calm evening after a busy day'}
  ]
 };
+const HT=root.HearthTown||{deep:v=>v,o:v=>v,p:a=>a,x:v=>v,y:v=>v,shift(){}};HT.deep(ROUTES.town);
 const MASTERIES={
  story:{title:'Storytelling',icon:'📖',ranks:['Curious Listener','Little Storyteller','Dream Weaver','Keeper of Tales']},
  garden:{title:'Nature',icon:'🍃',ranks:['Clover Explorer','Little Naturalist','Meadow Guide','Gentle Gardener']},

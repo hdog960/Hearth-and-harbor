@@ -18,6 +18,7 @@ const SPOTS=[
   icon:'🍰',accent:'#acc9b0',ink:'#729e81',intro:'A table can hold a memory long after the last plate is cleared.',
   reminder:'Finish Rosie’s Orchard Cart and a genuine home or cottage supper.'}
 ];
+const HT=root.HearthTown||{deep:v=>v,o:v=>v,p:a=>a,x:v=>v,y:v=>v,shift(){}};HT.deep(SPOTS);
 const HOMES=['player','h0','h1','h2','h3','h4','h5'];
 const DAY_MAX=9999;
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
@@ -204,7 +205,7 @@ function setup(api){
   if(total()===3){
    // Story Tree appears once all three physically installed exhibits exist.
    const t=Number.isFinite(tick)?tick:0;
-   g.save();g.translate(881,1150);
+   g.save();g.translate(HT.x(881),HT.y(1150));
    g.fillStyle='#32554845';g.beginPath();g.ellipse(0,3,69,19,0,0,6.283);g.fill();
    g.fillStyle='#78583f';g.fillRect(-15,-78,30,80);g.fillStyle='#aa7d54';g.fillRect(-7,-74,10,70);
    for(let i=0;i<5;i++){const x=Math.sin(i*2.6)*33,y=-93-i*11;

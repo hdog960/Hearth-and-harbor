@@ -49,18 +49,18 @@ function offer(day,id){
   const order=[0,1,2].map(i=>names[(i+(day%3))%3]);
   return {id,kind:'produce',stock,quantity:2,sequence:order,reward:22,name:'Pack an orchard delivery',
    text:'Rosie is preparing small neighborhood baskets. Bring two '+stock.name.toLowerCase()+' and help arrange her crates.',
-   place:'Rosie’s Little Market',coords:[589,809]};
+   place:'Rosie’s Little Market',coords:(root.HearthTown?root.HearthTown.p([589,809]):[589,809])};
  }
  if(id==='oliver'){
   const bases=[['fold','tie','seal'],['tie','fold','seal'],['fold','seal','tie']];
   return {id,kind:'parcel',sequence:bases[(day+season)%3],reward:25,name:'Wrap a homemade plate',
    text:'Oliver will deliver a dish you really cooked. Wrap one prepared plate with care; its quality improves the tip.',
-   place:'Honeybun Café',coords:[1048,528]};
+   place:'Honeybun Café',coords:(root.HearthTown?root.HearthTown.p([1048,528]):[1048,528])};
  }
  const palettes=[['rose','sage','honey'],['sky','honey','rose'],['sage','rose','sky'],['honey','sky','sage']];
  return {id,kind:'art',sequence:palettes[(season+d)%4],cost:6,reward:22,name:'Paint a village welcome card',
   text:'Bea needs hand-painted cards for new visitors. Mix the three seasonal colors in their order.',
-  place:'Bea’s Art Corner',coords:[742,823]};
+  place:'Bea’s Art Corner',coords:(root.HearthTown?root.HearthTown.p([742,823]):[742,823])};
 }
 function intro(type){
  const paths={

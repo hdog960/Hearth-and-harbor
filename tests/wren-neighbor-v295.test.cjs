@@ -292,7 +292,7 @@ test('real family Connections Atlas knows the independent child without allowing
 });
 test('iPhone build loads Wren before save sanitization, routes world touch and uses original art',()=>{
  const game=read('game.js'),html=read('index.html'),sw=read('sw.js'),little=read('little-sprouts-v272.js');
- assert.ok(html.includes('wren-neighbor-v295.js?v=2.9.8'));
+ assert.ok(/wren\-neighbor\-v295\.js\?v=(2\.9\.8|4\.7)/.test(html));
  assert.ok(html.includes('wren-neighbor-v295.css?v=2.9.6'));
  assert.ok(html.indexOf('wren-neighbor-v295.js')<html.indexOf('game.js'));
  assert.ok(/game\.js\?v=[34]\.\d/.test(html));

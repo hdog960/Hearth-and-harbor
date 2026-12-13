@@ -34,6 +34,7 @@ const ROLES={
      ['Tie a ribbon for good luck','Your little ribbon flutters over the path like a cheerful promise.'],
      ['Hang a star over the walkway','The small golden star will welcome the festival’s first visitor.']]}
 };
+const HT=root.HearthTown||{deep:v=>v,o:v=>v,p:a=>a,x:v=>v,y:v=>v,shift(){}};HT.deep(ROLES);
 const IDS=Object.keys(ROLES);
 const CHOICES=3;
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
@@ -99,17 +100,17 @@ function setup(api){
    }else if(hour>=13&&hour<17){
     // Rotate to a second social scene; distinct locations for each resident.
     const second={mabel:[640,880],rosie:[555,805],oliver:[811,816],jun:[739,756],bea:[520,694],finn:[953,1185]};
-    where=second[id];slot='market-pm';doing='visiting neighbors after '+r.verb;
+    where=HT.p(second[id]);slot='market-pm';doing='visiting neighbors after '+r.verb;
    }else if(hour>=17&&hour<19){
     const closing={mabel:[655,747],rosie:[522,740],oliver:[816,777],jun:[746,735],bea:[478,733],finn:[833,729]};
-    where=closing[id];slot='market-evening';doing='enjoying the last festival lanterns';
+    where=HT.p(closing[id]);slot='market-evening';doing='enjoying the last festival lanterns';
    }
   }else if(prep&&hour>=10&&hour<17){
    where=r.prep;slot='prep-'+(hour<13?'early':'late');doing=r.verb+' for tomorrow';
   }else if(r.upgrade&&upgrade(r.upgrade)&&hour>=11&&hour<15){
    where=r.everyday;slot='favorite-place';doing='enjoying a village improvement you helped build';
   }else if(id==='oliver'&&upgrade('cart')&&hour>=12&&hour<15){
-   where=[503,812];slot='orchard-trade';doing='sharing baking ideas with Rosie';
+   where=HT.p([503,812]);slot='orchard-trade';doing='sharing baking ideas with Rosie';
   }
   if(!where)return normal;
   return {h:'village-'+slot+'-'+id,where,doing,icon,mood:'happy',villageRole:true};
@@ -209,7 +210,7 @@ function setup(api){
   const entries=rec.filter(x=>currentCycle(x.day)===c).slice(-4);
   // Persistent, restrained hand-painted festival touches earned by helping neighbors.
   for(let i=0;i<entries.length;i++){
-   const e=entries[i],p=ROLES[e.id],x=552+i*44,y=578;
+   const e=entries[i],p=ROLES[e.id],x=HT.x(552)+i*44,y=HT.y(578);
    g.save();g.translate(x,y);
    g.strokeStyle='#896955';g.lineWidth=2;g.beginPath();g.moveTo(0,-18);g.lineTo(0,-1);g.stroke();
    g.fillStyle=['#e5a1b4','#f6d188','#8fc7aa'][e.choice];g.beginPath();g.moveTo(-13,0);g.lineTo(13,0);g.lineTo(0,18);g.fill();

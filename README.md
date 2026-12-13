@@ -20,6 +20,14 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v4.7: "Room to Breathe"
+
+- **Maplewood is spread out.** The village covers about twice the ground it did. Houses, the café, the library, Town Hall, the museum, the market stall, the plaza, the garden and the lily pond all keep their size; the space between them grows, so the village reads calmer and less busy.
+- The pond is a little larger, the plaza a little roomier, and the roads a touch wider.
+- A soft ring of trees frames the village edges, and the camera stays inside the village.
+- Every neighbour's daily routine, festival stall, town project, meetup spot, Pip's and Wren's wanderings, and the village news moved with the buildings.
+- Neighbours now step around a tree or a corner instead of standing stuck against it.
+
 ## What's new in v4.6: "The Wild Loop"
 
 - **One big Wilds that wraps around the grove.** The three grove signs now open onto different sides of one large horseshoe of wild country. Each trail comes out of the grove on the loop's inner edge: Berry Hollow onto the west woods, Sunbeam Lookout onto the heights, Whispering Brook onto the river valley. You can walk the whole way round, and each "Grove trail" sign takes you back.
