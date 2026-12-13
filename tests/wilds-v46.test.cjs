@@ -26,13 +26,14 @@ test('each grove sign opens onto its own side of the loop, and you go back out t
  w.setEntry('brook');assert.deepEqual(w.S().spawn,w.ENTRY.brook);assert.equal(w.sceneToSite(),'brook');
  w.act('wilds',w.SPOTS.find(s=>s.id==='exitL'));assert.equal(w.sceneToSite(),'lookout');
  assert.ok(game.includes("wilds?.siteToScene(spot.id)?(wilds.setEntry(spot.id),goScene('wilds')):groveActivity(spot.id)"));
- assert.ok(w.ENTRY.berries.x<700&&w.ENTRY.brook.x>1500&&w.ENTRY.lookout.y<700,'left leg, right leg and the heights');
+ const core=load().HearthWilds.SIZE.CORE;assert.ok(w.ENTRY.berries.x<core.x0&&w.ENTRY.berries.y>core.y0&&w.ENTRY.brook.x>core.x1&&w.ENTRY.brook.y>core.y0&&w.ENTRY.lookout.y<core.y0,'the trails come out on the inner edges, right beside the grove');
+ for(const sp of w.SPOTS.filter(s=>s.kind==='exit'))assert.ok(sp.x>=core.x0&&sp.x<=core.x1&&sp.y>=core.y0,'each way back leads into the grove itself');
 });
 
-test('the loop is walkable all the way round, with the grove as solid forest in the middle',()=>{
- const {w}=mk();
- for(const [x,y] of [[330,1700],[380,1200],[400,560],[900,450],[1350,440],[1660,700],[1650,1400],[1620,1160]])assert.ok(w.walkable('wilds',x,y),x+','+y);
- for(const [x,y] of [[1100,1200],[900,900],[1880,800],[1100,200]])assert.ok(!w.walkable('wilds',x,y),'blocked '+x+','+y);
+test('the loop is big, walkable all the way round, with the grove as solid forest in the middle',()=>{
+ const {w,W}=mk();assert.ok(W.HearthWilds.SIZE.W>=3600&&W.HearthWilds.SIZE.H>=3400,'about three times the old area');
+ for(const [x,y] of [[600,3250],[560,2550],[640,1350],[1150,980],[1800,980],[2450,980],[2840,1400],[2800,2270],[2760,3250],[3150,1900],[3380,1900],[3150,630]])assert.ok(w.walkable('wilds',x,y),x+','+y);
+ for(const [x,y] of [[1800,2400],[1400,1700],[3170,1500],[1800,300],[3150,730]])assert.ok(!w.walkable('wilds',x,y),'blocked '+x+','+y);
 });
 
 test('the old favourites are all still out there',()=>{
@@ -53,8 +54,7 @@ test('new: Moss buys finds and sells rare seeds that grow in the garden',()=>{
 
 test('new: three buried-treasure spots a day, a wishing well, a campfire, fireflies and river fishing',()=>{
  const {w,state,log}=mk();
- const digs=w.hit.length&&[...Array(16).keys()];assert.ok(digs);
- const vis=[];for(let x=0;x<2200;x+=20)for(let y=0;y<1900;y+=20){const h=w.hit('wilds',x,y);if(h&&h.kind==='dig'&&!vis.includes(h.id))vis.push(h.id)}
+ const vis=[];for(let x=0;x<3600;x+=20)for(let y=0;y<3400;y+=20){const h=w.hit('wilds',x,y);if(h&&h.kind==='dig'&&!vis.includes(h.id))vis.push(h.id)}
  assert.equal(vis.length,3,'three dig spots today');
  w.act('wilds',{id:vis[0],kind:'dig',x:500,y:500});assert.equal(w.state().digs,1);
  w.act('wilds',w.SPOTS.find(s=>s.kind==='well'));assert.equal(state.coins<=95||state.coins>100,true);assert.ok(w.state().blessing);
@@ -63,7 +63,7 @@ test('new: three buried-treasure spots a day, a wishing well, a campfire, firefl
  w.act('wilds',w.SPOTS.find(s=>s.kind==='fishing'));assert.equal(log.pop(),'fish');
  w.act('wilds',w.SPOTS.find(s=>s.kind==='easel'));assert.equal(log.pop(),'postcard');
  assert.equal(w.lamps().filter(l=>l.type==='firefly').length,0,'no fireflies by day');
- state.minute=1300;assert.equal(w.lamps().filter(l=>l.type==='firefly').length,10,'fireflies come out at night');
+ state.minute=1300;assert.equal(w.lamps().filter(l=>l.type==='firefly').length,16,'fireflies come out at night');
  assert.ok(read('pixel-art-v32.js').includes("if(o.type==='firefly')"),'and they glow');
  assert.ok(game.includes('wilds?.nextDay();'),'wishes come true the next morning');
 });

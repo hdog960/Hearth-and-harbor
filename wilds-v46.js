@@ -10,54 +10,74 @@
  * Same pixel grid as the village (1 art px = 3 units). Saved as state.wilds (v1 fields kept). */
 (function(root){
 'use strict';
-const A=3,WW=2200,WH=1900;
+const A=3,WW=3600,WH=3400;
 const hash=(a,b=0,c=0)=>{const x=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return x-Math.floor(x)};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const snap=v=>Math.round(v/A)*A;
 function segDist(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy||1;let t=((px-ax)*dx+(py-ay)*dy)/l;t=clamp(t,0,1);return Math.hypot(px-ax-t*dx,py-ay-t*dy)}
 function lineDist(pts,x,y){let d=1e9;for(let i=1;i<pts.length;i++)d=Math.min(d,segDist(x,y,pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1]));return d}
+const fh=(a,b=0,c=0)=>{let h=(Math.imul(a|0,374761393)+Math.imul(b|0,668265263)+Math.imul(c|0,1274126177))|0;h=Math.imul(h^(h>>>13),1103515245);h^=h>>>16;return (h>>>0)/4294967296};
 function vnoise(x,y){const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);
- const a=hash(xi,yi,1),b=hash(xi+1,yi,1),c=hash(xi,yi+1,1),d=hash(xi+1,yi+1,1);return a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy}
+ const a=fh(xi,yi,1),b=fh(xi+1,yi,1),c=fh(xi,yi+1,1),d=fh(xi+1,yi+1,1);return a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy}
 const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 
 // ------------------------------------------------------------------ the map
-const CORE={x0:720,x1:1480,y0:730};          // the grove itself, seen from outside as deep forest
-const VISTA={x0:820,x1:1380,y:290};           // the valley view north of the heights
+// The grove sits in the middle as deep forest. A cliff runs along the whole top edge with the valley
+// and the harbor beyond it. The three trails from the grove come out on the inner edges of the loop.
+const CORE={x0:1300,x1:2300,y0:1500};
+const CLIFF=520,MINY=600;                     // panorama above CLIFF, walkable from MINY
+const POND={x:3150,y:730,rx:150,ry:75};       // the spring the river rises from
 const PATHS=[
- [[[330,1900],[330,1600],[380,1200],[330,850],[400,560],[620,430],[900,450],[1100,470],[1350,440],[1600,470],[1660,700],[1620,1050],[1650,1400],[1620,1900]],46],
- [[[1100,720],[1100,470]],40],[[[1100,470],[1100,330]],36],[[[700,430],[700,330]],30],[[[1500,450],[1500,390]],28],[[[1620,1700],[1720,1720]],26]];
-const RIVER=[[[1880,-60],[1860,300],[1900,620],[1860,950],[1880,1300],[1850,1650],[1870,1980]],78];
-const BRANCH=[[[1880,1150],[1700,1160],[1560,1150],[1440,1170]],34];
-const BRIDGES=[{x0:1580,x1:1680,y0:1100,y1:1210,dir:'v'}];
+ [[[600,3330],[640,2950],[560,2550],[630,2150],[560,1750],[640,1350],[820,1080],[1150,980],[1500,1000],[1800,980],[2100,1000],[2450,980],[2720,1100],[2840,1400],[2760,1750],[2820,2150],[2740,2550],[2800,2950],[2760,3330]],48],
+ [[[1800,1520],[1800,980]],42],[[[1800,980],[1800,640]],38],[[[1560,700],[2040,700]],34],
+ [[[1150,985],[1140,850]],30],[[[2450,985],[2540,830]],28],[[[2720,1100],[2930,850]],28],
+ [[[1300,2700],[590,2700]],42],[[[2300,2650],[2770,2650]],42],
+ [[[2800,1900],[3420,1900]],34],[[[2780,3180],[3030,3180]],30]];
+const TRAILS=[[[1800,1500],[1800,1660]],[[1300,2700],[1450,2700]],[[2300,2650],[2150,2650]]];   // into the trees, back to the grove
+const RIVER=[[[3150,790],[3130,1100],[3190,1500],[3150,1900],[3210,2300],[3170,2700],[3200,3100],[3180,3480]],70];
+const BRANCH=[[[3190,2240],[2950,2260],[2600,2280],[2250,2290]],34];
+const BRIDGES=[{x0:2745,x1:2850,y0:2195,y1:2350,dir:'v'},{x0:3050,x1:3255,y0:1858,y1:1942,dir:'h'}];
+const riverX=y=>{const p=RIVER[0];for(let i=1;i<p.length;i++)if(y<=p[i][1]){const t=(y-p[i-1][1])/(p[i][1]-p[i-1][1]);return p[i-1][0]+(p[i][0]-p[i-1][0])*clamp(t,0,1)}return p[p.length-1][0]};
 const BERRY_KIND=[{name:'strawberries',c:['#dc5d58','#f08b84']},{name:'blueberries',c:['#4a6fb8','#77a4de']},{name:'blackberries',c:['#3d3056','#7f679e']},{name:'frost berries',c:['#b9e0e6','#ffffff']}];
 const SPOTS=[
- // the west woods
- ...[[200,1500],[500,1420],[200,1240],[540,1150],[170,980],[520,920],[230,760],[560,660]].map(([x,y],i)=>({id:'b'+i,kind:'bush',x,y})),
- {id:'herb1',kind:'herb',x:480,y:1660},{id:'herb2',kind:'herb',x:150,y:1370},{id:'honey',kind:'honey',x:620,y:1290},{id:'fairy',kind:'fairy',x:250,y:560},
- // the heights
- {id:'spy',kind:'spyglass',x:1100,y:330,label:'Spyglass'},{id:'bench',kind:'bench',x:950,y:380},{id:'flowers',kind:'flowers',x:1290,y:400},
- {id:'moss',kind:'moss',x:700,y:330,label:'Moss’s camp'},{id:'fire',kind:'fire',x:790,y:395,label:'Campfire'},{id:'well',kind:'well',x:1500,y:380,label:'Wishing well'},{id:'easel',kind:'easel',x:1200,y:385,label:'Postcard easel'},
- // the river valley
- {id:'skip',kind:'skip',x:1720,y:1000,label:'Skipping rock'},{id:'fish',kind:'fishing',x:1745,y:1730,label:'Quiet bend'},
- {id:'sh1',kind:'shallow',x:1770,y:760},{id:'sh2',kind:'shallow',x:1770,y:1390},{id:'sh3',kind:'shallow',x:1765,y:1560},
- {id:'frog',kind:'critter',x:1830,y:1260,critter:'frog'},{id:'cray',kind:'critter',x:1760,y:1480,critter:'crayfish'},{id:'king',kind:'critter',x:1745,y:600,critter:'kingfisher'},{id:'drag',kind:'critter',x:1520,y:1120,critter:'dragonfly'},
- // the three ways back to the grove trail
- {id:'exitB',kind:'exit',x:330,y:1850,site:'berries',label:'Grove trail'},{id:'exitL',kind:'exit',x:1100,y:700,site:'lookout',label:'Grove trail'},{id:'exitR',kind:'exit',x:1620,y:1850,site:'brook',label:'Grove trail'}];
-const ENTRY={berries:{x:330,y:1760},lookout:{x:1100,y:610},brook:{x:1620,y:1760}};
-const DIGS=[[260,1680],[460,1300],[120,1100],[600,1020],[350,690],[150,420],[520,280],[900,560],[1260,560],[1650,300],[1960,420],[1570,860],[1560,1300],[1700,1600],[440,1500],[1350,320]];
-const FLIES=[[300,1050],[480,1250],[250,700],[880,520],[1230,600],[1420,520],[1580,960],[1560,1500],[420,880],[1000,560]];
-// props, laid out procedurally so the woods feel thick and the edges never end in nothing
+ // the west woods: Berry Hollow
+ ...[[300,3050],[980,3010],[330,2420],[1000,2380],[280,2050],[1010,1900],[320,1700],[960,1620],[1450,1320],[2180,1360],[2500,1780],[2480,3080]].map(([x,y],i)=>({id:'b'+i,kind:'bush',x,y})),
+ {id:'herb1',kind:'herb',x:860,y:2860},{id:'herb2',kind:'herb',x:240,y:2240},{id:'herb3',kind:'herb',x:2560,y:2950},{id:'herb4',kind:'herb',x:950,y:1250},
+ {id:'honey',kind:'honey',x:1060,y:3220},{id:'fairy',kind:'fairy',x:820,y:1740},
+ // the heights along the cliff: Sunbeam Lookout
+ {id:'spy',kind:'spyglass',x:1800,y:640,label:'Spyglass'},{id:'bench',kind:'bench',x:1600,y:690},{id:'easel',kind:'easel',x:2010,y:690,label:'Postcard easel'},
+ {id:'moss',kind:'moss',x:1080,y:770,label:'Moss’s camp'},{id:'fire',kind:'fire',x:1210,y:850,label:'Campfire'},{id:'well',kind:'well',x:2570,y:770,label:'Wishing well'},
+ {id:'flowers',kind:'flowers',x:2250,y:1250},{id:'flower2',kind:'flowers',x:1290,y:1240},{id:'pond',kind:'fishing',x:2965,y:820,label:'Spring pond'},
+ // the river valley: Whispering Brook
+ {id:'skip',kind:'skip',x:3050,y:1650,label:'Skipping rock'},{id:'fish',kind:'fishing',x:3050,y:3180,label:'Quiet bend'},{id:'flower3',kind:'flowers',x:3390,y:1650},
+ {id:'sh1',kind:'shallow',x:3040,y:1350},{id:'sh2',kind:'shallow',x:3090,y:2480},{id:'sh3',kind:'shallow',x:3070,y:2990},
+ {id:'frog',kind:'critter',x:3360,y:2060,critter:'frog'},{id:'cray',kind:'critter',x:3060,y:2780,critter:'crayfish'},{id:'king',kind:'critter',x:3330,y:900,critter:'kingfisher'},{id:'drag',kind:'critter',x:2560,y:2200,critter:'dragonfly'},
+ // the three trails back into the grove, on the inner edges of the loop
+ {id:'exitL',kind:'exit',x:1800,y:1510,site:'lookout',label:'Grove trail',sx:1885,sy:1470,arrow:'↓'},
+ {id:'exitB',kind:'exit',x:1300,y:2700,site:'berries',label:'Grove trail',sx:1240,sy:2625,arrow:'→'},
+ {id:'exitR',kind:'exit',x:2300,y:2650,site:'brook',label:'Grove trail',sx:2360,sy:2575,arrow:'←'}];
+const ENTRY={lookout:{x:1800,y:1420},berries:{x:1190,y:2700},brook:{x:2410,y:2650}};
+const DIGS=[[250,3200],[800,3150],[450,2820],[1150,2550],[200,2600],[850,2150],[440,1950],[1150,1760],[210,1550],[400,1150],[250,760],[700,650],[1380,700],[1250,1100],[1680,1260],[2350,1150],[2160,850],[2800,700],[3420,1000],[3400,2400],[2450,2000],[2960,2120],[2450,2820],[2930,2620]];
+const FLIES=[[400,2900],[900,2600],[300,2200],[800,1960],[1100,1450],[600,1250],[1500,1150],[2000,1200],[2400,1300],[2620,1120],[2500,1950],[2560,2500],[2950,1850],[3380,1500],[2520,3200],[720,3250]];
+const LAMPS=[[690,2950],[500,2250],[700,1500],[900,930],[1560,1060],[2050,1060],[2720,1010],[2900,1450],[2690,2350],[2870,2950],[1720,1430],[1230,2770],[2380,2730]];
+// props, laid out procedurally so the woods feel thick and no edge ends in nothing
+function nearPath(x,y,m){for(const [pts,w] of PATHS)if(lineDist(pts,x,y)<w+m)return true;return false}
 function buildProps(){const P=[],tree=(x,y,k)=>P.push(['tree',x,y,k]);
- for(let y=820;y<WH+60;y+=105){tree(CORE.x0+40,y,(y/105|0)%3);tree(CORE.x1-40,y+50,(y/105|0)%3)}
- for(let x=CORE.x0+40;x<CORE.x1;x+=110)tree(x,CORE.y0+60+(x%3)*14,(x/110|0)%3);
- for(let y=200;y<WH+60;y+=120){tree(70,y,(y/120|0)%3);}
- for(let x=120;x<VISTA.x0-40;x+=120)tree(x,170,(x/120|0)%3);for(let x=VISTA.x1+60;x<1780;x+=120)tree(x,170,(x/120|0)%3);
- for(let y=200;y<WH+60;y+=115)tree(2080,y,(y/115|0)%3);
- for(let i=0;i<28;i++){const x=110+hash(i,2)*(WW-220),y=180+hash(i,5)*(WH-260);if(!(x>CORE.x0-60&&x<CORE.x1+60&&y>CORE.y0-40)&&lineDist(PATHS[0][0],x,y)>80&&lineDist(RIVER[0],x,y)>120)P.push(['flower',x,y,i%5])}
- for(const x of [VISTA.x0+40,VISTA.x0+130,VISTA.x0+220,VISTA.x1-220,VISTA.x1-130,VISTA.x1-40])P.push(['fence',x,VISTA.y+20,0]);
- for(const [x,y] of [[380,1560],[360,1000],[520,470],[1300,470],[1590,760],[1600,1450]])P.push(['lamp',x,y,0]);
+ const gap=(x,y)=>SPOTS.some(s=>s.kind==='exit'&&Math.hypot(x-s.x,y-s.y)<120);
+ for(let x=CORE.x0+45;x<CORE.x1;x+=105)if(!gap(x,CORE.y0+55))tree(x,CORE.y0+55+(x%3)*9,(x/105|0)%3);
+ for(let y=CORE.y0+150;y<WH+40;y+=108){if(!gap(CORE.x0+40,y))tree(CORE.x0+40,y,(y/108|0)%3);if(!gap(CORE.x1-40,y+50))tree(CORE.x1-40,y+50,(y/108|0+1)%3)}
+ for(let y=640;y<WH+40;y+=112){tree(92,y,(y/112|0)%3);tree(WW-92,y+40,(y/112|0+2)%3)}
+ for(let x=180;x<WW-120;x+=118){if(x>CORE.x0-40&&x<CORE.x1+40)continue;if(Math.abs(x-riverX(WH))<130)continue;tree(x,WH-40,(x/118|0)%3)}
+ const ok=(x,y,m)=>!(x>CORE.x0-80&&x<CORE.x1+80&&y>CORE.y0-80)&&!nearPath(x,y,m)&&lineDist(RIVER[0],x,y)>130&&lineDist(BRANCH[0],x,y)>90&&!SPOTS.some(s=>Math.hypot(x-s.x,y-s.y)<120)&&!DIGS.some(d=>Math.hypot(x-d[0],y-d[1])<70)&&Math.hypot((x-POND.x)/1.6,y-POND.y)>180&&!LAMPS.some(l=>Math.hypot(x-l[0],y-l[1])<60);
+ for(let i=0,n=0;i<400&&n<64;i++){const x=180+hash(i,3)*(WW-360),y=720+hash(i,8)*(WH-820);const dense=x<CORE.x0?1:x>CORE.x1?.45:.35;if(hash(i,11)>dense)continue;if(!ok(x,y,70))continue;if(P.some(p=>p[0]==='tree'&&Math.hypot(p[1]-x,p[2]-y)<95))continue;tree(x,y,i%3);n++}
+ for(let i=0;i<70;i++){const x=180+hash(i,2,9)*(WW-360),y=650+hash(i,5,9)*(WH-720);if(ok(x,y,10))P.push(['flower',x,y,i%5])}
+ for(let i=0;i<40;i++){const x=180+hash(i,21)*(WW-360),y=680+hash(i,23)*(WH-760);if(ok(x,y,20))P.push([['rock','log','mush','stump'][i%4],x,y,i])}
+ for(let y=900;y<WH;y+=70){const rx=riverX(y);for(const side of [-1,1])if(hash(y,side)>.45&&!BRIDGES.some(b=>y>b.y0-30&&y<b.y1+30))P.push(['reeds',rx+side*(RIVER[1]+18),y,y])}
+ for(let x=1580;x<=2030;x+=72)if(Math.abs(x-1800)>40)P.push(['fence',x,CLIFF+52,0]);
+ for(const [x,y] of LAMPS)P.push(['lamp',x,y,0]);
  return P}
 const PROPS=buildProps();
+const BLOCK={tree:34,fence:30,lamp:12,stump:16,rock:14};
 const CRITTERS={frog:{name:'Spotted Frog',icon:'🐸',when:(m,s)=>s<3,note:'Sunning on a lily pad.'},crayfish:{name:'Brook Crayfish',icon:'🦞',when:()=>true,note:'Tucked under a mossy stone.'},
  kingfisher:{name:'Kingfisher',icon:'🐦',when:m=>m>=360&&m<660,note:'A flash of blue, mornings only.'},dragonfly:{name:'Jewel Dragonfly',icon:'🪰',when:(m,s)=>s===1&&m>=600&&m<1080,note:'Summer afternoons over the reeds.'}};
 const STONES=[{id:'pebble',name:'River pebble',icon:'🪨',w:40,price:3},{id:'quartz',name:'Milky quartz',icon:'💎',w:20,price:10},{id:'heart',name:'Heart stone',icon:'💗',w:12,price:18},{id:'jade',name:'River jade',icon:'💚',w:10,price:24},{id:'amber',name:'Amber drop',icon:'🟠',w:8,price:30},{id:'fossil',name:'Tiny fossil',icon:'🐚',w:6,price:40},{id:'star',name:'Star stone',icon:'⭐',w:4,price:60}];
@@ -76,31 +96,57 @@ function clean(raw){
 }
 // ------------------------------------------------------------------ pixel ground (cached per season)
 const groundCache={};
+function boxed(pts,w){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const m=w+16,segs=[];for(const [x,y] of pts){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+ for(let i=1;i<pts.length;i++){const [ax,ay]=pts[i-1],[bx,by]=pts[i];segs.push({ax,ay,bx,by,x0:Math.min(ax,bx)-m,x1:Math.max(ax,bx)+m,y0:Math.min(ay,by)-m,y1:Math.max(ay,by)+m})}
+ return {pts,w,segs,x0:x0-m,y0:y0-m,x1:x1+m,y1:y1+m}}
+// distance to a boxed line, only measuring the segments whose box holds the point (1e9 when none do)
+function bdist(p,x,y){let d=1e9;for(const s of p.segs)if(x>s.x0&&x<s.x1&&y>s.y0&&y<s.y1)d=Math.min(d,segDist(x,y,s.ax,s.ay,s.bx,s.by));return d}
 function ground(season){
  if(groundCache[season])return groundCache[season];
  const HP=root.HearthPixel,P=HP.P,SE=HP.SEASONS[season%4],G=SE.g.map(rgb);
  const w=Math.ceil(WW/A),h=Math.ceil(WH/A),c=document.createElement('canvas');c.width=w;c.height=h;
  const g=c.getContext('2d'),img=g.createImageData(w,h),d=img.data;
- const pc=['p0','p1','p2','p3','p4'].map(k=>rgb(P[k])),wa=['a0','a1','a2','a3','a4'].map(k=>rgb(P[k])),st=['s1','s2','s3'].map(k=>rgb(P[k]));
- const sky=season===3?['#b7c7d9','#d6e2ee','#eef3f8']:['#8cc7e3','#b5def0','#e2f3f6'],hill=season===2?['#8f8a45','#b5a453']:season===3?['#c9d5e2','#e3ebf2']:['#4c8f4d','#7db862'];
- const canopy=season===3?['#9fb3c4','#c9d5e2','#e3ebf2']:season===2?['#6d4a2e','#a05f2c','#c88a3a']:['#1f4536','#2d5a47','#3e7a52'];
- for(let j=0;j<h;j++)for(let i=0;i<w;i++){const x=(i+.5)*A,y=(j+.5)*A;let col;
-  const nz=vnoise(i/7,j/7)*.7+vnoise(i/2.5,j/2.5)*.3;col=nz<.3?G[1]:nz<.62?G[2]:nz<.86?G[3]:G[4];
-  if(hash(i,j,3)>.992)col=rgb(SE.dots[(i+j)%3]);
-  const core=x>CORE.x0&&x<CORE.x1&&y>CORE.y0;
-  const edge=Math.min(x,WW-x,WH-y,y);
-  if(core||edge<60){const k=vnoise(i/3,j/3);col=rgb(canopy[k<.35?0:k<.7?1:2])}
-  else if(x>CORE.x0-30&&x<CORE.x1+30&&y>CORE.y0-30)col=G[0];
-  for(const [pts,pw] of PATHS){const dd=lineDist(pts,x,y);if(dd<pw&&!core){col=dd>pw-7?pc[1]:vnoise(i/2,j/2)>.75?pc[2]:pc[3];if(hash(i,j,11)>.97)col=pc[4]}}
-  for(const [pts,ww] of [RIVER,BRANCH]){const dd=lineDist(pts,x,y);if(dd<ww+14&&!(core&&dd>ww))col=dd<ww?(dd>ww-9?wa[2]:((j+(i>>3))%9===0&&hash(i>>2,j,2)>.5?wa[3]:dd<ww*.45?wa[0]:wa[1])):st[hash(i,j,4)>.5?1:2]}
-  for(const b of BRIDGES)if(x>b.x0&&x<b.x1&&y>b.y0&&y<b.y1){col=rgb(Math.floor(y/12)%2?P.w2:P.w3);if(x<b.x0+9||x>b.x1-9)col=rgb(P.w1)}
-  if(x>VISTA.x0&&x<VISTA.x1&&y<VISTA.y){const t=y/VISTA.y;col=rgb(t<.3?sky[0]:t<.55?sky[1]:sky[2]);
-   const ridge=135+Math.sin(x/90)*20+Math.sin(x/37)*8;if(y>ridge)col=rgb(hill[0]);const near=205+Math.sin(x/70+2)*14;if(y>near)col=rgb(hill[1]);
-   {const cell=Math.floor(x/48),cx=cell*48+24,base=near+30;if(hash(cell,3)>.45&&Math.abs(x-cx)<15&&y<base){const roofTop=base-30,eave=base-15;if(y>=eave)col=rgb(Math.abs(x-cx)<4&&y>base-9?P.w1:P.c2);else if(y>=roofTop+Math.abs(x-cx))col=rgb(cell%2?P.r2:P.t2)}}
-   if(y>40&&y<66&&Math.floor((x+season*40)/120)%3===0&&Math.abs((x%120)-60)<36-Math.abs(y-53))col=[255,255,255];
-   if(y>VISTA.y-18)col=rgb(P.w1)}
+ const pc=['p0','p1','p2','p3','p4'].map(k=>rgb(P[k])),wa=['a0','a1','a2','a3','a4'].map(k=>rgb(P[k])),st=['s1','s2','s3','s4'].map(k=>rgb(P[k]));
+ const winter=season===3,autumn=season===2;
+ const sky=(winter?['#a9bccf','#c4d3e1','#dfe8f0']:['#7fbfe0','#a6d6ee','#cdeaf5']).map(rgb),sea=(winter?['#7b9cb3','#9fbccd']:['#4f93b8','#79b6d2']).map(rgb);
+ const far=rgb(winter?'#b4c2d2':'#86a7bd'),hill1=rgb(winter?'#c9d5e2':autumn?'#9a8a48':'#4f9150'),hill2=rgb(winter?'#e3ebf2':autumn?'#bca457':'#79b562'),hill1b=rgb(winter?'#bccad8':autumn?'#8a7a3e':'#478548'),hill2b=rgb(winter?'#d8e2ec':autumn?'#c9b264':'#86bf6a');
+ const canopy=(winter?['#9fb3c4','#c9d5e2','#e3ebf2']:autumn?['#6d4a2e','#a05f2c','#c88a3a']:['#1f4536','#2d5a47','#3e7a52']).map(rgb);
+ const paths=PATHS.map(([p,ww])=>boxed(p,ww)),waters=[boxed(...RIVER),boxed(...BRANCH)],trails=TRAILS.map(p=>boxed(p,40));
+ const cot=[P.r2,P.t2,P.c2,P.fb].map(rgb),wood=rgb(P.w1),wall=rgb(P.c3);
+ const LIP=new Float32Array(w),RID=new Float32Array(w),H1=new Float32Array(w),H2=new Float32Array(w),TRE=new Float32Array(w),FX=new Float32Array(h);
+ for(let i=0;i<w;i++){const x=(i+.5)*A;LIP[i]=CLIFF-14+Math.sin(x/53)*7+Math.sin(x/19)*4;RID[i]=185+Math.sin(x/140)*18+Math.sin(x/53)*9;H1[i]=290+Math.sin(x/170+1)*22+Math.sin(x/61)*8;H2[i]=370+Math.sin(x/120+3)*18;TRE[i]=LIP[i]-46+Math.sin(x/31)*8+Math.sin(x/11)*5}
+ for(let j=0;j<h;j++)FX[j]=Math.sin((j+.5)*A/40)*30;
+ for(let j=0;j<h;j++){const y=(j+.5)*A;for(let i=0;i<w;i++){const x=(i+.5)*A;let col;
+  const lip=LIP[i];
+  if(y<lip){ // ---- the view from the clifftop
+   const horizon=215,ridge=RID[i],h1=H1[i],h2=H2[i],trees=TRE[i];
+   const t=y/horizon;col=t<.45?sky[0]:t<.78?sky[1]:sky[2];
+   if(y>40&&y<72&&Math.floor((x+season*90)/260)%3===0&&Math.abs((x%260)-130)<70-Math.abs(y-56)*2)col=[255,255,255];
+   if(x>WW*.55&&y>horizon){col=(y+((i>>2)%7))%17<2?sea[1]:sea[0]}         // the harbor, far off to the east
+   if(x<=WW*.55&&y>ridge)col=far;
+   if(y>h1){col=hill1;if(vnoise(i/6,j/3)>.68)col=hill1b;if((i*7+j*3)%97<2&&fh(i>>3,j>>2,5)>.6)col=far}
+   if(y>h2){const f=Math.floor((x+FX[j])/150);col=f%2?hill2:hill2b;if(Math.abs(((x+FX[j])%150))<4)col=hill1;if(fh(i>>1,j>>1,8)>.985)col=rgb(SE.dots[0])}
+   {const cell=Math.floor(x/54),cx=cell*54+27,base=h2+34+Math.sin(cell)*6;            // Maplewood's roofs on the near hills
+    if(cell>18&&cell<52&&hash(cell,3)>.4&&Math.abs(x-cx)<15&&y<base&&y>base-33){const eave=base-15;col=y>=eave?(Math.abs(x-cx)<4&&y>base-9?wood:wall):(y>=base-33+Math.abs(x-cx)*1.1?cot[cell%4]:col)}}
+   if(y>trees){const k=vnoise(i/3,j/2.2);col=canopy[k<.4?0:k<.75?1:2]}            // treetops far below the cliff
+   if(y>lip-12){col=st[y>lip-6?1:2];if(fh(i,j,6)>.8)col=st[0]}                    // the rocky lip
+  }else{
+   const nz=vnoise(i/7,j/7)*.7+vnoise(i/2.5,j/2.5)*.3;col=nz<.3?G[1]:nz<.62?G[2]:nz<.86?G[3]:G[4];
+   if(fh(i,j,3)>.992)col=rgb(SE.dots[(i+j)%3]);
+   if(y<lip+9)col=G[0];
+   const core=x>CORE.x0&&x<CORE.x1&&y>CORE.y0,edge=Math.min(x,WW-x,WH-y);
+   if(core||edge<60){const k=vnoise(i/3,j/3);col=canopy[k<.35?0:k<.7?1:2]}
+   else if(x>CORE.x0-30&&x<CORE.x1+30&&y>CORE.y0-30)col=G[0];
+   if(!core)for(const p of paths){if(x<p.x0||x>p.x1||y<p.y0||y>p.y1)continue;const dd=bdist(p,x,y);if(dd<p.w){col=dd>p.w-7?pc[1]:vnoise(i/2,j/2)>.75?pc[2]:pc[3];if(fh(i,j,11)>.97)col=pc[4]}}
+   for(const p of trails){if(x<p.x0||x>p.x1||y<p.y0||y>p.y1)continue;const dd=bdist(p,x,y);if(dd<p.w){const into=core?Math.min(1,Math.min(Math.abs(x-CORE.x0),Math.abs(x-CORE.x1),Math.abs(y-CORE.y0))/150):0;
+    col=dd>p.w-7?pc[1]:vnoise(i/2,j/2)>.75?pc[2]:pc[3];if(fh(i,j,17)<into*1.15)col=fh(i,j,19)<into?canopy[0]:pc[0]}}
+   const pe=((x-POND.x)/POND.rx)**2+((y-POND.y)/POND.ry)**2;
+   if(pe<1.35)col=pe<1?(pe>.8?wa[2]:pe<.3?wa[0]:((j+(i>>3))%9===0&&fh(i>>2,j,2)>.5?wa[3]:wa[1])):st[fh(i,j,4)>.5?1:2];
+   if(pe>=1)for(const p of waters){if(x<p.x0||x>p.x1||y<p.y0||y>p.y1)continue;const dd=bdist(p,x,y);if(dd<p.w+14&&!(core&&dd>p.w))col=dd<p.w?(dd>p.w-9?wa[2]:((j+(i>>3))%9===0&&fh(i>>2,j,2)>.5?wa[3]:dd<p.w*.45?wa[0]:wa[1])):st[fh(i,j,4)>.5?1:2]}
+   for(const b of BRIDGES)if(x>b.x0&&x<b.x1&&y>b.y0&&y<b.y1){col=rgb((b.dir==='v'?Math.floor(y/12):Math.floor(x/12))%2?P.w2:P.w3);if(b.dir==='v'?(x<b.x0+9||x>b.x1-9):(y<b.y0+9||y>b.y1-9))col=rgb(P.w1)}
+  }
   const k=(j*w+i)*4;d[k]=col[0];d[k+1]=col[1];d[k+2]=col[2];d[k+3]=255;
- }
+ }}
  g.putImageData(img,0,0);groundCache[season]=c;return c;
 }
 
@@ -124,17 +170,22 @@ function setup(api){
  let entry='berries',exitSite='berries';
  const has=sc=>sc==='wilds';
  const S=()=>({name:'Cloverbank Wilds',title:'✦ CLOVERBANK WILDS ✦',prompt:'WALK THE WHOLE LOOP · BERRIES, THE HEIGHTS AND THE RIVER',W:WW,H:WH,spawn:ENTRY[entry]||ENTRY.berries});
- function walkable(sc,x,y){
-  if(x<70||x>WW-70||y<150||y>WH-30)return false;
-  if(x>VISTA.x0-20&&x<VISTA.x1+20&&y<VISTA.y+50)return false;
-  if(x>CORE.x0-10&&x<CORE.x1+10&&y>CORE.y0-12)return false;
-  for(const b of BRIDGES)if(x>b.x0+12&&x<b.x1-12&&y>b.y0-10&&y<b.y1+10)return true;
-  if(lineDist(RIVER[0],x,y)<RIVER[1]+8||lineDist(BRANCH[0],x,y)<BRANCH[1]+8)return false;
-  for(const [type,px,py] of PROPS){const r=type==='tree'?34:type==='fence'?30:type==='lamp'?12:0;if(r&&Math.abs(x-px)<r&&y>py-26&&y<py+10)return false}
-  for(const sp of SPOTS)if((sp.kind==='bush'||sp.kind==='well'||sp.kind==='moss')&&Math.hypot(x-sp.x,(y-sp.y)*1.6)<36)return false;
-  return true;
- }
- const bounds=()=>({minx:70,maxx:WW-70,miny:150,maxy:WH-30});
+ // walkability is baked once into a 12-unit grid, so path-finding over the big map stays quick
+ const CELL=12,GW=Math.ceil(WW/CELL),GH=Math.ceil(WH/CELL);let grid=null;
+ function solid(x,y){
+  if(x<130||x>WW-130||y<MINY||y>WH-45)return true;
+  if(x>CORE.x0-10&&x<CORE.x1+10&&y>CORE.y0-12)return true;
+  for(const b of BRIDGES){if(b.dir==='v'?(x>b.x0+12&&x<b.x1-12&&y>b.y0-12&&y<b.y1+12):(x>b.x0-12&&x<b.x1+12&&y>b.y0+12&&y<b.y1-12))return false}
+  if(((x-POND.x)/(POND.rx+16))**2+((y-POND.y)/(POND.ry+16))**2<1)return true;
+  if(lineDist(RIVER[0],x,y)<RIVER[1]+8||lineDist(BRANCH[0],x,y)<BRANCH[1]+8)return true;
+  return false}
+ function buildGrid(){grid=new Uint8Array(GW*GH);
+  for(let j=0;j<GH;j++)for(let i=0;i<GW;i++)grid[j*GW+i]=solid((i+.5)*CELL,(j+.5)*CELL)?0:1;
+  const stamp=(x0,y0,x1,y1)=>{for(let j=Math.max(0,Math.floor(y0/CELL));j<=Math.min(GH-1,Math.floor(y1/CELL));j++)for(let i=Math.max(0,Math.floor(x0/CELL));i<=Math.min(GW-1,Math.floor(x1/CELL));i++)grid[j*GW+i]=0};
+  for(const [type,px,py] of PROPS){const r=BLOCK[type];if(r)stamp(px-r,py-26,px+r,py+10)}
+  for(const sp of SPOTS)if(sp.kind==='bush'||sp.kind==='well'||sp.kind==='moss'||sp.kind==='honey')stamp(sp.x-(sp.kind==='moss'?70:34),sp.y-24,sp.x+(sp.kind==='moss'?50:34),sp.y+14)}
+ function walkable(sc,x,y){if(!grid)buildGrid();const i=Math.floor(x/CELL),j=Math.floor(y/CELL);return i>=0&&j>=0&&i<GW&&j<GH&&grid[j*GW+i]===1}
+ const bounds=()=>({minx:130,maxx:WW-130,miny:MINY,maxy:WH-45});
  function hit(sc,x,y){let best=null,bd=1e9;for(const sp of allSpots()){if(!visible(sp))continue;const r=sp.kind==='exit'?90:sp.kind==='firefly'?46:sp.kind==='bush'||sp.kind==='moss'?62:56,d=Math.hypot(x-sp.x,y-(sp.y-28));if(d<r&&d<bd){bd=d;best=sp}}return best}
  function approach(sc,sp){for(const [dx,dy] of [[0,50],[0,62],[-60,30],[60,30],[0,-50],[-75,0],[75,0],[-90,40],[90,40]]){const p={x:sp.x+dx,y:sp.y+dy};if(walkable(sc,p.x,p.y))return p}return ENTRY[entry]}
  function enter(sc){const r=W();if(!r.visits.includes('wilds')){r.visits.push('wilds');api.notify('The Cloverbank Wilds wrap all the way around the grove. Explore the whole loop! ✨')}api.save()}
@@ -200,19 +251,35 @@ function setup(api){
  function buySeed(id){const sd=SEEDS.find(x=>x.id===id),s=api.getState();if(!sd)return;if(s.coins<sd.price)return api.notify('Moss chuckles. “Come back with a few more coins.”');api.coins(-sd.price);api.addSeed(id,1);api.save();api.notify('🌱 '+sd.name+'! Plant them from your garden.');moss()}
  function handle(action,id){if(action==='wilds-roast')return roast(id);if(action==='wilds-sell')return sellOne(id);if(action==='wilds-buy')return buySeed(id);if(action==='wilds-moss')return moss()}
  // ---------------- drawing (world units, pixel canvas)
- function drawGround(g,sc,tick){const HP=root.HearthPixel;if(!HP?.ready)return false;g.fillStyle=HP.P.g0;g.fillRect(-400,-400,WW+800,WH+800);
+ function drawGround(g,sc,tick){const HP=root.HearthPixel;if(!HP?.ready)return false;g.fillStyle=HP.P.l1||HP.P.g0;g.fillRect(-400,-400,WW+800,WH+800);
   g.drawImage(ground(season()),0,0,Math.ceil(WW/A)*A,Math.ceil(WH/A)*A);drawWaterLife(g,tick);drawBridges(g);return true}
  function drawWaterLife(g,tick){const P=root.HearthPixel.P;
-  for(const [x,y] of [[1840,1260],[1890,880],[1870,1540],[1640,1160]]){g.fillStyle=P.l2;g.fillRect(snap(x-12),snap(y-3),24,9);g.fillStyle=P.l3;g.fillRect(snap(x-9),snap(y-6),12,6);if(season()<3){g.fillStyle=P.fp;g.fillRect(snap(x+3),snap(y-6),6,6)}}
-  for(let i=0;i<14;i++){const ph=(tick*.5+i*.31)%1,y=(i*137+tick*30)%(WH+100)-50,x=RIVER[0][0][0];g.fillStyle=P.a4;g.globalAlpha=1-ph;g.fillRect(snap(1870+Math.sin(y/80)*20+(i%3-1)*22),snap(y),9,3);g.globalAlpha=1}}
- function drawBridges(g){const P=root.HearthPixel.P;for(const b of BRIDGES){g.fillStyle=P.w0;for(const x of [b.x0+3,b.x1-9]){g.fillRect(x,b.y0,6,b.y1-b.y0);for(let y=b.y0;y<b.y1;y+=36)g.fillRect(x-3,y,12,12)}}}
+  for(const [x,y] of [[3100,780],[3210,700],[3200,1300],[3150,2050],[3230,2600],[2650,2285]]){g.fillStyle=P.l2;g.fillRect(snap(x-12),snap(y-3),24,9);g.fillStyle=P.l3;g.fillRect(snap(x-9),snap(y-6),12,6);if(season()<3){g.fillStyle=P.fp;g.fillRect(snap(x+3),snap(y-6),6,6)}}
+  for(let i=0;i<26;i++){const ph=(tick*.5+i*.31)%1,y=900+(i*137+tick*30)%(WH-900);g.fillStyle=P.a4;g.globalAlpha=1-ph;g.fillRect(snap(riverX(y)+Math.sin(y/80)*16+(i%3-1)*22),snap(y),9,3);g.globalAlpha=1}}
+ function drawBridges(g){const P=root.HearthPixel.P;for(const b of BRIDGES){g.fillStyle=P.w0;
+  if(b.dir==='v')for(const x of [b.x0+3,b.x1-9]){g.fillRect(x,b.y0,6,b.y1-b.y0);for(let y=b.y0;y<b.y1;y+=36)g.fillRect(x-3,y,12,12)}
+  else for(const y of [b.y0+3,b.y1-9]){g.fillRect(b.x0,y,b.x1-b.x0,6);for(let x=b.x0;x<b.x1;x+=36)g.fillRect(x,y-3,12,12)}}}
+ function drawBits(g,type,x,y,k){const P=root.HearthPixel.P;x=snap(x);y=snap(y);
+  if(type==='rock'){g.fillStyle=P.out;g.fillRect(x-18,y-15,36,18);g.fillStyle=P.s2;g.fillRect(x-15,y-12,30,12);g.fillStyle=P.s4;g.fillRect(x-12,y-12,12,3);return}
+  if(type==='log'){g.fillStyle=P.out;g.fillRect(x-30,y-15,60,18);g.fillStyle=P.w1;g.fillRect(x-27,y-12,54,12);g.fillStyle=P.w3;g.fillRect(x+18,y-12,9,12);g.fillStyle=P.l3;g.fillRect(x-18,y-15,12,3);return}
+  if(type==='stump'){g.fillStyle=P.out;g.fillRect(x-18,y-24,36,27);g.fillStyle=P.w1;g.fillRect(x-15,y-18,30,18);g.fillStyle=P.w3;g.fillRect(x-15,y-24,30,6);g.fillStyle=P.w2;g.fillRect(x-6,y-24,12,3);return}
+  if(type==='mush'){for(let i=0;i<3;i++){const mx=x-12+i*12,mh=6+(i%2)*6;g.fillStyle=P.c3;g.fillRect(mx,y-mh,3,mh);g.fillStyle=i%2?P.fr:P.fo;g.fillRect(mx-3,y-mh-6,9,6);g.fillStyle=P.fw;g.fillRect(mx,y-mh-6,3,3)}return}
+  if(type==='reeds'){for(let i=0;i<4;i++){const rx=x-9+i*6,rh=15+((k+i)%3)*6;g.fillStyle=season()===3?P.s3:P.l1;g.fillRect(rx,y-rh,3,rh);if(i%2&&season()<3){g.fillStyle=P.w0;g.fillRect(rx,y-rh-6,3,9)}}return}}
+ const BITS=new Set(['rock','log','stump','mush','reeds']);
  const entities=()=>[...PROPS.map(([type,x,y,kind])=>({prop:true,type,x,y,kind})),...allSpots().filter(sp=>sp.kind!=='exit'&&visible(sp)).map(sp=>({spot:sp,x:sp.x,y:sp.y}))];
- function drawLayer(g,sc,tick,front,py,view){const HP=root.HearthPixel;if(!HP?.ready)return;
-  const list=entities().filter(e=>(front?e.y>py:e.y<=py)&&(!view||Math.abs(e.x-view.x)<view.w&&Math.abs(e.y-view.y)<view.h)).sort((a,b)=>a.y-b.y);
-  for(const e of list){if(e.prop)HP.drawProp(g,{type:e.type,x:e.x,y:e.y,kind:e.kind},season(),tick);else drawSpot(g,e.spot,tick)}
-  if(front)for(const e of SPOTS.filter(s=>s.kind==='exit'))drawExit(g,e)}
- function drawExit(g,e){const P=root.HearthPixel.P;g.fillStyle=P.w1;g.fillRect(snap(e.x-3),snap(e.y-60),6,48);g.fillStyle=P.c3;g.fillRect(snap(e.x-63),snap(e.y-84),126,30);g.fillStyle=P.w1;g.fillRect(snap(e.x-63),snap(e.y-57),126,3);
-  g.fillStyle=P.out;g.font='12px sans-serif';g.textAlign='center';g.fillText('↓ '+e.label.toUpperCase(),e.x,e.y-63);g.textAlign='left'}
+ function viewOf(g){try{const t=g.getTransform(),c=g.canvas,x0=-t.e/t.a,y0=-t.f/t.d;return {x0:x0-160,y0:y0-60,x1:x0+c.width/t.a+160,y1:y0+c.height/t.d+200}}catch(e){return null}}
+ function drawLayer(g,sc,tick,front,py){const HP=root.HearthPixel;if(!HP?.ready)return;const v=viewOf(g);
+  const list=entities().filter(e=>(front?e.y>py:e.y<=py)&&(!v||e.x>v.x0&&e.x<v.x1&&e.y>v.y0&&e.y<v.y1)).sort((a,b)=>a.y-b.y);
+  for(const e of list){if(e.prop){if(BITS.has(e.type))drawBits(g,e.type,e.x,e.y,e.kind);else HP.drawProp(g,{type:e.type,x:e.x,y:e.y,kind:e.kind},season(),tick)}else drawSpot(g,e.spot,tick)}
+  if(front)for(const e of SPOTS.filter(s=>s.kind==='exit'))drawExit(g,e,tick)}
+ function drawExit(g,e,tick){const P=root.HearthPixel.P,x=snap(e.sx),y=snap(e.sy);
+  g.fillStyle=P.out;g.fillRect(x-6,y-66,12,69);g.fillStyle=P.w1;g.fillRect(x-3,y-63,6,63);
+  g.fillStyle=P.out;g.fillRect(x-93,y-102,186,42);g.fillStyle=P.c3;g.fillRect(x-90,y-99,180,36);g.fillStyle=P.w1;g.fillRect(x-90,y-66,180,3);
+  g.fillStyle=P.out;g.font='12px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(e.label.toUpperCase(),x+9,y-81);g.textAlign='left';g.textBaseline='alphabetic';
+  // a little pixel arrow pointing down the trail, into the grove
+  const ax=x-72,ay=y-84,shape=[[0,6],[-3,3],[3,3],[-6,0],[6,0],[0,3],[0,0],[0,-3],[0,-6]],rot={'↓':(u,v)=>[u,v],'→':(u,v)=>[v,u],'←':(u,v)=>[-v,u]}[e.arrow]||((u,v)=>[u,v]);
+  g.fillStyle=P.r2;for(const [u,v] of shape){const [px,py]=rot(u,v);g.fillRect(ax+px,ay+py,3,3)}
+  if(Math.floor(tick*2)%2){g.fillStyle=P.fy;g.fillRect(x+84,y-108,6,6)}}
  function drawSpot(g,sp,tick){const HP=root.HearthPixel,P=HP.P,x=snap(sp.x),y=snap(sp.y),bob=Math.round(Math.sin(tick*3+sp.x))*A;
   switch(sp.kind){
   case 'bush':HP.drawProp(g,{type:'shrub',x,y,kind:sp.x%2},season(),tick);if(!taken(sp.id)){const k=BERRY_KIND[season()];for(let i=0;i<7;i++){const bx=x-27+Math.floor(hash(sp.x,i)*54/A)*A,by=y-48+Math.floor(hash(sp.y,i)*33/A)*A;g.fillStyle=P.out;g.fillRect(bx-3,by-3,12,12);g.fillStyle=k.c[0];g.fillRect(bx,by,6,6);g.fillStyle=k.c[1];g.fillRect(bx,by,3,3)}}return;
@@ -242,7 +309,7 @@ function setup(api){
    g.fillStyle=P.h2;g.fillRect(x-30,y-27,30,27);g.fillStyle=P.w0;g.fillRect(x-24,y-24,18,24);g.fillStyle=P.t2;g.fillRect(x-57,y-21,15,12);
    if(root.HearthPixel.drawCharacter)root.HearthPixel.drawCharacter(g,{id:'moss',skin:'#c58c63',hair:'#d9d2c5',outfit:'#6d8b4e',kind:'overalls',style:1},x+66,y+18,'front',false,'happy',tick);return;
   }}
- function lights(){return [...PROPS.filter(p=>p[0]==='lamp').map(([type,x,y])=>({type,x,y})),...flies().map(f=>({type:'firefly',x:f.x+3,y:f.y-27}))]}
+ function lights(){return [...LAMPS.map(([x,y])=>({type:'lamp',x,y})),...flies().map(f=>({type:'firefly',x:f.x+3,y:f.y-27}))]}
  function siteToScene(site){return ['berries','lookout','brook'].includes(site)?'wilds':null}
  function sceneToSite(){return exitSite}
  function setEntry(site){entry=ENTRY[site]?site:'berries';exitSite=entry}
@@ -251,5 +318,5 @@ function setup(api){
   critters:Object.entries(CRITTERS).map(([id,c])=>({id,...c,seen:r.critters.includes(id)})),animals:root.HearthWildsGames?root.HearthWildsGames.SPECIES.map(a=>({...a,seen:r.seen.includes(a.id)})):[]}}
  return {has,S,walkable,bounds,hit,approach,act,enter,drawGround,drawLayer,lamps:lights,siteToScene,sceneToSite,setEntry,journal,clean,handle,nextDay,state:W,ENTRY,SPOTS};
 }
-root.HearthWilds={setup,clean,STONES,RELICS,SEEDS,CRITTERS,BERRY_KIND,BLESSINGS,SIZE:{W:WW,H:WH}};
+root.HearthWilds={setup,clean,STONES,RELICS,SEEDS,CRITTERS,BERRY_KIND,BLESSINGS,SIZE:{W:WW,H:WH,CORE}};
 })(typeof window!=='undefined'?window:globalThis);

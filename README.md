@@ -22,7 +22,8 @@ Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with
 
 ## What's new in v4.6: "The Wild Loop"
 
-- **One big Wilds that wraps around the grove.** The three grove signs now open onto different sides of one large horseshoe of wild country: Berry Hollow onto the west woods, Sunbeam Lookout onto the heights across the top, Whispering Brook onto the river valley down the east side. You can walk the whole way round, and you leave by the sign you came in through.
+- **One big Wilds that wraps around the grove.** The three grove signs now open onto different sides of one large horseshoe of wild country. Each trail comes out of the grove on the loop's inner edge: Berry Hollow onto the west woods, Sunbeam Lookout onto the heights, Whispering Brook onto the river valley. You can walk the whole way round, and each "Grove trail" sign takes you back.
+- **v4.6.1:** the loop is about three times bigger, and a real clifftop runs along the whole top edge, looking out over the valley, Maplewood's rooftops and the harbor. The river now rises from a spring pond (another fishing spot), and a bridge leads to a quiet east bank.
 - **Moss, the wanderer** camps on the heights (8am–8pm). Moss buys your stones, dug-up relics and firefly jars, and sells rare seeds: **Moonmelon**, **Starberry** and **Sunpetal**. These only grow from seeds in your seed tin.
 - **Buried treasure.** Three dig spots turn up somewhere on the loop each day. They hold coins, old relics for your Wilds Journal, rare seeds or pretty stones.
 - **Wishing well.** Toss in 5 coins once a day for a blessing: crops grow an extra night, double berries, or a little fortune on your doorstep tomorrow.
