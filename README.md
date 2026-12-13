@@ -20,6 +20,13 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v4.8: "Finding the Way"
+
+- **Real path-finding.** Poppy now plans routes on a fine walk map with A* and diagonal steps, and only cuts a corner when the straight line is actually clear. She no longer walks into a tree or lamp halfway and gives up.
+- If something does block her, she slides along it and plans again from where she stands before ever stopping.
+- Tapping deep in the Wilds forest walks her to the nearest open ground.
+- Routes are worked out about 15 times faster, so she sets off straight away.
+
 ## What's new in v4.7: "Room to Breathe"
 
 - **Maplewood is spread out.** The village covers about twice the ground it did. Houses, the café, the library, Town Hall, the museum, the market stall, the plaza, the garden and the lily pond all keep their size; the space between them grows, so the village reads calmer and less busy.

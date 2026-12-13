@@ -2313,42 +2313,61 @@ function nearestWalkable(dest,where=scene,ignoreNpc=false){
  const b=wilds&&wilds.has(where)?wilds.bounds(where):where==='grove'?{minx:330,maxx:860,miny:185,maxy:1380}:where==='museum'?{minx:532,maxx:628,miny:290,maxy:1495}:where!=='town'?{minx:225,maxx:947,miny:270,maxy:1055}:{minx:HT.bounds.minx+10,maxx:HT.bounds.maxx-10,miny:HT.bounds.miny+10,maxy:HT.bounds.maxy-10};
  const point={x:clamp(dest.x,b.minx,b.maxx),y:clamp(dest.y,b.miny,b.maxy)};
  if(isWalkable(point.x,point.y,where,ignoreNpc))return point;
- for(let r=16;r<=250;r+=16)for(let i=0;i<24;i++){
+ const far=wilds&&wilds.has(where)?640:250;// v4.8: the Wilds have wide stretches of solid forest
+ for(let r=16;r<=far;r+=16)for(let i=0;i<24;i++){
   const a=i*Math.PI/12,p={x:clamp(point.x+Math.cos(a)*r,b.minx,b.maxx),y:clamp(point.y+Math.sin(a)*r,b.miny,b.maxy)};
   if(isWalkable(p.x,p.y,where,ignoreNpc))return p;
  }
  return null;
 }
+// v4.8: real path-finding. A fine walk grid (cached per scene), A* with diagonal steps, and smoothing that
+// only cuts a corner when the straight line is checked clear, so Poppy never walks into a tree or lamp mid-route.
+function navBounds(where){return wilds&&wilds.has(where)?wilds.bounds(where):where==='grove'?{minx:330,maxx:860,miny:185,maxy:1380}:where==='museum'?{minx:525,maxx:635,miny:280,maxy:1510}:where!=='town'?{minx:215,maxx:960,miny:260,maxy:1070}:HT.bounds}
+const NAV_CELL=14,navCache=new Map();
+function navKey(where){
+ if(where==='town')return 'town|'+objects.length+'|'+objects.reduce((a,o)=>a+(o.type==='discovery'?0:o.x*3+o.y),0);
+ if(where==='home')return 'home|'+JSON.stringify((state.placed||[]).map(f=>[f.kind,f.x,f.z??f.y]));
+ if(where==='residence')return 'res|'+activeResidence+'|'+JSON.stringify((state.residenceProps?.[activeResidence]||[]).map(f=>[f.kind,f.x,f.y]));
+ return where;
+}
+function navGrid(where){
+ const key=navKey(where);const hit=navCache.get(where);if(hit&&hit.key===key)return hit;
+ const b=navBounds(where),w=Math.floor((b.maxx-b.minx)/NAV_CELL)+1,h=Math.floor((b.maxy-b.miny)/NAV_CELL)+1,g=new Uint8Array(w*h);
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++)g[j*w+i]=isWalkable(b.minx+i*NAV_CELL,b.miny+j*NAV_CELL,where,true)?1:0;
+ const nav={key,g,w,h,b};navCache.set(where,nav);return nav;
+}
+// is the straight walk from a to b clear? (checked every few units against the real collision shapes)
+function lineClear(a,b,where){const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.ceil(d/5);for(let k=1;k<=n;k++){const t=k/n;if(!isWalkable(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,where,true))return false}return true}
 function findPath(start,dest,where=scene){
- const b=wilds&&wilds.has(where)?wilds.bounds(where):where==='grove'?{minx:330,maxx:860,miny:185,maxy:1380}:where==='museum'?{minx:525,maxx:635,miny:280,maxy:1510}:where!=='town'?{minx:215,maxx:960,miny:260,maxy:1070}:HT.bounds;
- const width=Math.floor((b.maxx-b.minx)/NAV_STEP)+1,height=Math.floor((b.maxy-b.miny)/NAV_STEP)+1;
- const idx=(cx,cy)=>cy*width+cx;
- const coord=(x,y)=>({x:b.minx+x*NAV_STEP,y:b.miny+y*NAV_STEP});
- const nearest=(p)=>({x:clamp(Math.round((p.x-b.minx)/NAV_STEP),0,width-1),y:clamp(Math.round((p.y-b.miny)/NAV_STEP),0,height-1)});
- const a=nearest(start),z=nearest(dest),from=idx(a.x,a.y),to=idx(z.x,z.y);
- const pass=(x,y)=>{if(x<0||y<0||x>=width||y>=height)return false;const pt=coord(x,y);return isWalkable(pt.x,pt.y,where,true)};
- const q=[from],came=new Map([[from,-1]]),directions=[[1,0],[-1,0],[0,1],[0,-1]];
- let found=-1,closest=from,minDist=Infinity;
- for(let qi=0;qi<q.length;qi++){
-  const cur=q[qi],cx=cur%width,cy=Math.floor(cur/width),d=Math.abs(cx-z.x)+Math.abs(cy-z.y);
-  if(d<minDist){minDist=d;closest=cur}
-  if(cur===to){found=cur;break}
-  if(q.length>width*height)break;
-  for(const [dx,dy] of directions){const nx=cx+dx,ny=cy+dy,n=idx(nx,ny);if(pass(nx,ny)&&!came.has(n)){came.set(n,cur);q.push(n)}}
- }
- // A nearest reachable node is better than walking through solid scenery.
- let cur=found>=0?found:closest,path=[];
- while(cur!==from&&came.has(cur)){path.push(coord(cur%width,Math.floor(cur/width)));cur=came.get(cur)}
- path.reverse();
- // Remove redundant collinear grid nodes for a smoother and more economical route.
- const simplified=[];
- for(let i=0;i<path.length;i++){
-  const prev=simplified[simplified.length-1],next=path[i+1],p=path[i];
-  if(prev&&next&&((prev.x===p.x&&p.x===next.x)||(prev.y===p.y&&p.y===next.y)))continue;
-  simplified.push(p);
- }
- if(found>=0&&isWalkable(dest.x,dest.y,where,true))simplified.push(dest);
- return simplified;
+ const N=navGrid(where),{g,w,h,b}=N,cell=p=>({i:clamp(Math.round((p.x-b.minx)/NAV_CELL),0,w-1),j:clamp(Math.round((p.y-b.miny)/NAV_CELL),0,h-1)});
+ const pt=k=>({x:b.minx+(k%w)*NAV_CELL,y:b.miny+Math.floor(k/w)*NAV_CELL});
+ const openNear=p=>{const c=cell(p);if(g[c.j*w+c.i])return c.j*w+c.i;let best=-1,bd=1e9;for(let r=1;r<=6&&best<0;r++)for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++){const i=c.i+di,j=c.j+dj;if(i<0||j<0||i>=w||j>=h||!g[j*w+i])continue;const q=pt(j*w+i),d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;best=j*w+i}}return best};
+ const from=openNear(start),to=openNear(dest);if(from<0||to<0)return [];
+ // A*: 8 directions; diagonals only where both sides are open, so routes never squeeze between two obstacles
+ const G=new Float32Array(w*h).fill(Infinity),came=new Int32Array(w*h).fill(-1),closed=new Uint8Array(w*h),heap=[];
+ const tx=to%w,ty=Math.floor(to/w),H=k=>{const dx=Math.abs(k%w-tx),dy=Math.abs(Math.floor(k/w)-ty);return (dx+dy)+(Math.SQRT2-2)*Math.min(dx,dy)};
+ const push=(k,f)=>{heap.push([f,k]);let n=heap.length-1;while(n>0){const p=(n-1)>>1;if(heap[p][0]<=heap[n][0])break;[heap[p],heap[n]]=[heap[n],heap[p]];n=p}};
+ const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let n=0;for(;;){const l=2*n+1,r=l+1;let m=n;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===n)break;[heap[m],heap[n]]=[heap[n],heap[m]];n=m}}return top};
+ G[from]=0;push(from,H(from));let found=-1,closest=from,ch=H(from);
+ const D8=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,Math.SQRT2],[1,-1,Math.SQRT2],[-1,1,Math.SQRT2],[-1,-1,Math.SQRT2]];
+ while(heap.length){const [,k]=pop();if(closed[k])continue;closed[k]=1;if(k===to){found=k;break}
+  const hk=H(k);if(hk<ch){ch=hk;closest=k}
+  const ci=k%w,cj=Math.floor(k/w);
+  for(const [di,dj,c] of D8){const i=ci+di,j=cj+dj;if(i<0||j<0||i>=w||j>=h)continue;const n=j*w+i;if(!g[n]||closed[n])continue;
+   if(di&&dj&&(!g[cj*w+i]||!g[j*w+ci]))continue;
+   const ng=G[k]+c;if(ng<G[n]){G[n]=ng;came[n]=k;push(n,ng+H(n))}}}
+ // unreachable: walk as close as the open ground allows
+ let k=found>=0?found:closest;const cells=[];while(k>=0){cells.push(pt(k));if(k===from)break;k=came[k]}
+ cells.reverse();
+ if(found>=0&&isWalkable(dest.x,dest.y,where,true))cells.push({x:dest.x,y:dest.y});
+ // smooth: from each anchor, jump to the furthest point still reachable in a clear straight line
+ const out=[];let anchor={x:start.x,y:start.y},idx=0;
+ if(cells.length&&!lineClear(anchor,cells[0],where)){out.push(cells[0]);anchor=cells[0];idx=1}
+ const gridClear=(p,q)=>{const d=Math.hypot(q.x-p.x,q.y-p.y),n=Math.ceil(d/6);for(let s=1;s<n;s++){const t=s/n,i=Math.round((p.x+(q.x-p.x)*t-b.minx)/NAV_CELL),j=Math.round((p.y+(q.y-p.y)*t-b.miny)/NAV_CELL);if(i<0||j<0||i>=w||j>=h||!g[j*w+i])return false}return true};
+ while(idx<cells.length){let far=idx;for(let m=cells.length-1;m>idx;m--)if(gridClear(anchor,cells[m])){far=m;break}
+  while(far>idx&&!lineClear(anchor,cells[far],where))far--;// confirm against the real shapes; back off if needed
+  out.push(cells[far]);anchor=cells[far];idx=far+1}
+ return out.filter((p,n)=>n>0||Math.hypot(p.x-start.x,p.y-start.y)>3);
 }
 function goTo(dest,after){
  const safe=nearestWalkable(dest);
@@ -2579,8 +2598,13 @@ function update(dt){tick+=dt;pipPlay?.update(dt);if(speed>0){familyTable.update(
   const point=next.route?.[0]||{x:next.x,y:next.y};let dx=point.x-player.x,dy=point.y-player.y,d=Math.hypot(dx,dy),step=Math.min(d,dt*178);
   if(d>Math.max(step,1)+2){
    const xx=player.x+dx/d*step,yy=player.y+dy/d*step;
-   if(isWalkable(xx,yy,scene,true)){player.x=xx;player.y=yy;player.facing=dy < -25?'back':Math.abs(dx)>Math.abs(dy)*1.1?'side':'front';}
-   else{player.target=null;notify('Something is in the way. Tap another spot!')}
+   const wedged=!isWalkable(player.x,player.y,scene,true);// standing inside scenery (after a scene change): let her step out
+   if(wedged||isWalkable(xx,yy,scene,true)){player.x=xx;player.y=yy;player.facing=dy < -25?'back':Math.abs(dx)>Math.abs(dy)*1.1?'side':'front';next.stuck=0;}
+   else if(isWalkable(xx,player.y,scene,true)&&Math.abs(dx)>1){player.x=xx;player.facing='side'}// v4.8: slide along an edge
+   else if(isWalkable(player.x,yy,scene,true)&&Math.abs(dy)>1){player.y=yy;player.facing=dy<0?'back':'front'}
+   else{next.stuck=(next.stuck||0)+1;// v4.8: plan again from here before giving up
+    const again=next.stuck<=3?findPath(player,{x:next.x,y:next.y}):[];
+    if(again.length)next.route=again;else{player.target=null;notify('Poppy can’t find a way there. Try a spot nearby!')}}
   }else{
    if(isWalkable(point.x,point.y,scene,true)){player.x=point.x;player.y=point.y}
    if(next.route?.length){next.route.shift()}
@@ -3177,7 +3201,7 @@ function menu(){const visiting=scene==='residence';showModal('hub-menu',HUB.page
   {icon:'📤',label:'Export backup',note:'Download a copy of your save',act:'export'},
   {icon:'📥',label:'Import backup',note:'Load a saved copy',act:'import'},
   ...(oldSaveExists()?[{icon:'↩️',label:'Restore my old save',note:'The game from before the v4.0 fresh start',act:'old-save-restore'}]:[])])],
- bottom:`<p><strong>How to play</strong><br>Tap the ground to walk. Tap neighbors, homes, the café, stalls, the garden and the pond to interact. The little card above Poppy’s needs always suggests one next thing to do; tap Go to walk there. The bar at the bottom opens Home, People, Family, Collect and your Journal.</p><p>💚 No accounts, ads or purchases.</p>${showTester()&&window.HearthTester?window.HearthTester.panel(escapeHtml):''}<p class="hub-about" data-act="about-tap">Hearth & Harbor v4.7 · made with care</p>`}))}
+ bottom:`<p><strong>How to play</strong><br>Tap the ground to walk. Tap neighbors, homes, the café, stalls, the garden and the pond to interact. The little card above Poppy’s needs always suggests one next thing to do; tap Go to walk there. The bar at the bottom opens Home, People, Family, Collect and your Journal.</p><p>💚 No accounts, ads or purchases.</p>${showTester()&&window.HearthTester?window.HearthTester.panel(escapeHtml):''}<p class="hub-about" data-act="about-tap">Hearth & Harbor v4.8 · made with care</p>`}))}
 function openHub(kind){const map={'hub-home':()=>scene==='home'?ownDaybook():goScene('home'),'hub-household':householdHub,'hub-people':people,'hub-family':familyHub,'hub-album':albumHub,'hub-collect':collectHub,'hub-journal':journal,'hub-menu':menu};return (map[kind]||menu)()}
 function style(){const pendingName=$('nameInput')?.value;const outfit=['#f18bb0','#8cb2e5','#e8bc65','#83c5ad','#a29be2','#f2a577'],hair=['#453536','#895b47','#d3a76b','#393546','#b67360','#dba66a'],skin=['#f5dbb3','#eeb892','#c88d63','#8e5943','#5f4033'];
  showModal('style',`<h2>🎀 Make Your Own Villager</h2><p>A little pixel person with a style all their own.</p><label>Your name</label><input id="nameInput" class="input" maxlength="18" value="${escapeHtml(pendingName??state.name)}"/><h3>Outfit</h3><div class="swatches">${outfit.map(s=>`<button class="swatch" style="background:${s}" data-act="set-outfit" data-id="${s}"></button>`).join('')}</div><h3>Hair color</h3><div class="swatches">${hair.map(s=>`<button class="swatch" style="background:${s}" data-act="set-hair" data-id="${s}"></button>`).join('')}</div><h3>Haircut</h3><div class="haircuts">${['Bob','Side-part','Tousled','Ponytail','Buns'].map((n,i)=>`<button data-act="set-style" data-id="${i}" aria-pressed="${state.hairStyle===i}" class="haircut ${state.hairStyle===i?'selected':''}">${n}</button>`).join('')}</div><h3>Skin</h3><div class="swatches">${skin.map(s=>`<button class="swatch" style="background:${s}" data-act="set-skin" data-id="${s}"></button>`).join('')}</div>${btn('Save my look 🌷','save-look')}`)}

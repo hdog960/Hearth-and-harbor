@@ -87,6 +87,11 @@ const fail=[];const check=(ok,msg)=>{console.log((ok?'  ✓ ':'  ✗ ')+msg);if(
  for(const [x,y] of [[597,654],[1100,900],[900,1200],[400,1000],[1250,700],[700,420],[300,600]]){await page.evaluate(([x,y])=>{HearthDebug.player.x=x;HearthDebug.player.y=y},[x,y]);await settle(1200)}
  for(const sc of ['home','town','museum','town','grove','wilds','grove','town']){await page.evaluate(sc=>HearthDebug.goScene(sc),sc);await settle(900)}
  check(sceneErrors.length===0,'no scene errors walking the late-game town and scenes'+(sceneErrors.length?': '+[...new Set(sceneErrors)].slice(0,3).join(' | '):''));
+ // v4.8: Poppy reaches wherever she is sent: 60 random spots across the village, from wherever she ends up
+ const nav=await page.evaluate(()=>{const D=HearthDebug;D.goScene('town');let seed=11,ok=0,fail=0;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  for(let k=0;k<60;k++){const dest=D.nearestWalkable({x:120+rnd()*1890,y:270+rnd()*1770},'town',true);if(!dest)continue;D.goTo(dest);for(let i=0;i<2500&&D.player.target;i++)D.step(.046);
+   if(Math.hypot(D.player.x-dest.x,D.player.y-dest.y)<40)ok++;else fail++;D.player.target=null}return {ok,fail}});
+ check(nav.fail===0&&nav.ok>50,'Poppy walks to every spot she is sent in the village ('+JSON.stringify(nav)+')');
  await page.evaluate(()=>HearthDebug.handleAction('tester-restore',''));await settle(500);
  // v4.0: the one-time fresh start moves an old save aside, and the Menu can bring it back.
  const fresh=await page.evaluate(()=>{const s=HearthDebug.state;s.coins=777;s.name='Before';HearthDebug.save();localStorage.removeItem('hearth-harbor-fresh-start-v40');return true});
