@@ -20,6 +20,14 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v5.3: "A Little Music"
+
+- **Relaxing music that writes itself.** There's no recording: a small band plays live in the game, with a soft electric piano, a warm pad, a quiet bass and a melody on top. Melodies come in short phrases that return with small changes, and the band writes new ones every few minutes, so it never loops.
+- **Each season has its own sound.** Spring is a music box in C, summer a plucked guitar in D, autumn the piano in A minor, and winter bells in F. At night it slows down and goes softer and sparser.
+- **Starts on your first tap** (browsers don't allow sound before that), and pauses when you leave the app.
+- **Menu → You → Music** turns it on or off and sets the volume to quiet, medium or full. On iPhone it follows the ring/silent switch.
+- **Time in Maplewood.** The game now counts how long you've played; the Music panel shows it. Older saves are credited about 8 minutes for each day already lived.
+
 ## What's new in v5.2: "Maplewood Grows"
 
 The village itself now gets bigger over the years.

@@ -138,6 +138,9 @@ function cleanSave(raw){
  res.charter=window.HearthCharter&&window.HearthTown?.LOTS?window.HearthCharter.clean(raw.charter,window.HearthTown.allLots().map(l=>l.id)):raw.charter;
  res.growth=window.HearthGrowth&&window.HearthTown?.DISTRICTS?window.HearthGrowth.clean(raw.growth,window.HearthTown.DISTRICTS.map(d=>d.id)):raw.growth;
  res.shops=window.HearthShops?window.HearthShops.clean(raw.shops):raw.shops;
+ res.audio=window.HearthMusic?window.HearthMusic.clean(raw.audio):raw.audio;
+ // v5.3: time spent playing (the Skyport opens after about 20 hours); older saves are credited about 8 minutes a day lived
+ res.playMs=Number.isFinite(+raw.playMs)&&+raw.playMs>=0?Math.min(+raw.playMs,1e10):Math.max(0,((+res.day||1)-1)*8*60000);
  res.fairPicnic=Number.isFinite(+raw.fairPicnic)?Math.max(0,Math.floor(+raw.fairPicnic)):0;
  res.farm=window.HearthFarm?window.HearthFarm.clean(raw.farm):raw.farm;
  res.pipPlay=window.HearthPipPlay?window.HearthPipPlay.clean(raw.pipPlay):raw.pipPlay;
@@ -2766,7 +2769,7 @@ function update(dt){tick+=dt;pipPlay?.update(dt);meadow?.update(dt);if(speed>0){
  uiTimer+=dt;if(uiTimer>.5){uiTimer=0;updateUI();}
 
 }
-function loop(now){if(!last)last=now;const dt=Math.min(.046,(now-last)/1000);last=now;try{update(dt);drawScene()}catch(e){console.error(e);notify('A scene error occurred: '+e.message)}requestAnimationFrame(loop)}
+function loop(now){if(!last)last=now;const dt=Math.min(.046,(now-last)/1000);last=now;if(!document.hidden)state.playMs=(state.playMs||0)+dt*1000;try{update(dt);drawScene()}catch(e){console.error(e);notify('A scene error occurred: '+e.message)}requestAnimationFrame(loop)}
 function closeModal(){if(modal==='community-game'&&typeof community!=='undefined')community.stop();if(modal==='festival-game'&&typeof festival!=='undefined')festival.stop();if(modal==='fishing-game'&&typeof fishingGame!=='undefined')fishingGame.stop();if(modal==='bug-play'&&typeof bugHunt!=='undefined')bugHunt.stop();if(modal==='date-moment'&&dateMoment)abandonDate('You ended the outing. No progress was lost.');if(typeof kitchen!=='undefined'&&kitchen.session&&modal==='cook-step'){kitchen.session=null;kitchen.craft=null;kitchen.pointer=null;notify('Cooking ended. Ingredients were already used.')}modal=null;hubReturn=null;$('modal').classList.add('hidden')}
 function showModal(kind,body){closeTalk();const H=window.HearthHubs;if(H){if(H.isHub(kind))hubReturn=null;else if(H.isHub(modal))hubReturn=modal}modal=kind;$('modalContent').innerHTML=(hubReturn&&H&&!H.isHub(kind)?H.back(hubReturn):'')+body;$('modal').classList.remove('hidden');$('modal').querySelector('.modal-card').scrollTop=0}
 function btn(label,fn){return `<button class="btn" data-act="${fn}">${label}</button>`}
@@ -3343,13 +3346,13 @@ function journal(){const done=questDefs.filter(q=>(state.quests[q.id]||0)>=q.max
   {icon:'🌷',label:'Community Diary',note:'Neighbors make the village',act:'vl-board'}])]}))}
 function menu(){const visiting=scene==='residence';showModal('hub-menu',HUB.page('hub-menu',{title:'Menu',intro:'Your progress saves on this device automatically.',
  sections:[visiting?HUB.section('This home',[{icon:'🧺',label:'Household',note:'Run this home',act:'hub-household'}]):'',
- HUB.section('You',[{icon:'🎀',label:'Your look',note:'Name, outfit and hair',act:'style-open'},{icon:'⭐',label:'Guide tips',note:state.guide?.off?'Off · tap to turn on':'On · tap to turn off',act:'guide-toggle'},{icon:'🧭',label:'Tap log',note:'Copy what your last taps did',act:'tap-log'}]),
+ HUB.section('You',[{icon:'🎀',label:'Your look',note:'Name, outfit and hair',act:'style-open'},{icon:'🎵',label:'Music',note:(state.audio?.music!==false)?'Playing · tap to change':'Off · tap to turn on',act:'music-panel'},{icon:'⭐',label:'Guide tips',note:state.guide?.off?'Off · tap to turn on':'On · tap to turn off',act:'guide-toggle'},{icon:'🧭',label:'Tap log',note:'Copy what your last taps did',act:'tap-log'}]),
  HUB.section('Saves',[
   {icon:'💾',label:'Save now',note:'Saving also happens on its own',act:'save'},
   {icon:'📤',label:'Export backup',note:'Download a copy of your save',act:'export'},
   {icon:'📥',label:'Import backup',note:'Load a saved copy',act:'import'},
   ...(oldSaveExists()?[{icon:'↩️',label:'Restore my old save',note:'The game from before the v4.0 fresh start',act:'old-save-restore'}]:[])])],
- bottom:`<p><strong>How to play</strong><br>Tap the ground to walk. Tap neighbors, homes, the café, stalls, the garden and the pond to interact. The little card above Poppy’s needs always suggests one next thing to do; tap Go to walk there. The bar at the bottom opens Home, People, Family, Collect and your Journal.</p><p>💚 No accounts, ads or purchases.</p>${showTester()&&window.HearthTester?window.HearthTester.panel(escapeHtml):''}<p class="hub-about" data-act="about-tap">Hearth & Harbor v5.2 · made with care</p>`}))}
+ bottom:`<p><strong>How to play</strong><br>Tap the ground to walk. Tap neighbors, homes, the café, stalls, the garden and the pond to interact. The little card above Poppy’s needs always suggests one next thing to do; tap Go to walk there. The bar at the bottom opens Home, People, Family, Collect and your Journal.</p><p>💚 No accounts, ads or purchases.</p>${showTester()&&window.HearthTester?window.HearthTester.panel(escapeHtml):''}<p class="hub-about" data-act="about-tap">Hearth & Harbor v5.3 · made with care</p>`}))}
 function openHub(kind){const map={'hub-home':()=>scene==='home'?ownDaybook():goScene('home'),'hub-household':householdHub,'hub-people':people,'hub-family':familyHub,'hub-album':albumHub,'hub-collect':collectHub,'hub-journal':journal,'hub-menu':menu};return (map[kind]||menu)()}
 function style(){const pendingName=$('nameInput')?.value;const outfit=['#f18bb0','#8cb2e5','#e8bc65','#83c5ad','#a29be2','#f2a577'],hair=['#453536','#895b47','#d3a76b','#393546','#b67360','#dba66a'],skin=['#f5dbb3','#eeb892','#c88d63','#8e5943','#5f4033'];
  showModal('style',`<h2>🎀 Make Your Own Villager</h2><p>A little pixel person with a style all their own.</p><label>Your name</label><input id="nameInput" class="input" maxlength="18" value="${escapeHtml(pendingName??state.name)}"/><h3>Outfit</h3><div class="swatches">${outfit.map(s=>`<button class="swatch" style="background:${s}" data-act="set-outfit" data-id="${s}"></button>`).join('')}</div><h3>Hair color</h3><div class="swatches">${hair.map(s=>`<button class="swatch" style="background:${s}" data-act="set-hair" data-id="${s}"></button>`).join('')}</div><h3>Haircut</h3><div class="haircuts">${['Bob','Side-part','Tousled','Ponytail','Buns'].map((n,i)=>`<button data-act="set-style" data-id="${i}" aria-pressed="${state.hairStyle===i}" class="haircut ${state.hairStyle===i?'selected':''}">${n}</button>`).join('')}</div><h3>Skin</h3><div class="swatches">${skin.map(s=>`<button class="swatch" style="background:${s}" data-act="set-skin" data-id="${s}"></button>`).join('')}</div>${btn('Save my look 🌷','save-look')}`)}
@@ -3426,7 +3429,7 @@ function handleAction(action,id){
  if(action.startsWith('wilds-'))return wildsCore.handle(action,id);
  if(action.startsWith('lib-'))return library.handle(action,id);
  if(action.startsWith('shop-'))return shops.handle(action,id);
- if(action==='ch-close')return closeModal();if(action.startsWith('gr-'))return growth.handle(action); if(action==='ch-enter')return enterShop(id);if(action.startsWith('ch-'))return charter.handle(action,id,talk);
+ if(action==='ch-close')return closeModal();if(action==='music-panel')return musicPanel();if(action==='music-on'){music.set(true);music.start();return musicPanel()}if(action==='music-off'){music.set(false);return musicPanel()}if(action==='music-vol'){music.set(true,Number(id));music.start();return musicPanel()}if(action.startsWith('gr-'))return growth.handle(action); if(action==='ch-enter')return enterShop(id);if(action.startsWith('ch-'))return charter.handle(action,id,talk);
  if(action.startsWith('farm-'))return farm.handle(action,id);
  if(action.startsWith('pp-'))return pipPlay.handle(action,id);
  if(action==='bed-sleep'){closeModal();sleepTonight=true;return queueOwnHomeAction('rest')}
@@ -3511,11 +3514,12 @@ function bind(){
  $('townBtn').onclick=()=>goScene('town');$('homeBtn').onclick=()=>scene==='home'?ownDaybook():goScene('home');$('peopleBtn').onclick=people;$('journalBtn').onclick=journal;$('decorateBtn').onclick=familyHub;$('styleBtn').onclick=collectHub;$('menuBtn').onclick=menu;
  $('timeBtn').onclick=()=>{speed=({0:1,1:2,2:3,3:0})[speed];updateUI()};$('cancelPlacement').onclick=()=>{stopPlacement();notify('Placement canceled — no coins spent')};$('rotatePlacement').onclick=rotatePlacement;$('routineAdd').onclick=()=>scene==='home'?ownDaybook():manageHousehold();$('routineStop').onclick=()=>{stopRoutine();notify('Routine cleared')};$('talkClose').onclick=closeTalk;$('talkActions').addEventListener('click',buttonClick);
  $('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal();else buttonClick(e)});$('closeModal').onclick=closeModal;
- addEventListener('resize',resize);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});setInterval(save,18000);
+ addEventListener('resize',resize);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();music?.visibility(document.hidden)});
+ for(const ev of ['pointerdown','touchend','click'])document.addEventListener(ev,()=>music?.unlock(),{passive:true});setInterval(()=>music?.refresh(),60000);// v5.3: music starts on the first tapsetInterval(save,18000);
 }
 // v3.1: hidden tester hook, only with ?debug in the address. Never used by normal play.
 if(/[?&]debug\b/.test(location.search))window.HearthDebug={get state(){return state},get wilds(){return wilds},get scene(){return scene},get player(){return player},objects,findPath,isWalkable,nearestWalkable,goTo,goScene,handleAction,approachObject,save,updateUI,
- townObjectAt:(x,y)=>townObjectAt(x,y),get meadow(){return meadow},get library(){return library},get trades(){return trades},get charter(){return charter},get growth(){return growth},get wildTrees(){return wildTrees},get shops(){return shops},knockPanel:i=>knockPanel(i),screenToWorld:(x,y)=>({x:(x-W/2)/worldScale+cam.x,y:(y-H*.54)/worldScale+cam.y}),npcs:NPCS,town:{VILLAGER_ROUTINES,COMMUNITY_EVENTS,VISIT_PLACES,COUPLE_RITUAL_PLACES,WEDDING_VENUES,DATE_PLACES,RESIDENCES,NATURE_SPOTS},step:dt=>update(dt),setSpeed:v=>{speed=v}};
+ townObjectAt:(x,y)=>townObjectAt(x,y),get meadow(){return meadow},get library(){return library},get trades(){return trades},get charter(){return charter},get growth(){return growth},get wildTrees(){return wildTrees},get music(){return music},get shops(){return shops},knockPanel:i=>knockPanel(i),screenToWorld:(x,y)=>({x:(x-W/2)/worldScale+cam.x,y:(y-H*.54)/worldScale+cam.y}),npcs:NPCS,town:{VILLAGER_ROUTINES,COMMUNITY_EVENTS,VISIT_PLACES,COUPLE_RITUAL_PLACES,WEDDING_VENUES,DATE_PLACES,RESIDENCES,NATURE_SPOTS},step:dt=>update(dt),setSpeed:v=>{speed=v}};
 
 // ---------- v4.4: Pip, for real ----------
 pipPlay=window.HearthPipPlay.setup({getState:()=>state,save,notify,showModal,closeModal,coins:v=>coins(v),addIngredient:(id,n)=>addIngredient(id,n),
@@ -3550,6 +3554,14 @@ growth=window.HearthGrowth.setup({getState:()=>state,save,notify,showModal,close
  founded:()=>charter.PLACES.filter(p=>charter.isOpen(p.id)).length,
  refresh:()=>{for(let k=objects.length-1;k>=0;k--)if(objects[k].type==='growsign')objects.splice(k,1);for(const o of growth.objects())put(o.type,o.x,o.y,o)},
  grow:()=>{window.HearthPixel?.refreshRoads?.();buildTown();navCache.clear()}});
+// v5.3: the music, and its little settings panel
+const music=window.HearthMusic?window.HearthMusic.engine({getState:()=>state,save}):null;
+function musicPanel(){const a=state.audio||{music:true,volume:.6},on=a.music!==false,v=a.volume??.6,hrs=Math.floor((state.playMs||0)/3600000),mins=Math.floor((state.playMs||0)/60000)%60;
+ showModal('music',`<div class="hh-panel"><header><span class="hh-ico">🎵</span><div><h2>Music</h2><p>A gentle tune that writes itself as you play: a new key and new instruments every season, and softer at night.</p></div></header>
+ <div class="hh-seg"><button class="${on?'on':''}" data-act="music-on">🎵 On</button><button class="${on?'':'on'}" data-act="music-off">🔇 Off</button></div>
+ <p class="hh-section">Volume</p><div class="hh-seg">${[['Quiet',.3],['Medium',.6],['Full',1]].map(([l,x])=>`<button class="${on&&Math.abs(v-x)<.05?'on':''}" data-act="music-vol" data-id="${x}">${l}</button>`).join('')}</div>
+ <p class="hh-note">🔕 On iPhone, the music follows the ring/silent switch, so you won't hear it while the phone is on silent.</p>
+ <p class="hh-note">⏳ Time in Maplewood: ${hrs}h ${String(mins).padStart(2,'0')}m</p></div>`)}
 function enterShop(id){if(!charter.isOpen(id))return;if(!shops.isOpen())return notify(`🌙 ${charter.place(id).name} is closed for the night. It opens at 7 in the morning.`);
  const door=objects.find(o=>o.type==='shop'&&o.placeId===id);const go=()=>goScene('shop-'+id);if(scene!=='town'||!door)return go();
  if(Math.hypot(player.x-door.x,player.y-(door.y+16))<60)return go();goTo(approachObject(door),go)}
