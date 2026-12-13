@@ -121,6 +121,10 @@ function pathDepth(x,y){let best=-1e9;for(const s of SEGS){if(x<s.x0||x>s.x1||y<
 const GX0=-150,GY0=-150,GW=HT?Math.ceil((HT.W+300)/3):600,GH=HT?Math.ceil((HT.H+300)/3):600;
 const TPOND=HT?HT.POND:{x:940,y:1249,rx:151,ry:89},TGARD=HT?HT.GARDEN:{x:683,y:326},TPLAZA=HT?HT.PLAZA:{x:604,y:646,rx:128,ry:95};
 const groundCache={};
+// v5.2: when a new district opens, its lanes join the road plan and the ground is painted again
+function refreshRoads(){if(!HT)return;PATHS.length=0;for(const [pts,w] of HT.ROADS)PATHS.push([pts.map(p=>[p[0],p[1]]),w*2]);
+ SEGS.length=0;for(const [pts,w] of PATHS)for(let i=0;i<pts.length-1;i++){const [ax,ay]=pts[i],[bx,by]=pts[i+1],h=w/2+2;SEGS.push({ax,ay,bx,by,h:w/2,x0:Math.min(ax,bx)-h,x1:Math.max(ax,bx)+h,y0:Math.min(ay,by)-h,y1:Math.max(ay,by)+h})}
+ for(const k of Object.keys(groundCache))delete groundCache[k]}
 function townGround(season){
  if(groundCache[season])return groundCache[season];
  const c=document.createElement('canvas');c.width=GW;c.height=GH;const g=c.getContext('2d');
@@ -224,6 +228,10 @@ function drawWaterTop(g,tick,season){
  for(let x=B.x0+3;x<B.x1-3;x+=12){g.fillStyle=(x/12|0)%2?P.w2:P.w3;g.fillRect(x,B.y0+12,9,B.y1-B.y0-15);g.fillStyle=P.w1;g.fillRect(x+9,B.y0+12,3,B.y1-B.y0-15)}
  for(const y of [B.y0+3,B.y1-12]){g.fillStyle=P.out;g.fillRect(B.x0-3,y-3,B.x1-B.x0+6,12);g.fillStyle=P.w1;g.fillRect(B.x0,y,B.x1-B.x0,6);g.fillStyle=P.w3;g.fillRect(B.x0,y,B.x1-B.x0,3);
   for(let x=B.x0;x<=B.x1-9;x+=48){g.fillStyle=P.out;g.fillRect(x-3,y-12,15,18);g.fillStyle=P.w0;g.fillRect(x,y-9,9,12);g.fillStyle=P.w2;g.fillRect(x,y-9,9,3)}}
+ // v5.2: footbridges into districts that have opened
+ for(const d of HT.DISTRICTS||[]){if(!d.bridge||!HT.isOpen(d.id))continue;const F=d.bridge;g.fillStyle=P.a1;g.fillRect(F.x0+12,F.y1-3,F.x1-F.x0-24,9);
+  g.fillStyle=P.out;g.fillRect(F.x0,F.y0+9,F.x1-F.x0,F.y1-F.y0-9);for(let x=F.x0+3;x<F.x1-3;x+=12){g.fillStyle=(x/12|0)%2?P.w2:P.w3;g.fillRect(x,F.y0+12,9,F.y1-F.y0-15);g.fillStyle=P.w1;g.fillRect(x+9,F.y0+12,3,F.y1-F.y0-15)}
+  for(const y of [F.y0+3,F.y1-9]){g.fillStyle=P.out;g.fillRect(F.x0-3,y-3,F.x1-F.x0+6,9);g.fillStyle=P.w1;g.fillRect(F.x0,y,F.x1-F.x0,3);for(let x=F.x0;x<=F.x1-6;x+=38){g.fillStyle=P.out;g.fillRect(x-3,y-9,12,15);g.fillStyle=P.w0;g.fillRect(x,y-6,6,9)}}}
  // the fishing dock, and a little rowboat tied alongside
  const D=HT.DOCK;g.fillStyle=P.a1;g.fillRect(D.x0+6,D.y1-3,D.x1-D.x0,9);
  for(const [x,y] of [[D.x0,D.y0+30],[D.x1-9,D.y0+30],[D.x0,D.y1-12],[D.x1-9,D.y1-12]]){g.fillStyle=P.out;g.fillRect(x-3,y,15,21);g.fillStyle=P.w0;g.fillRect(x,y,9,18)}
@@ -531,6 +539,6 @@ function drawLighting(g,{minute=720,scene='town',objects=[],lowCanvas=null}={}){
  }
  return true;
 }
-const api={ART,P,SEASONS,GARDEN_PLOTS,ready:false,failed:false,onready:[],setScale:k=>{K=k||1},draw,has,shadow,drawCharacter,characterHeight,drawTownGround,drawRoom,drawFurniture,drawProp,drawFind,drawMuseum,drawGrove,drawResidenceRoom,drawLighting,drawSleeper,icon:(ch)=>frame('icons','icon:'+ch)?{img:sheets.icons,f:frame('icons','icon:'+ch)}:null,ramp,charKey,tinted,_frame:frame};
+const api={ART,P,SEASONS,GARDEN_PLOTS,refreshRoads,ready:false,failed:false,onready:[],setScale:k=>{K=k||1},draw,has,shadow,drawCharacter,characterHeight,drawTownGround,drawRoom,drawFurniture,drawProp,drawFind,drawMuseum,drawGrove,drawResidenceRoom,drawLighting,drawSleeper,icon:(ch)=>frame('icons','icon:'+ch)?{img:sheets.icons,f:frame('icons','icon:'+ch)}:null,ramp,charKey,tinted,_frame:frame};
 root.HearthPixel=api;
 })(window);

@@ -135,7 +135,8 @@ function cleanSave(raw){
  res.guide=window.HearthGuide?window.HearthGuide.clean(raw.guide):raw.guide;
  res.wilds=window.HearthWilds?window.HearthWilds.clean(raw.wilds):raw.wilds;
  res.library=window.HearthLibrary?window.HearthLibrary.clean(raw.library):raw.library;
- res.charter=window.HearthCharter&&window.HearthTown?.LOTS?window.HearthCharter.clean(raw.charter,window.HearthTown.LOTS.map(l=>l.id)):raw.charter;
+ res.charter=window.HearthCharter&&window.HearthTown?.LOTS?window.HearthCharter.clean(raw.charter,window.HearthTown.allLots().map(l=>l.id)):raw.charter;
+ res.growth=window.HearthGrowth&&window.HearthTown?.DISTRICTS?window.HearthGrowth.clean(raw.growth,window.HearthTown.DISTRICTS.map(d=>d.id)):raw.growth;
  res.shops=window.HearthShops?window.HearthShops.clean(raw.shops):raw.shops;
  res.fairPicnic=Number.isFinite(+raw.fairPicnic)?Math.max(0,Math.floor(+raw.fairPicnic)):0;
  res.farm=window.HearthFarm?window.HearthFarm.clean(raw.farm):raw.farm;
@@ -1935,7 +1936,7 @@ const HT=window.HearthTown;
 HT.deep(NATURE_SPOTS);HT.deep(COMMUNITY_EVENTS);HT.deep(VISIT_PLACES);HT.deep(COUPLE_RITUAL_PLACES);HT.deep(WEDDING_VENUES);HT.deep(DATE_PLACES);HT.deep(VILLAGER_ROUTINES);HT.deep(RESIDENCES);
 NPCS.forEach(n=>HT.o(n,['x','y']));
 if(scene==='town'&&player.x===597&&player.y===654){player.x=HT.LAYOUT.cottage.x+40;player.y=HT.LAYOUT.cottage.y+90;cam.x=player.x;cam.y=player.y}
-let charter=null;// v5.1: set up with the walk-in places below
+let charter=null,growth=null;const wildTrees=[];// v5.1/5.2: set up with the walk-in places below
 const objects=[];
 function put(type,x,y,opts={}){const obj={type,x,y,...opts};objects.push(obj);return obj}
 function buildTown(){objects.length=0;
@@ -1959,7 +1960,7 @@ function buildTown(){objects.length=0;
  for(let k=objects.length-1;k>=0;k--){const o=objects[k];if(['bench','lamp','fence','flowerbed'].includes(o.type)&&HT.roadDist(o.x,o.y)<(o.type==='fence'?20:6))objects.splice(k,1)}
  for(let k=objects.length-1;k>=0;k--){const o=objects[k];if(['bench','lamp','fence','flowerbed'].includes(o.type)&&HT.LOTS.some(l=>Math.abs(o.x-l.x)<125&&o.y>l.y-230&&o.y<l.y+45))objects.splice(k,1)}// v5.1: lots stay clear
  const builtBoxes=objects.filter(o=>['lot','site','shop','house','residence','museum','stall','festivalstand','tradeboard','projectboard','board','bugstand','picnic','arch','grovegate','bench','lamp','flowerbed','fence'].includes(o.type))
-  .map(o=>o.type==='house'||o.type==='museum'?[o.x-135,o.y-240,o.x+135,o.y+30]:o.type==='residence'||o.type==='lot'||o.type==='site'||o.type==='shop'?[o.x-115,o.y-215,o.x+115,o.y+30]:[o.x-70,o.y-95,o.x+70,o.y+25]);
+  .map(o=>o.type==='house'||o.type==='museum'?[o.x-135,o.y-240,o.x+135,o.y+30]:o.type==='lot'||o.type==='site'||o.type==='shop'?[o.x-175,o.y-230,o.x+175,o.y+40]:o.type==='residence'?[o.x-115,o.y-215,o.x+115,o.y+30]:[o.x-70,o.y-95,o.x+70,o.y+25]);
  const free=(x,y,road)=>HT.roadDist(x,y)>road&&!builtBoxes.some(b=>x>b[0]&&x<b[2]&&y>b[1]&&y<b[3])&&HT.waterDist(x,y)>36&&!(x>HT.BRIDGE.x0-60&&x<HT.BRIDGE.x1+60&&Math.abs(y-1302)<120)&&
   !(x>HT.GARDEN.x-60&&x<HT.GARDEN.x+220&&y>HT.GARDEN.y-80&&y<HT.GARDEN.y+170)&&!(x>HT.MEADOW.x0-40&&x<HT.MEADOW.x1+40&&y>HT.MEADOW.y0-30&&y<HT.MEADOW.y1+60)&&((x-HT.PLAZA.x)/(HT.PLAZA.rx+50))**2+((y-HT.PLAZA.y)/(HT.PLAZA.ry+50))**2>1;
  const trees=[];const tree=(x,y,k)=>{if(trees.some(t=>Math.hypot(t[0]-x,t[1]-y)<70))return;if(x<1130&&y>1860&&y<2470)return;/* v5.1: Orchard Row stays open to the sky */if(HT.roadDist(x,y)<34||(x>HT.MEADOW.x0-30&&x<HT.MEADOW.x1+30&&y>HT.MEADOW.y0-20&&y<HT.MEADOW.y1+40))return;if(HT.waterDist(x,y)<44||HT.waterDist(x,y+150)<0&&HT.waterDist(x,y)<170||(x>HT.BRIDGE.x0-50&&x<HT.BRIDGE.x1+50&&Math.abs(y-1302)<110)||(Math.abs(x-HT.LAYOUT.grovegate.x)<150&&y>1150&&y<1500))return;/* trees stand back from the water, and tall canopies never hide it */trees.push([x,y]);put('tree',Math.round(x),Math.round(y),{kind:k})};
@@ -1967,12 +1968,18 @@ function buildTown(){objects.length=0;
  for(let x=60;x<HT.W;x+=120){tree(x+hash(x)*50,250+hash(x+1)*70,x%3?0:1);tree(x+hash(x+2)*50,(x<1130?HT.H-20:HT.H-90)+hash(x+3)*(x<1130?20:50),x%4?0:2)}
  for(let y=330;y<HT.H-100;y+=125){tree(55+hash(y)*55,y+hash(y+4)*50,y%3?0:2);tree(HT.W-70+hash(y+5)*40,y+hash(y+6)*50,y%4?1:0)}
  // …thickening into groves behind the rows and in the corners, thinning to single trees in the open
- for(let k=0;k<1400&&trees.length<170;k++){const x=150+hash(k*7.3)*(HT.W-300),y=360+hash(k*3.1+9)*(HT.H-500);
+ const village=(x,y)=>(x<2560&&y<2340)||HT.openArea(x,y),grownCount=HT.DISTRICTS.filter(d=>HT.isOpen(d.id)).length;
+ for(let k=0;k<2600&&trees.length<170+70*grownCount;k++){const x=150+hash(k*7.3)*(HT.W-300),y=360+hash(k*3.1+9)*(HT.H-500);if(!village(x,y))continue;
   const edge=y<560||y>2090||x<330||x>2390,grove=Math.sin(x/260+1.3)*Math.cos(y/210+.4)+Math.sin((x+y)/410);
   if(edge?(grove<.2&&hash(k,5)>.25):hash(k,6)>.06)continue;if(free(x,y,edge?40:70))tree(x,y,k%5===0?2:k%3===0?1:0)}
- for(let k=0;k<400;k++){const x=180+hash(k*5.7+3)*(HT.W-360),y=380+hash(k*9.1+1)*(HT.H-560);if(free(x,y,26)&&!trees.some(t=>Math.hypot(t[0]-x,t[1]-y)<55)&&objects.filter(o=>o.type==='shrub').length<46)put('shrub',Math.round(x),Math.round(y),{kind:k%2})}
+ for(let k=0;k<400;k++){const x=180+hash(k*5.7+3)*(HT.W-360),y=380+hash(k*9.1+1)*(HT.H-560);if(village(x,y)&&free(x,y,26)&&!trees.some(t=>Math.hypot(t[0]-x,t[1]-y)<55)&&objects.filter(o=>o.type==='shrub').length<46)put('shrub',Math.round(x),Math.round(y),{kind:k%2})}
  {const M=HT.MEADOW;for(let i=0;i<70;i++){const x=M.x0+20+hash(i*13+5)*(M.x1-M.x0-40),y=M.y0+20+hash(i*17+3)*(M.y1-M.y0-40);if(HT.roadDist(x,y)>10)put('flower',Math.round(x),Math.round(y),{kind:i%5,scale:.7+(i%3)*.2})}}
- for(let i=0;i<160;i++){const x=170+hash(i*31)*(HT.W-340),y=380+hash(i*37+7)*(HT.H-540);if(free(x,y,12))put('flower',Math.round(x),Math.round(y),{kind:i%5,scale:.60+(i%3)*.21})}
+ for(let i=0;i<160;i++){const x=170+hash(i*31)*(HT.W-340),y=380+hash(i*37+7)*(HT.H-540);if(village(x,y)&&free(x,y,12))put('flower',Math.round(x),Math.round(y),{kind:i%5,scale:.60+(i%3)*.21})}
+ // v5.2: the woods beyond the village: thick forest, drawn but kept out of the walking checks
+ wildTrees.length=0;for(let y=300;y<HT.H+40;y+=74)for(let x=30;x<HT.W+40;x+=84){const jx=x+(hash(x*.7+y)-.5)*50,jy=y+(hash(y*.9+x)-.5)*40;
+  if(village(jx,jy)||(jx<2560&&jy<(jx<1130?2470:2420)&&!HT.openArea(jx,jy))||HT.roadDist(jx,jy)<40||HT.waterDist(jx,jy)<40||HT.waterDist(jx,jy+150)<0&&HT.waterDist(jx,jy)<170||(Math.abs(jx-HT.LAYOUT.grovegate.x)<160&&jy>1120&&jy<1500)||trees.some(t=>Math.hypot(t[0]-jx,t[1]-jy)<60))continue;
+  if(HT.DISTRICTS.some(d=>Math.hypot(d.sign.x-jx,d.sign.y-jy)<90))continue;wildTrees.push({type:'tree',x:Math.round(jx),y:Math.round(jy),kind:hash(x+y*3)>.8?2:hash(x*3+y)>.6?1:0})}
+ for(const o of growth.objects())put(o.type,o.x,o.y,o);
  refreshNatureFinds();
  NPCS.forEach(n=>{n.cx=n.x;n.cy=n.y;n.direction=0;n.moving=0;n.emotion='neutral';n.emotionUntil=0;n.wanderAngle=0;n.wanderDelay=0;n.routineKey='';n.routineRoute=[];n.routineGoal=null;n.routePause=0;n.pose='idle';n.moving=0;});
 }
@@ -2105,6 +2112,7 @@ function drawStatic(obj,g){
  {const drawn=window.HearthPixel?.drawProp(g,obj,state.season,tick);if(drawn){const near=Math.hypot(player.x-x,player.y-y)<320;if(near){if(type==='residence')drawName(g,['Rosewood','Willow Lane','Clover Court'][obj.kind],x,y-213);if(type==='board')drawName(g,'Curiosity Cabinet',x,y-112);if(Array.isArray(drawn))drawName(g,drawn[0],x,y-drawn[1])}return}}
  if(type==='discovery')drawNatureFind(g,obj);
  if(type==='fairgate')drawFairGate(g,x,y);
+ if(type==='growsign'){growth.draw(g,obj,tick);if(Math.hypot(player.x-x,player.y-y)<320)drawName(g,'🌳 Where Maplewood could grow',x,y-120)}
  if(type==='lot'||type==='site'||type==='shop'){charter.draw(g,obj,tick);const p=charter.place(obj.placeId);if(Math.hypot(player.x-x,player.y-y)<320)drawName(g,type==='lot'?'Empty lot':type==='site'?(obj.stage>=3?'🎀 '+p.name:'Building: '+p.short):p.name,x,y-(type==='lot'?175:215))}
  if(type==='bugstand'){g.save();g.translate(x,y);g.fillStyle='#805c49';g.fillRect(-28,-69,8,72);g.fillRect(20,-69,8,72);g.fillStyle='#e5c78c';g.fillRect(-40,-108,80,44);g.strokeStyle='#fdf0c5';g.lineWidth=4;g.strokeRect(-40,-108,80,44);g.font='25px system-ui';g.textAlign='center';g.fillStyle='#467e64';g.fillText('🦋',0,-77);g.restore();drawName(g,'Meadow Net',x,y-125)}
  if(type==='tradeboard'){trades.drawBoard(g,x,y,state.day,tick);drawName(g,'Village Trades',x,y-145)}
@@ -2258,7 +2266,7 @@ function drawScene(){if(!W||!H)return;
  if(scene==='town'){
   const wrenPose=youngNeighbors.pose();
   const cornerPose=youngNeighbors.clubRows().length?youngNeighbors.clubSite():null;
-  const ordered=objects.map(o=>({...o,draw:0})).concat(littleSprouts.worldKeepsakes.displays().map(o=>({...o,draw:1})),NPCS.map(o=>({...o,type:'npc',draw:1})),cornerPose?[{type:'friendship-corner',x:cornerPose.x,y:cornerPose.y,draw:1}]:[],
+  const ordered=objects.map(o=>({...o,draw:0})).concat(wildTrees.filter(t=>Math.abs(t.x-cam.x)<W/worldScale*.85+260&&Math.abs(t.y-cam.y)<H/worldScale*.85+300),littleSprouts.worldKeepsakes.displays().map(o=>({...o,draw:1})),NPCS.map(o=>({...o,type:'npc',draw:1})),cornerPose?[{type:'friendship-corner',x:cornerPose.x,y:cornerPose.y,draw:1}]:[],
    wrenPose?[{type:'young-neighbor',id:'wren',x:wrenPose.x,y:wrenPose.y,draw:1}]:[],pipPlay?.pose()?[{type:'pip-play',x:pipPlay.pose().x,y:pipPlay.pose().y,draw:1}]:[],[{type:'player',x:player.x,y:player.y,draw:2}]).sort((a,b)=>a.y-b.y);
   for(const o of ordered){if(Math.abs(o.x-cam.x)>W/worldScale*.85+230||Math.abs(o.y-cam.y)>H/worldScale*.85+230)continue;
    if(o.type==='npc'){
@@ -2370,6 +2378,7 @@ function isWalkable(x,y,where=scene,ignoreNpc=false){
   if(o.type==='residence'&&Math.abs(x-o.x)<95&&y>o.y-80&&y<o.y-7)return false;
   if((o.type==='lot'||o.type==='site')&&Math.abs(x-o.x)<100&&y>o.y-152&&y<o.y-6)return false;
   if(o.type==='shop'&&Math.abs(x-o.x)<96&&y>o.y-84&&y<o.y-7)return false;
+  if(o.type==='growsign'&&Math.abs(x-o.x)<14&&Math.abs(y-(o.y-6))<12)return false;
   if(o.type==='stall'&&Math.abs(x-o.x)<64&&y>o.y-47&&y<o.y+5)return false;
   if(o.type==='garden'&&x>HT.GARDEN.x-28&&x<HT.GARDEN.x+191&&y>HT.GARDEN.y-29&&y<HT.GARDEN.y+133)return false;
   if(o.type==='tree'&&Math.hypot(x-o.x,y-(o.y-15))<23)return false;
@@ -2672,7 +2681,7 @@ function clickWorld(x,y){if(modal||talk)return;tapBegin(x,y,(x-W/2)/worldScale+c
  tapBy('ground');goTo({x:clamp(wx,HT.bounds.minx,HT.bounds.maxx),y:clamp(wy,HT.bounds.miny,HT.bounds.maxy)});
 }
 // the tappable picture of each village thing: [half-width, top above the base, bottom below the base]
-const TAP_BOX={lot:[100,160,10],site:[100,195,8],shop:[96,190,6],fairgate:[95,165,10],house:[112,205,6],residence:[96,178,6],museum:[104,175,6],stall:[66,110,8],festivalstand:[58,150,8],projectboard:[56,150,8],tradeboard:[52,120,8],board:[52,120,8],bugstand:[52,125,8],grovegate:[62,150,8],garden:[0,0,0],discovery:[24,42,10]};
+const TAP_BOX={growsign:[44,100,10],lot:[100,160,10],site:[100,195,8],shop:[96,190,6],fairgate:[95,165,10],house:[112,205,6],residence:[96,178,6],museum:[104,175,6],stall:[66,110,8],festivalstand:[58,150,8],projectboard:[56,150,8],tradeboard:[52,120,8],board:[52,120,8],bugstand:[52,125,8],grovegate:[62,150,8],garden:[0,0,0],discovery:[24,42,10]};
 function townObjectAt(wx,wy){let best=null,bd=1e9;
  for(const o of objects){if(!o.action)continue;let inside=false;
   if(o.type==='pond')inside=HT.lakeDist(wx,wy)<0;
@@ -2680,7 +2689,7 @@ function townObjectAt(wx,wy){let best=null,bd=1e9;
   else{const b=TAP_BOX[o.type]||[36,70,8];inside=Math.abs(wx-o.x)<b[0]&&wy>o.y-b[1]&&wy<o.y+b[2]}
   if(!inside)continue;const d=Math.hypot(wx-o.x,wy-o.y);if(d<bd){bd=d;best=o}}
  return best}
-function perform(action,obj){if(action==='ch-enter')return enterShop(obj?.id);if(action&&action.startsWith('ch-'))return charter.handle(action,obj?.id,talk);if(action==='trade-board')return trades.board();if(action==='stew-board')return stewardship.board();if(action==='mw26-board')return memoryWalk.board();if(action==='festival-calendar')return festival.active(state.day)?festival.play():festival.calendar();if(action==='grove-entry')return goScene('grove');if(action==='museum-entry')return goScene('museum');if(action==='collect-nature')return collectNature(obj);if(action==='nature-gallery')return natureCabinet();if(action==='fish-guide')return fishingGame.overview();if(action==='fish-aquarium')return fishingGame.aquarium();if(action==='bug-hunt')return meadow.journal();if(action==='residence')return knockPanel(Number(obj?.id||0));if(action==='home')return goScene('home');if(action==='cafe')return cafe();if(action==='library')return goScene('library');if(action==='fair-gate')return fairGate();if(action==='hall')return townHall();if(action==='market')return market();if(action==='garden')return garden();if(action==='fish')return fishing();}
+function perform(action,obj){if(action&&action.startsWith('gr-'))return growth.handle(action);if(action==='ch-enter')return enterShop(obj?.id);if(action&&action.startsWith('ch-'))return charter.handle(action,obj?.id,talk);if(action==='trade-board')return trades.board();if(action==='stew-board')return stewardship.board();if(action==='mw26-board')return memoryWalk.board();if(action==='festival-calendar')return festival.active(state.day)?festival.play():festival.calendar();if(action==='grove-entry')return goScene('grove');if(action==='museum-entry')return goScene('museum');if(action==='collect-nature')return collectNature(obj);if(action==='nature-gallery')return natureCabinet();if(action==='fish-guide')return fishingGame.overview();if(action==='fish-aquarium')return fishingGame.aquarium();if(action==='bug-hunt')return meadow.journal();if(action==='residence')return knockPanel(Number(obj?.id||0));if(action==='home')return goScene('home');if(action==='cafe')return cafe();if(action==='library')return goScene('library');if(action==='fair-gate')return fairGate();if(action==='hall')return townHall();if(action==='market')return market();if(action==='garden')return garden();if(action==='fish')return fishing();}
 function update(dt){tick+=dt;pipPlay?.update(dt);meadow?.update(dt);if(speed>0){familyTable.update(dt);helpingHands.update(dt);hobbyStudio.update(dt);}advanceHouseholdHold(dt);
  if(!talk&&!modal){const next=player.target;if(next){
   const point=next.route?.[0]||{x:next.x,y:next.y};let dx=point.x-player.x,dy=point.y-player.y,d=Math.hypot(dx,dy),step=Math.min(d,dt*178);
@@ -2743,7 +2752,7 @@ function update(dt){tick+=dt;pipPlay?.update(dt);meadow?.update(dt);if(speed>0){
   }
   settleCommunityEvent();settleFriendVisit();settleCoupleRituals();advanceDate();maybeSocialPostcard();
  }
- if(speed>0&&!modal&&!talk&&!placement){const elapsed=dt*speed*2.0;updateResidentNeeds(elapsed);littleSprouts.tick(elapsed);state.minute+=elapsed;while(state.minute>=1440){state.minute-=1440;state.day++;if(state.day%7===1)state.season=(state.season+1)%4;farm?.nextDay();pipPlay?.nextDay();wilds?.nextDay();{const l=state.library;if(l&&l.perk==='grow'&&l.perkDay===state.day-1)farm.growExtra()}refreshNatureFinds();processHousingDay();lifeSeasons.nextDay(state.day);charter.tick();dailyGoals();notify('A bright new day begins! 🌞');save()}
+ if(speed>0&&!modal&&!talk&&!placement){const elapsed=dt*speed*2.0;updateResidentNeeds(elapsed);littleSprouts.tick(elapsed);state.minute+=elapsed;while(state.minute>=1440){state.minute-=1440;state.day++;if(state.day%7===1)state.season=(state.season+1)%4;farm?.nextDay();pipPlay?.nextDay();wilds?.nextDay();{const l=state.library;if(l&&l.perk==='grow'&&l.perkDay===state.day-1)farm.growExtra()}refreshNatureFinds();processHousingDay();lifeSeasons.nextDay(state.day);charter.tick();growth.tick();dailyGoals();notify('A bright new day begins! 🌞');save()}
   const rate=dt*speed*.013;if(!(scene==='residence'&&controlledResident)){state.needs.hunger=clamp(state.needs.hunger-rate*1.9,0,100);state.needs.energy=clamp(state.needs.energy-rate*1.3,0,100);
   state.needs.social=clamp(state.needs.social-rate*.6,0,100);state.needs.fun=clamp(state.needs.fun-rate*.7,0,100);}
  }
@@ -3053,7 +3062,7 @@ function talkFresh(n){state.talkSeen=state.talkSeen||{};const open=talkUnlocked(
 function talkChoices(mode='main'){// v4.1: a calm first menu — Chat, one thing that matters today, a gift, and More
  if(mode==='romance'){const options=[['spark','💞 Share a spark'],['date-invite','🌷 Ask on a date'],['reflect','📖 Remember together'],['partner','💕 Make it official'],['talk-back','← Back']];$('talkActions').innerHTML=options.map(([act,label])=>'<button data-act="'+act+'">'+label+'</button>').join('');return}
  const ex=[];
- {const co=scene==='town'&&charter.talkOption(talk);if(co)ex.push(co)}
+ {const co=scene==='town'&&(charter.talkOption(talk)||growth.talkOption(talk));if(co)ex.push(co)}
  if(scene==='town'&&neighborScenes.current()?.pair.includes(talk))ex.push(['nm-join','💌 Join our shared moment']);
  if(scene==='town'&&['rosie','oliver','bea'].includes(talk))ex.push(['trade-station','🧺 Help with today’s shop commission']);
   if(scene==='town'&&villageLife.available())ex.push(['vl-begin','🌷 Help prepare Maplewood']);
@@ -3340,7 +3349,7 @@ function menu(){const visiting=scene==='residence';showModal('hub-menu',HUB.page
   {icon:'📤',label:'Export backup',note:'Download a copy of your save',act:'export'},
   {icon:'📥',label:'Import backup',note:'Load a saved copy',act:'import'},
   ...(oldSaveExists()?[{icon:'↩️',label:'Restore my old save',note:'The game from before the v4.0 fresh start',act:'old-save-restore'}]:[])])],
- bottom:`<p><strong>How to play</strong><br>Tap the ground to walk. Tap neighbors, homes, the café, stalls, the garden and the pond to interact. The little card above Poppy’s needs always suggests one next thing to do; tap Go to walk there. The bar at the bottom opens Home, People, Family, Collect and your Journal.</p><p>💚 No accounts, ads or purchases.</p>${showTester()&&window.HearthTester?window.HearthTester.panel(escapeHtml):''}<p class="hub-about" data-act="about-tap">Hearth & Harbor v5.1 · made with care</p>`}))}
+ bottom:`<p><strong>How to play</strong><br>Tap the ground to walk. Tap neighbors, homes, the café, stalls, the garden and the pond to interact. The little card above Poppy’s needs always suggests one next thing to do; tap Go to walk there. The bar at the bottom opens Home, People, Family, Collect and your Journal.</p><p>💚 No accounts, ads or purchases.</p>${showTester()&&window.HearthTester?window.HearthTester.panel(escapeHtml):''}<p class="hub-about" data-act="about-tap">Hearth & Harbor v5.2 · made with care</p>`}))}
 function openHub(kind){const map={'hub-home':()=>scene==='home'?ownDaybook():goScene('home'),'hub-household':householdHub,'hub-people':people,'hub-family':familyHub,'hub-album':albumHub,'hub-collect':collectHub,'hub-journal':journal,'hub-menu':menu};return (map[kind]||menu)()}
 function style(){const pendingName=$('nameInput')?.value;const outfit=['#f18bb0','#8cb2e5','#e8bc65','#83c5ad','#a29be2','#f2a577'],hair=['#453536','#895b47','#d3a76b','#393546','#b67360','#dba66a'],skin=['#f5dbb3','#eeb892','#c88d63','#8e5943','#5f4033'];
  showModal('style',`<h2>🎀 Make Your Own Villager</h2><p>A little pixel person with a style all their own.</p><label>Your name</label><input id="nameInput" class="input" maxlength="18" value="${escapeHtml(pendingName??state.name)}"/><h3>Outfit</h3><div class="swatches">${outfit.map(s=>`<button class="swatch" style="background:${s}" data-act="set-outfit" data-id="${s}"></button>`).join('')}</div><h3>Hair color</h3><div class="swatches">${hair.map(s=>`<button class="swatch" style="background:${s}" data-act="set-hair" data-id="${s}"></button>`).join('')}</div><h3>Haircut</h3><div class="haircuts">${['Bob','Side-part','Tousled','Ponytail','Buns'].map((n,i)=>`<button data-act="set-style" data-id="${i}" aria-pressed="${state.hairStyle===i}" class="haircut ${state.hairStyle===i?'selected':''}">${n}</button>`).join('')}</div><h3>Skin</h3><div class="swatches">${skin.map(s=>`<button class="swatch" style="background:${s}" data-act="set-skin" data-id="${s}"></button>`).join('')}</div>${btn('Save my look 🌷','save-look')}`)}
@@ -3417,7 +3426,7 @@ function handleAction(action,id){
  if(action.startsWith('wilds-'))return wildsCore.handle(action,id);
  if(action.startsWith('lib-'))return library.handle(action,id);
  if(action.startsWith('shop-'))return shops.handle(action,id);
- if(action==='ch-close')return closeModal(); if(action==='ch-enter')return enterShop(id);if(action.startsWith('ch-'))return charter.handle(action,id,talk);
+ if(action==='ch-close')return closeModal();if(action.startsWith('gr-'))return growth.handle(action); if(action==='ch-enter')return enterShop(id);if(action.startsWith('ch-'))return charter.handle(action,id,talk);
  if(action.startsWith('farm-'))return farm.handle(action,id);
  if(action.startsWith('pp-'))return pipPlay.handle(action,id);
  if(action==='bed-sleep'){closeModal();sleepTonight=true;return queueOwnHomeAction('rest')}
@@ -3506,7 +3515,7 @@ function bind(){
 }
 // v3.1: hidden tester hook, only with ?debug in the address. Never used by normal play.
 if(/[?&]debug\b/.test(location.search))window.HearthDebug={get state(){return state},get wilds(){return wilds},get scene(){return scene},get player(){return player},objects,findPath,isWalkable,nearestWalkable,goTo,goScene,handleAction,approachObject,save,updateUI,
- townObjectAt:(x,y)=>townObjectAt(x,y),get meadow(){return meadow},get library(){return library},get trades(){return trades},get charter(){return charter},get shops(){return shops},knockPanel:i=>knockPanel(i),screenToWorld:(x,y)=>({x:(x-W/2)/worldScale+cam.x,y:(y-H*.54)/worldScale+cam.y}),npcs:NPCS,town:{VILLAGER_ROUTINES,COMMUNITY_EVENTS,VISIT_PLACES,COUPLE_RITUAL_PLACES,WEDDING_VENUES,DATE_PLACES,RESIDENCES,NATURE_SPOTS},step:dt=>update(dt),setSpeed:v=>{speed=v}};
+ townObjectAt:(x,y)=>townObjectAt(x,y),get meadow(){return meadow},get library(){return library},get trades(){return trades},get charter(){return charter},get growth(){return growth},get wildTrees(){return wildTrees},get shops(){return shops},knockPanel:i=>knockPanel(i),screenToWorld:(x,y)=>({x:(x-W/2)/worldScale+cam.x,y:(y-H*.54)/worldScale+cam.y}),npcs:NPCS,town:{VILLAGER_ROUTINES,COMMUNITY_EVENTS,VISIT_PLACES,COUPLE_RITUAL_PLACES,WEDDING_VENUES,DATE_PLACES,RESIDENCES,NATURE_SPOTS},step:dt=>update(dt),setSpeed:v=>{speed=v}};
 
 // ---------- v4.4: Pip, for real ----------
 pipPlay=window.HearthPipPlay.setup({getState:()=>state,save,notify,showModal,closeModal,coins:v=>coins(v),addIngredient:(id,n)=>addIngredient(id,n),
@@ -3535,7 +3544,12 @@ const shops=window.HearthShops.setup({getState:()=>state,save,notify,showModal,c
 charter=window.HearthCharter.setup({getState:()=>state,save,notify,showModal,closeModal,updateUI,coins:v=>coins(v),changeNeed,npc:npcById,
  relation:id=>state.relations[id]||0,relationUp:(id,n)=>{state.relations[id]=clamp((state.relations[id]||0)+n,0,100)},
  say:(id,text)=>{if(talk===id&&$('talkText'))$('talkText').textContent=text},founder:()=>state.name||'Poppy',
- refresh:()=>{for(const o of objects)if(o.lotId)Object.assign(o,charter.objFor(o.lotId))}});
+ refresh:()=>{for(const o of objects)if(o.lotId)Object.assign(o,charter.objFor(o.lotId))},extraBoard:()=>growth?growth.boardHtml():''});
+// v5.2 Maplewood Grows: new districts open beyond the woods as the village fills up
+growth=window.HearthGrowth.setup({getState:()=>state,save,notify,showModal,closeModal,updateUI,coins:v=>coins(v),changeNeed,npc:npcById,
+ founded:()=>charter.PLACES.filter(p=>charter.isOpen(p.id)).length,
+ refresh:()=>{for(let k=objects.length-1;k>=0;k--)if(objects[k].type==='growsign')objects.splice(k,1);for(const o of growth.objects())put(o.type,o.x,o.y,o)},
+ grow:()=>{window.HearthPixel?.refreshRoads?.();buildTown();navCache.clear()}});
 function enterShop(id){if(!charter.isOpen(id))return;if(!shops.isOpen())return notify(`🌙 ${charter.place(id).name} is closed for the night. It opens at 7 in the morning.`);
  const door=objects.find(o=>o.type==='shop'&&o.placeId===id);const go=()=>goScene('shop-'+id);if(scene!=='town'||!door)return go();
  if(Math.hypot(player.x-door.x,player.y-(door.y+16))<60)return go();goTo(approachObject(door),go)}
@@ -3605,7 +3619,7 @@ function settledCard(){showModal('settled',`<div class="hub"><header class="hub-
  <p style="text-align:center;margin-top:14px">${btn('Back to Maplewood 🌼','welcome-done')}</p></div>`)}
 guide=window.HearthGuide.setup({getState:()=>state,save,notify,addCoins:v=>coins(v),go:t=>guideGo(t),where:guideWhere,daily:guideDaily,finished:settledCard,
  canShow:()=>(scene==='town'||scene==='home')&&!placement&&!talk&&($('routineStrip')?.classList.contains('hidden')??true)});
-function start(){charter.tick();buildTown();resize();bind();updateUI();cam.x=player.x;cam.y=player.y;requestAnimationFrame(loop);setTimeout(()=>$('loading').classList.add('hidden'),150);dailyGoals();guide.bind();guideTick();setInterval(guideTick,1000);if(!state.seenWelcome){state.seenWelcome=true;save();setTimeout(welcomeCard,700)}
+function start(){if(growth.apply())window.HearthPixel?.refreshRoads?.();charter.tick();growth.tick();buildTown();resize();bind();updateUI();cam.x=player.x;cam.y=player.y;requestAnimationFrame(loop);setTimeout(()=>$('loading').classList.add('hidden'),150);dailyGoals();guide.bind();guideTick();setInterval(guideTick,1000);if(!state.seenWelcome){state.seenWelcome=true;save();setTimeout(welcomeCard,700)}
  // v3.0.1: restore offline play; sw.js registration was lost in the v0.7 rewrite. Network-first, so updates still arrive online.
  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{})}
 start();

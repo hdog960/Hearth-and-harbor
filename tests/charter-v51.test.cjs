@@ -88,8 +88,8 @@ test('the charter and shops are wired into the game, the save and the Home Scree
  for(const f of ['charter-v51.js','shops-v51.js','ui-v51.css']){assert.ok(html.includes(f));assert.ok(sw.includes(f))}
  assert.ok(html.indexOf('charter-v51.js')<html.indexOf('game.js?v='));
  assert.ok(game.includes('res.charter=window.HearthCharter')&&game.includes('res.shops=window.HearthShops'));
- assert.ok(game.includes('charter.tick();dailyGoals();'),'time moves the charter on each new day');
- assert.ok(game.includes("{const co=scene==='town'&&charter.talkOption(talk);if(co)ex.push(co)}"),'the dream shows up when you talk');
+ assert.ok(game.includes('charter.tick();growth.tick();dailyGoals();'),'time moves the charter on each new day');
+ assert.ok(game.includes("{const co=scene==='town'&&(charter.talkOption(talk)||growth.talkOption(talk));if(co)ex.push(co)}"),'the dream shows up when you talk');
  assert.ok(game.includes("label:'Village Charter'"));assert.ok(game.includes('Y${Math.floor((Math.max(1,state.day)-1)/28)+1}'),'the year is on screen');
  assert.ok(game.includes('const PLACES=[wildsCore,library,fair,shops]'));
 });

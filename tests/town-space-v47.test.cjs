@@ -37,7 +37,8 @@ test('the village data, ground, walking and camera all use the new layout',()=>{
 
 test('Mirror Lake closes the south-east corner and the Willowrun runs north out of it, crossed by Main Street',()=>{
  const HT=load();
- assert.ok(HT.lakeDist(HT.W-20,HT.H-20)<0,'the lake runs off the corner of the map, closing the village in');
+ assert.ok(HT.lakeDist(2700,2250)<0&&HT.lakeDist(2390,2600)<0,'v5.2: Mirror Lake is now whole, with woods all round it on the larger map');
+ assert.ok(HT.wet(2900,1000)&&HT.wet(900,2700),'the woods beyond the village are closed until a district opens');
  assert.ok(HT.riverDist(2430,200)<0&&HT.riverDist(2430,1700)<0,'the river runs the east side from the lake to the top edge');
  assert.ok(HT.wet(2400,1420),'the river is water');assert.ok(!HT.wet(2400,1302),'Main Street crosses on the bridge');
  assert.ok(!HT.wet(HT.POND.x,HT.POND.y),'the fishing dock reaches out over the lake');assert.ok(HT.lakeDist(HT.POND.x,HT.POND.y)<0);

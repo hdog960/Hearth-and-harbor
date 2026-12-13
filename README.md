@@ -20,6 +20,17 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v5.2: "Maplewood Grows"
+
+The village itself now gets bigger over the years.
+
+- **A bigger world.** Maplewood now sits in a much larger map. Thick woods surround it on the far bank of the Willowrun and south of Orchard Row, and you can't walk in yet. Mirror Lake is whole now, with woods all round it.
+- **Across the Willowrun.** Once two new places have been founded, Finn starts talking about the far bank and a sign goes up at the end of Hearth Lane.
+  - Hire the woodcutters (🪙 300). They work for about 4 days while log piles and stumps appear, and lending a hand saves a day.
+  - Then a footbridge crosses the river, and Willowbank Lane and Mill Lane open on the far bank with five new lots.
+- **Orchard Hills.** Once five places have been founded, Mabel suggests clearing the old orchards south of Orchard Row. Hillside Lane and Brook Lane open with eight new lots.
+- The Village Charter board shows what's open, what's being cleared, and what's still beyond the woods.
+
 ## What's new in v5.1: "The Village Charter"
 
 Maplewood now grows over years, one new place at a time.

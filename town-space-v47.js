@@ -10,7 +10,9 @@
 (function(root){
 'use strict';
 // ------------------------------------------------------------------ the new village
-const W=2700,H=2500;
+// v5.2: the map is drawn larger than the village. Districts beyond the first village open up over the years
+// (see DISTRICTS); until then they are woods you can see but not walk into.
+const W=3500,H=3300;
 const LAYOUT={
  cottage:{x:560,y:735},cafe:{x:1250,y:730},library:{x:700,y:1745},townhall:{x:1300,y:1150},
  res:[{x:1850,y:745},{x:1400,y:1755},{x:560,y:1220}],          // Rosewood, Willow Lane, Clover Court
@@ -49,13 +51,40 @@ const GARDEN={x:722,y:612};
 function segD(x,y,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy||1;let t=((x-ax)*dx+(y-ay)*dy)/l;t=Math.max(0,Math.min(1,t));return [Math.hypot(x-ax-t*dx,y-ay-t*dy),ay+t*dy]}
 // signed distance to open water in world units: negative in the water, positive on land
 function islandDist(x,y){const dx=(x-ISLAND.x)/ISLAND.rx,dy=(y-ISLAND.y)/ISLAND.ry,a=Math.atan2(dy,dx);return (Math.hypot(dx,dy)/(1+.12*Math.sin(3*a+1)+.06*Math.sin(7*a))-1)*ISLAND.ry}
-function lakeDist(x,y){if(x<LAKE.x-LAKE.rx*1.2-230||y<LAKE.y-LAKE.ry*1.2-230)return 400;// far from the lake: skip the maths
+function lakeDist(x,y){if(x<LAKE.x-LAKE.rx*1.2-230||y<LAKE.y-LAKE.ry*1.2-230||x>LAKE.x+LAKE.rx*1.2+230||y>LAKE.y+LAKE.ry*1.2+230)return 400;// far from the lake: skip the maths
  const dx=(x-LAKE.x)/LAKE.rx,dy=(y-LAKE.y)/LAKE.ry,q=Math.hypot(dx,dy),a=Math.atan2(dy,dx);return Math.max((q/lakeShape(a)-1)*Math.min(LAKE.rx,LAKE.ry),-islandDist(x,y))}
 function riverDist(x,y){if(x<2200||x>2700||y>2080)return 1e9;let best=1e9;for(let i=1;i<RIVER.length;i++){const a=RIVER[i-1],b=RIVER[i];if((a[1]<y-140&&b[1]<y-140)||(a[1]>y+140&&b[1]>y+140))continue;const [d,yy]=segD(x,y,a[0],a[1],b[0],b[1]);best=Math.min(best,d-riverHalf(yy))}return best}
 // the river's centre line at height y (the river is the village's east edge)
 function riverX(y){for(let i=1;i<RIVER.length;i++){const a=RIVER[i-1],b=RIVER[i];if((y<=a[1]&&y>=b[1])||(y>=a[1]&&y<=b[1])){const t=(y-a[1])/((b[1]-a[1])||1);return a[0]+(b[0]-a[0])*t}}return RIVER[0][0]}
 function waterDist(x,y){return Math.min(lakeDist(x,y),riverDist(x,y))}
-const onBridge=(x,y)=>x>BRIDGE.x0&&x<BRIDGE.x1&&y>BRIDGE.y0+16&&y<BRIDGE.y1-16;
+const onMainBridge=(x,y)=>x>BRIDGE.x0&&x<BRIDGE.x1&&y>BRIDGE.y0+16&&y<BRIDGE.y1-16;
+// ------------------------------------------------------------------ v5.2 Maplewood grows: districts that open over the years
+const DISTRICTS=[
+ {id:'willowbank',name:'Across the Willowrun',short:'the east bank',icon:'🌉',after:2,cost:300,days:4,host:'finn',
+  pitch:'Finn leans on the bridge rail and looks across the river. “The village is running out of room. The woods on the far bank are full of good flat ground. With a footbridge at the end of Hearth Lane, we could start a whole new street over there.”',
+  done:'A footbridge now crosses the Willowrun at the end of Hearth Lane, and Willowbank Lane runs along the far bank with five new lots.',
+  area:{x0:2470,x1:3400,y0:380,y1:1430},bridge:{x0:2340,x1:2530,y0:808,y1:878},sign:{x:2250,y:905},
+  roads:[[[[2140,840],[2330,843],[2540,843],[2720,852],[3020,842],[3330,858]],42],[[[2760,1292],[2900,1300],[3100,1310],[3340,1300]],42],[[[2900,1300],[2880,1080],[2905,850]],42],
+   [[[2720,770],[2720,850]],24],[[[3020,770],[3020,842]],24],[[[3290,770],[3290,855]],24],[[[3050,1225],[3050,1307]],24],[[[3300,1225],[3300,1302]],24]],
+  lots:[{id:'willow-1',name:'Willowbank Lane, by the footbridge',x:2720,y:760},{id:'willow-2',name:'Willowbank Lane, middle',x:3020,y:760},{id:'willow-3',name:'Willowbank Lane, east end',x:3290,y:760},
+   {id:'mill-1',name:'Mill Lane, west',x:3050,y:1215},{id:'mill-2',name:'Mill Lane, east',x:3300,y:1215}]},
+ {id:'hillside',name:'Orchard Hills',short:'the hills south of Orchard Row',icon:'🌳',after:5,cost:450,days:5,host:'mabel',
+  pitch:'Mabel shades her eyes and looks south past Orchard Row. “Those hills used to be orchards, you know, before the woods crept back. Clear them, lay a couple of lanes, and there’s room for a whole new neighbourhood.”',
+  done:'The woods south of Orchard Row have been cleared. Hillside Lane and Brook Lane wind through Orchard Hills, with eight new lots.',
+  area:{x0:180,x1:1760,y0:2240,y1:3150},sign:{x:1110,y:2230},
+  roads:[[[[1050,2155],[1045,2400],[1060,2590],[1040,2800],[1050,3010]],42],[[[240,2590],[660,2600],[1060,2590],[1480,2605],[1720,2590]],42],[[[240,3010],[660,3015],[1050,3010],[1480,3020],[1720,3005]],42],
+   [[[340,2500],[340,2596]],24],[[[650,2500],[650,2600]],24],[[[1320,2500],[1320,2600]],24],[[[1600,2500],[1600,2596]],24],
+   [[[340,2920],[340,3012]],24],[[[650,2920],[650,3015]],24],[[[1320,2920],[1320,3018]],24],[[[1600,2920],[1600,3012]],24]],
+  lots:[{id:'hill-1',name:'Hillside Lane, west end',x:340,y:2490},{id:'hill-2',name:'Hillside Lane, by the oak',x:650,y:2490},{id:'hill-3',name:'Hillside Lane, east',x:1320,y:2490},{id:'hill-4',name:'Hillside Lane, far east',x:1600,y:2490},
+   {id:'brook-1',name:'Brook Lane, west end',x:340,y:2910},{id:'brook-2',name:'Brook Lane, middle',x:650,y:2910},{id:'brook-3',name:'Brook Lane, east',x:1320,y:2910},{id:'brook-4',name:'Brook Lane, far east',x:1600,y:2910}]}
+];
+const OPEN=new Set();
+const inArea=(a,x,y)=>x>a.x0&&x<a.x1&&y>a.y0&&y<a.y1;
+const openArea=(x,y)=>DISTRICTS.some(d=>OPEN.has(d.id)&&inArea(d.area,x,y));
+const onBridge=(x,y)=>onMainBridge(x,y)||DISTRICTS.some(d=>d.bridge&&OPEN.has(d.id)&&x>d.bridge.x0&&x<d.bridge.x1&&y>d.bridge.y0+14&&y<d.bridge.y1-14);
+function openDistrict(id){const d=DISTRICTS.find(x=>x.id===id);if(!d||OPEN.has(id))return false;OPEN.add(id);
+ for(const r of d.roads)ROADS.push(r);for(const l of d.lots)LOTS.push(l);
+ const b=HT.bounds;b.maxx=Math.max(b.maxx,d.area.x1-60);b.maxy=Math.max(b.maxy,d.area.y1-40);return true}
 const onDock=(x,y)=>x>DOCK.x0+8&&x<DOCK.x1-8&&y>DOCK.y0&&y<DOCK.y1-8;
 // pushes a spot that would land in the water back onto the nearest dry ground
 function dry(x,y,m=26){if(waterDist(x,y)>=m||onBridge(x,y)||onDock(x,y))return [x,y];for(let r=12;r<700;r+=12)for(let k=0;k<24;k++){const a=k/24*Math.PI*2,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;if(waterDist(px,py)>=m)return [Math.round(px),Math.round(py)]}return [x,y]}                       // the four plots keep their spacing; garden object sits at +80,+90
@@ -107,8 +136,12 @@ const PAIRS=[['x','y'],['walkX','walkY'],['cx','cy']];
 const HT={LOTS,
  W,H,LAYOUT,PLAZA,POND,GARDEN,ROADS,warp,MEADOW,LAKE,RIVER,BRIDGE,DOCK,lakeDist,riverDist,waterDist,riverHalf,lakeShape,onBridge,onDock,dry,
  // can't walk here: open water (the bridge and the dock are fine)
- wet:(x,y)=>(!onBridge(x,y)&&!onDock(x,y)&&waterDist(x,y)<8)||islandDist(x,y)<20||(y<1900&&x>riverX(y)&&!(y>1236&&y<1372&&x<2680)),riverX,ISLAND,islandDist,
- bounds:{minx:150,maxx:W-150,miny:330,maxy:H-170},
+ wet:(x,y)=>(!onBridge(x,y)&&!onDock(x,y)&&waterDist(x,y)<8)||islandDist(x,y)<20||(y<1900&&x>riverX(y)&&!(y>1236&&y<1372&&x<2680)&&!openArea(x,y))
+  ||(y>2240&&!openArea(x,y)),// v5.2: the woods beyond Orchard Row stay closed until Orchard Hills opens
+ riverX,ISLAND,islandDist,
+ bounds:{minx:150,maxx:2550,miny:330,maxy:2330},
+ DISTRICTS,openDistrict,isOpen:id=>OPEN.has(id),openArea,inArea,
+ allLots:()=>[...LOTS.filter(l=>!DISTRICTS.some(d=>d.lots.includes(l))),...DISTRICTS.flatMap(d=>d.lots)],
  // one old position → new, as [x,y] / {x,y} / spread into translate(...)
  p:a=>warp(a[0],a[1]),pp:(x,y)=>warp(x,y),xy:(x,y)=>{const [a,b]=warp(x,y);return {x:a,y:b}},
  // move a drawing cluster authored at old (x,y) to its new place whole, without stretching it

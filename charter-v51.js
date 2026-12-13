@@ -48,7 +48,7 @@ function clean(raw,lotIds){
   out.places[p.id]=c}
  return out}
 function setup(api){
- const HT=root.HearthTown,LOTS=HT.LOTS,lotIds=LOTS.map(l=>l.id);
+ const HT=root.HearthTown,LOTS=HT.LOTS,lotIds=(HT.allLots?HT.allLots():LOTS).map(l=>l.id);
  const S=()=>{const s=api.getState();if(!s.charter||!s.charter.places)s.charter=clean(s.charter,lotIds);return s.charter};
  const day=()=>api.getState().day,place=id=>PLACES.find(p=>p.id===id),rec=id=>S().places[id];
  const active=()=>PLACES.find(p=>{const r=rec(p.id);return r&&r.st!=='open'});
@@ -135,7 +135,7 @@ function setup(api){
    <p class="hh-section">Right now</p>${now}
    ${founded?`<p class="hh-section">Founded</p><div class="hh-list">${founded}</div>`:''}
    <p class="hh-section">Still to come</p><div class="hh-chips">${ahead||'✨'}</div>
-   <p class="hh-note">🪧 ${free} empty lot${free===1?'':'s'} left in the village.</p></div>`)}
+   <p class="hh-note">🪧 ${free} empty lot${free===1?'':'s'} left in the village.</p>${api.extraBoard?api.extraBoard():''}</div>`)}
  // ------------------------------------------------------------- village objects
  function objFor(lotId){const l=lotOf(lotId),p=placeOnLot(lotId),r=p&&rec(p.id);
   if(!r)return {type:'lot',x:l.x,y:l.y,lotId,placeId:'',stage:0,action:'ch-lot',id:lotId};
