@@ -20,6 +20,19 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v4.11: "Getting to Know You"
+
+- **Conversations open up gradually.** Meeting someone new, you can Chat, Give a gift, join in whatever's happening today, and ask about Their day. Each new day you stop to talk with that villager, a little more opens up:
+  - 2nd day: Join in and Compliment
+  - 3rd day: Get to know
+  - 4th day: Help with dream
+  - 5th day: Arrange visit (at ♥ 20)
+  - 6th day: Home life (at ♥ 25)
+  - 7th day: Feelings
+- **Make peace** appears only when that villager is actually at odds with someone, and **Ask about their partner** only when they have one.
+- A note tells you when a villager feels more at ease with you, new options wear a NEW tag until you've seen them, and ✨ More always says what opens next.
+- Existing friendships keep the conversations they've already earned.
+
 ## What's new in v4.10: "Mirror Lake"
 
 - **Mirror Lake** now fills the south-east corner of Maplewood and runs off the edge of the map, closing the village in. Pond Lane ends at a wooden fishing dock with a rowboat tied alongside, and a little wooded island sits out on the water. Tap anywhere on the lake to go fishing.

@@ -136,6 +136,9 @@ function cleanSave(raw){
  res.wilds=window.HearthWilds?window.HearthWilds.clean(raw.wilds):raw.wilds;
  res.farm=window.HearthFarm?window.HearthFarm.clean(raw.farm):raw.farm;
  res.pipPlay=window.HearthPipPlay?window.HearthPipPlay.clean(raw.pipPlay):raw.pipPlay;
+ res.knownDays=Object.fromEntries(Object.entries(obj(raw.knownDays)).filter(([id])=>npcIds.has(id)).map(([id,v])=>{const r=obj(v);return [id,{n:number(r.n,0,0,999)|0,last:number(r.last,0,0,99999)|0}]}));
+ for(const id of npcIds)if(!res.knownDays[id]&&(res.relations?.[id]||0)>0)res.knownDays[id]={n:Math.min(7,Math.ceil((res.relations[id]||0)/12)),last:0};// older saves: estimate from friendship
+ res.talkSeen=Object.fromEntries(Object.entries(obj(raw.talkSeen)).filter(([id,v])=>npcIds.has(id)&&Array.isArray(v)).map(([id,v])=>[id,v.filter(a=>typeof a==='string'&&/^[a-z-]{2,20}$/.test(a)).slice(0,20)]));// v4.11
  return res;
 }
 let state=DEF();
@@ -2951,6 +2954,30 @@ const bugHunt=window.HearthBugHunt.setup({getState:()=>state,notify,showModal,sa
 const fishingGame=window.HearthFishing.setup({getState:()=>state,notify,showModal,save,updateUI,task});
 const kitchen=new window.HearthKitchen({getState:()=>state,save,coins,changeNeed,notify,showModal,getResidents:()=>scene==='residence'?roomResidents().map(n=>({id:n.id,name:n.name})):[],feedResident:(id,food,social)=>{const life=state.residentLife[id];if(life){life.needs.food=clamp(life.needs.food+food,0,100);life.needs.social=clamp(life.needs.social+social,0,100)}},bondResident:(id,amount)=>{state.relations[id]=clamp((state.relations[id]||0)+amount,0,100)},openFamilyTable:()=>familyTable.board()});
 function buttonClick(e){const b=e.target.closest('[data-act]');if(!b)return;handleAction(b.dataset.act,b.dataset.id||'')}
+// v4.11: conversations open up as you grow closer to each neighbour, so the first days are simple to learn.
+// They open with the number of different days you've spent time together (and, where a talk always needed it,
+// a little friendship too). [action, label, days together, friendship needed, only-when]
+const TALK_UNLOCKS=[
+ ['ask','🌤 Their day',1,0],
+ ['join','✨ Join in',2,0],['compliment','💗 Compliment',2,0],
+ ['discover','🌱 Get to know',3,0],
+ ['help','🌟 Help with dream',4,0],
+ ['invite','📅 Arrange visit',5,20],
+ ['housemate','🏡 Home life',6,25],
+ ['romance-menu','💗 Feelings',7,30],
+ ['about-partner','💕 Ask about their partner',3,0,n=>!!partnerFor(n.id)],
+ ['mediate','🕊️ Make peace',3,0,n=>!!strainedNeighbor(n.id)]
+];
+const daysWith=n=>state.knownDays?.[n.id]?.n||0;
+function talkUnlocked(n){const d=daysWith(n),r=state.relations[n.id]||0;return TALK_UNLOCKS.filter(([,,days,need,cond])=>d>=days&&r>=need&&(!cond||cond(n)))}
+function talkNext(n){const d=daysWith(n),r=state.relations[n.id]||0;return TALK_UNLOCKS.filter(([,,days,need,cond])=>!cond&&(d<days||r<need)).sort((a,b)=>a[2]-b[2]||a[3]-b[3])[0]}
+// each new day you stop to talk counts as a day together; returns what that opened up
+function spendDayWith(n){state.knownDays=state.knownDays||{};const k=state.knownDays[n.id]||(state.knownDays[n.id]={n:0,last:0});if(k.last===state.day)return [];
+ const before=talkUnlocked(n).map(o=>o[0]);k.n=Math.min(999,k.n+1);k.last=state.day;return talkUnlocked(n).filter(o=>!before.includes(o[0]))}
+// remembers what you've seen with each neighbour; anything newly opened gets a NEW badge
+function talkFresh(n){state.talkSeen=state.talkSeen||{};const open=talkUnlocked(n).map(o=>o[0]);
+ if(!state.talkSeen[n.id]){state.talkSeen[n.id]=open;return []}
+ return open.filter(a=>!state.talkSeen[n.id].includes(a))}
 function talkChoices(mode='main'){// v4.1: a calm first menu — Chat, one thing that matters today, a gift, and More
  if(mode==='romance'){const options=[['spark','💞 Share a spark'],['date-invite','🌷 Ask on a date'],['reflect','📖 Remember together'],['partner','💕 Make it official'],['talk-back','← Back']];$('talkActions').innerHTML=options.map(([act,label])=>'<button data-act="'+act+'">'+label+'</button>').join('');return}
  const ex=[];
@@ -2960,17 +2987,32 @@ function talkChoices(mode='main'){// v4.1: a calm first menu — Chat, one thing
  if(scene==='town'&&['mabel','bea','finn','rosie'].includes(talk))ex.push(['stew-board','🌿 Improve the village']);
  if(scene==='town'&&festivalMarket.open()&&['bea','rosie','oliver'].includes(talk))ex.push(['fmarket-overview','🎪 Visit the festival stalls']);
  if(scene==='town'&&community.festivalOpen()&&community.hosts().some(m=>m.id===talk))ex.push(['comm-talk','🎪 Help with the festival']);
-   const options=mode==='more'?[...ex.slice(1),['ask','🌤 Their day'],['discover','🌱 Get to know'],['romance-menu','💗 Feelings'],...[['about-partner','💕 Ask about their partner'],['invite','📅 Arrange visit'],['housemate','🏡 Home life'],['mediate','🕊️ Make peace'],['join','✨ Join in'],['help','🌟 Help with dream'],['compliment','💗 Compliment']],['talk-back','← Back']]
-  :[['chat','💬 Chat'],...ex.slice(0,1).map(([a,l])=>[a,l,'talk-special']),['gift','🎁 Give a gift'],['more-talk','✨ More'],['bye','See you!']];
- $('talkActions').innerHTML=options.map(([act,label,cls])=>'<button data-act="'+act+'"'+(cls?' class="'+cls+'"':'')+'>'+label+'</button>').join('');
+  const n=NPCS.find(o=>o.id===talk),fresh=n?talkFresh(n):[];
+  const options=mode==='more'?[...ex.slice(1),...(n?talkUnlocked(n):[]).map(([a,l])=>[a,l,fresh.includes(a)?'talk-new':'']),['talk-back','← Back']]
+  :[['chat','💬 Chat'],...ex.slice(0,1).map(([a,l])=>[a,l,'talk-special']),['gift','🎁 Give a gift'],['more-talk',fresh.length?'✨ More · NEW':'✨ More',fresh.length?'talk-new':''],['bye','See you!']];
+ const next=n&&mode==='more'?talkNext(n):null;
+ $('talkActions').innerHTML=options.map(([act,label,cls])=>'<button data-act="'+act+'"'+(cls?' class="'+cls+'"':'')+'>'+label+'</button>').join('')
+  +(next?(()=>{const d=daysWith(n),r=state.relations[n.id]||0,more=next[2]-d,parts=[];
+   if(more>0)parts.push(`after ${more===1?'another day':more+' more days'} with ${escapeHtml(n.name)}`);
+   if(r<next[3])parts.push(`at ♥ ${next[3]} <span>(now ♥ ${r})</span>`);
+   return `<p class="talk-next">🔒 <b>${next[1]}</b> opens ${parts.join(' and ')}</p>`})():'');
+ // once you've opened More, everything shown there counts as seen
+ if(n&&mode==='more'&&fresh.length){state.talkSeen[n.id]=[...new Set([...state.talkSeen[n.id],...fresh])];save()}
 }
 function openTalk(id){const n=NPCS.find(a=>a.id===id);if(!n)return;closeModal();talk=id;n.emotion='happy';n.emotionUntil=tick+1.2;const r=state.relations[id]||0;
  $('talkName').textContent=n.name;$('talkRole').textContent=`${n.job} · ${friendshipRank(r)} · ♥ ${r} · ${romanceName(heartRecord(n.id))}`;$('talkPortrait').textContent='';const portrait=document.createElement('canvas');portrait.width=54;portrait.height=54;portrait.className='portrait-canvas';const pg=portrait.getContext('2d');pg.imageSmoothingEnabled=false;pg.drawImage(charArt(n,'front',0,'happy'),4,0,88,79,0,0,54,54);$('talkPortrait').append(portrait);
  $('talkText').textContent=scene==='town'?(littleSprouts.guestEcho.townDialogue(n.id)||littleSprouts.responses.dialogue(n.id)||neighborScenes.entryText(n.id)||villageLife.moodText(n.id)||(festival.active(state.day)?festival.neighborLine(n.id):neighborMoment(n))):neighborMoment(n);$('conversation').classList.remove('hidden');$('game').classList.add('talking');
+ const opened=spendDayWith(n);if(opened.length&&daysWith(n)>1)notify(`💗 ${n.name} feels more at ease with you. New to talk about: ${opened.map(o=>o[1]).join(', ')} (under ✨ More).`);
  talkChoices('main');
  $('emote').textContent='💗';$('emote').hidden=false;state.met=state.met||[];if(!state.met.includes(id)){state.met.push(id);task('meet')}changeNeed('social',7);save()}
+// a friendship rise can open a talk that was only waiting on hearts
+function talkUnlockNote(n,before){const after=state.relations[n.id]||0;if(after<=before)return;const d=daysWith(n);
+ const opened=TALK_UNLOCKS.filter(([,,days,need,cond])=>!cond&&d>=days&&before<need&&after>=need);
+ if(opened.length)notify(`💗 You and ${n.name} are closer! New to talk about: ${opened.map(o=>o[1]).join(', ')} (under ✨ More).`)}
 function closeTalk(){talk=null;$('conversation').classList.add('hidden');$('game').classList.remove('talking');$('emote').hidden=true}
-function respond(kind){const n=NPCS.find(o=>o.id===talk);if(!n)return;if(['discover','spark','date-invite','partner','reflect'].includes(kind))return heartConversation(n,kind);
+function respond(kind){const n=NPCS.find(o=>o.id===talk);if(!n)return;const before=state.relations[n.id]||0;
+ try{return respondInner(kind,n)}finally{talkUnlockNote(n,before);if(talk===n.id&&$('talkActions').querySelector('[data-act="more-talk"]'))talkChoices('main')}}
+function respondInner(kind,n){if(['discover','spark','date-invite','partner','reflect'].includes(kind))return heartConversation(n,kind);
  if(!state.socialDaily[n.id]||state.socialDaily[n.id].day!==state.day)state.socialDaily[n.id]={day:state.day,chat:0,compliment:0,gift:0,join:0};
  const daily=state.socialDaily[n.id],r=state.relations[n.id]||0,cap=kind==='chat'?2:1;
  const voices=personalityTalk[n.id]||personalityTalk.mabel;
@@ -3216,7 +3258,7 @@ function menu(){const visiting=scene==='residence';showModal('hub-menu',HUB.page
   {icon:'📤',label:'Export backup',note:'Download a copy of your save',act:'export'},
   {icon:'📥',label:'Import backup',note:'Load a saved copy',act:'import'},
   ...(oldSaveExists()?[{icon:'↩️',label:'Restore my old save',note:'The game from before the v4.0 fresh start',act:'old-save-restore'}]:[])])],
- bottom:`<p><strong>How to play</strong><br>Tap the ground to walk. Tap neighbors, homes, the café, stalls, the garden and the pond to interact. The little card above Poppy’s needs always suggests one next thing to do; tap Go to walk there. The bar at the bottom opens Home, People, Family, Collect and your Journal.</p><p>💚 No accounts, ads or purchases.</p>${showTester()&&window.HearthTester?window.HearthTester.panel(escapeHtml):''}<p class="hub-about" data-act="about-tap">Hearth & Harbor v4.10 · made with care</p>`}))}
+ bottom:`<p><strong>How to play</strong><br>Tap the ground to walk. Tap neighbors, homes, the café, stalls, the garden and the pond to interact. The little card above Poppy’s needs always suggests one next thing to do; tap Go to walk there. The bar at the bottom opens Home, People, Family, Collect and your Journal.</p><p>💚 No accounts, ads or purchases.</p>${showTester()&&window.HearthTester?window.HearthTester.panel(escapeHtml):''}<p class="hub-about" data-act="about-tap">Hearth & Harbor v4.11 · made with care</p>`}))}
 function openHub(kind){const map={'hub-home':()=>scene==='home'?ownDaybook():goScene('home'),'hub-household':householdHub,'hub-people':people,'hub-family':familyHub,'hub-album':albumHub,'hub-collect':collectHub,'hub-journal':journal,'hub-menu':menu};return (map[kind]||menu)()}
 function style(){const pendingName=$('nameInput')?.value;const outfit=['#f18bb0','#8cb2e5','#e8bc65','#83c5ad','#a29be2','#f2a577'],hair=['#453536','#895b47','#d3a76b','#393546','#b67360','#dba66a'],skin=['#f5dbb3','#eeb892','#c88d63','#8e5943','#5f4033'];
  showModal('style',`<h2>🎀 Make Your Own Villager</h2><p>A little pixel person with a style all their own.</p><label>Your name</label><input id="nameInput" class="input" maxlength="18" value="${escapeHtml(pendingName??state.name)}"/><h3>Outfit</h3><div class="swatches">${outfit.map(s=>`<button class="swatch" style="background:${s}" data-act="set-outfit" data-id="${s}"></button>`).join('')}</div><h3>Hair color</h3><div class="swatches">${hair.map(s=>`<button class="swatch" style="background:${s}" data-act="set-hair" data-id="${s}"></button>`).join('')}</div><h3>Haircut</h3><div class="haircuts">${['Bob','Side-part','Tousled','Ponytail','Buns'].map((n,i)=>`<button data-act="set-style" data-id="${i}" aria-pressed="${state.hairStyle===i}" class="haircut ${state.hairStyle===i?'selected':''}">${n}</button>`).join('')}</div><h3>Skin</h3><div class="swatches">${skin.map(s=>`<button class="swatch" style="background:${s}" data-act="set-skin" data-id="${s}"></button>`).join('')}</div>${btn('Save my look 🌷','save-look')}`)}

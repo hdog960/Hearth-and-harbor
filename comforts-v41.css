@@ -6,3 +6,11 @@
 #scene{transition:filter 1.2s ease}
 body.hh-sleeping #scene{filter:brightness(.25) saturate(.6)}
 @media (prefers-reduced-motion:reduce){#scene{transition:none}}
+/* v4.11: newly unlocked conversation options, and the next one to grow toward */
+#talkActions .talk-new{position:relative;background:#7bbf6a!important;animation:talkNew 1.6s ease-in-out infinite}
+#talkActions .talk-new::after{content:"NEW";position:absolute;top:3px;right:3px;font-size:10px;line-height:1;padding:3px 5px;background:#e86b8a;color:#fff8ec;box-shadow:0 0 0 2px #3b2b3a}
+@keyframes talkNew{50%{filter:brightness(1.12)}}
+#talkActions .talk-next{grid-column:1/-1;margin:4px 2px 0;font-size:13px;line-height:1.35;color:#6b5a50;text-align:center}
+#talkActions .talk-next b{color:#3b2b3a}
+#talkActions .talk-next span{opacity:.75}
+@media (prefers-reduced-motion:reduce){#talkActions .talk-new{animation:none}}

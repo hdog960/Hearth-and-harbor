@@ -19,7 +19,7 @@ test('from evening on, the bed offers sleeping until 6 AM, which starts the next
  assert.ok(read('comforts-v41.css').includes('body.hh-sleeping #scene{filter:brightness(.25)'));
 });
 test('a conversation opens with Chat, at most one highlighted option, a gift, More and goodbye',()=>{
- assert.ok(game.includes(":[['chat','💬 Chat'],...ex.slice(0,1).map(([a,l])=>[a,l,'talk-special']),['gift','🎁 Give a gift'],['more-talk','✨ More'],['bye','See you!']];"));
- assert.ok(game.includes("const options=mode==='more'?[...ex.slice(1),['ask','🌤 Their day'],['discover','🌱 Get to know'],['romance-menu','💗 Feelings'],"),'nothing is lost: the rest lives under More');
+ assert.ok(game.includes(":[['chat','💬 Chat'],...ex.slice(0,1).map(([a,l])=>[a,l,'talk-special']),['gift','🎁 Give a gift'],['more-talk',fresh.length?'✨ More · NEW':'✨ More',fresh.length?'talk-new':''],['bye','See you!']];"));
+ assert.ok(game.includes("const options=mode==='more'?[...ex.slice(1),...(n?talkUnlocked(n):[])"),'nothing is lost: the rest lives under More, opening up over time (v4.11)');
  assert.ok(!/options\.splice\(1,0,/.test(game.slice(game.indexOf('function talkChoices'),game.indexOf('function talkChoices')+4000)));
 });
