@@ -44,7 +44,7 @@ test('Mirror Lake closes the south-east corner and the Willowrun runs north out 
  assert.ok(HT.wet(HT.ISLAND.x,HT.ISLAND.y)&&HT.lakeDist(HT.ISLAND.x,HT.ISLAND.y)>0,'the island is land, out of reach');
  for(const k of ['cottage','cafe','library','townhall','museum','stall','festivalstand','tradeboard','projectboard','board','bugstand','picnic','arch','grovegate'])assert.ok(HT.waterDist(HT.LAYOUT[k].x,HT.LAYOUT[k].y)>40,k+' is on dry land');
  const [x,y]=HT.p([940,1290]);assert.ok(!HT.wet(x,y),'old spots that would land in the water are carried to the shore');
- const game=read('game.js');assert.ok(game.includes("dist:o.type==='pond'&&HT.lakeDist(wx,wy)<0?0:"),'tapping the lake goes fishing');
+ const game=read('game.js');assert.ok(game.includes("if(o.type==='pond')inside=HT.lakeDist(wx,wy)<0;"),'tapping the lake goes fishing');
 });
 
 test('neighbours step around scenery corners instead of freezing',()=>{

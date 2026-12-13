@@ -92,6 +92,20 @@ const fail=[];const check=(ok,msg)=>{console.log((ok?'  ✓ ':'  ✗ ')+msg);if(
   for(let k=0;k<60;k++){const dest=D.nearestWalkable({x:120+rnd()*1890,y:270+rnd()*1770},'town',true);if(!dest)continue;D.goTo(dest);for(let i=0;i<2500&&D.player.target;i++)D.step(.046);
    if(Math.hypot(D.player.x-dest.x,D.player.y-dest.y)<40)ok++;else fail++;D.player.target=null}return {ok,fail}});
  check(nav.fail===0&&nav.ok>50,'Poppy walks to every spot she is sent in the village ('+JSON.stringify(nav)+')');
+ // v4.12: real thumb taps on open ground walk her exactly there (no stray menus, no clamping to old edges)
+ const taps={ok:0,bad:[]};let seed=3;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+ for(let k=0;k<24;k++){
+  if(k%6===0){await page.evaluate(k=>{const D=HearthDebug,spots=[[600,830],[1300,1360],[2000,1320],[900,1890],[1700,1880],[2100,1150]];const [x,y]=spots[(k/6)%spots.length];D.player.x=x;D.player.y=y;D.player.target=null},k);await settle(1700)}
+  const sx=40+rnd()*310,sy=220+rnd()*380;
+  const w=await page.evaluate(([sx,sy])=>{const D=HearthDebug,p=D.screenToWorld(sx,sy),open=!D.townObjectAt(p.x,p.y)&&!D.npcs.some(n=>Math.abs(p.x-n.x)<40&&p.y>n.y-125&&p.y<n.y+16)&&[[0,0],[20,0],[-20,0],[0,-20]].every(([dx,dy])=>D.isWalkable(p.x+dx,p.y+dy,'town',true));return open?p:null},[sx,sy]);
+  if(!w)continue;await page.touchscreen.tap(sx,sy);
+  for(let i=0;i<50;i++){await settle(150);if(!(await page.evaluate(()=>!!HearthDebug.player.target)))break}
+  const at=await page.evaluate(()=>({x:HearthDebug.player.x,y:HearthDebug.player.y,talk:!document.getElementById('conversation').classList.contains('hidden'),modal:!document.getElementById('modal').classList.contains('hidden'),scene:HearthDebug.scene}));
+  if(!at.talk&&!at.modal&&at.scene==='town'&&Math.hypot(at.x-w.x,at.y-w.y)<45)taps.ok++;else{taps.bad.push([Math.round(w.x),Math.round(w.y),Math.round(at.x),Math.round(at.y),at.talk?'talk':at.modal?'modal':at.scene]);await page.evaluate(()=>{HearthDebug.handleAction('bye','');document.getElementById('closeModal')?.click();if(HearthDebug.scene!=='town')HearthDebug.goScene('town')})}
+ }
+ check(taps.bad.length===0&&taps.ok>=8,'real taps on open ground walk Poppy right there ('+JSON.stringify(taps)+')');
+ const log=await page.evaluate(()=>{HearthDebug.handleAction('tap-log','');const t=document.getElementById('tapLogText')?.value||'';document.getElementById('closeModal')?.click();return t});
+ check(/tap log/.test(log)&&/by:ground goal\(/.test(log)&&/→ arrived/.test(log),'the Menu’s Tap log records each tap, what it was taken for and how the walk ended');
  await Promise.all([page.waitForNavigation({waitUntil:'load'}).catch(()=>{}),page.evaluate(()=>HearthDebug.handleAction('tester-restore',''))]);await load();await settle(300);
  // v4.0: the one-time fresh start moves an old save aside, and the Menu can bring it back.
  const fresh=await page.evaluate(()=>{const s=HearthDebug.state;s.coins=777;s.name='Before';HearthDebug.save();localStorage.removeItem('hearth-harbor-fresh-start-v40');return true});

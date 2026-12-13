@@ -20,6 +20,13 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v4.12: "Tap and Go"
+
+- **Tap a spot and Poppy walks there.** In the bigger village, taps on the east and south sides were being pulled back to the old map's edges; now a tap anywhere on open ground is exactly where she goes.
+- **Buildings, signs and neighbours only answer taps on themselves.** Big invisible tap circles used to catch taps on the lane in front of a house (and walk her inside) or on the ground near a neighbour (and open a chat). Each now responds only to a tap on its own picture.
+- **Buildings are entered at their front door**, at the top of their footpath.
+- **Tap log** (Menu → You → Tap log): your last 40 taps, what the game took each one for, the route it planned and how the walk ended. Tap Copy and send it in if Poppy ever does something odd.
+
 ## What's new in v4.11: "Getting to Know You"
 
 - **Conversations open up gradually.** Meeting someone new, you can Chat, Give a gift, join in whatever's happening today, and ask about Their day. Each new day you stop to talk with that villager, a little more opens up:

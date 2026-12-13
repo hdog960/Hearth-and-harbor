@@ -170,7 +170,22 @@ try{if(!localStorage.getItem(FRESH_START)){const old=localStorage.getItem(SAVE);
 try{state=cleanSave(JSON.parse(localStorage.getItem(SAVE)||'{}')||{})}catch(e){state=DEF()}
 
 function save(){try{localStorage.setItem(SAVE,JSON.stringify(state))}catch(e){}};
-function notify(message){$('toast').textContent=message;$('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),2900)}
+// v4.12: Tap log. Every tap on the world is written down: where it landed, what the game took it for, the route it
+// planned and how the walk ended, so a player can copy it from the Menu and send it in when Poppy misbehaves.
+const tapLog=[];let tapNow=null;
+const r0=v=>Math.round(v);
+function tapBegin(sx,sy,wx,wy){if(player.target?.log)tapEnd(player.target.log,'interrupted by next tap');tapNow={n:(tapLog.at(-1)?.n||0)+1,t:new Date().toTimeString().slice(0,8),scene,screen:[r0(sx),r0(sy)],world:[r0(wx),r0(wy)],from:[r0(player.x),r0(player.y)],by:'',goal:null,route:0,out:'',msgs:[]};tapLog.push(tapNow);if(tapLog.length>40)tapLog.shift()}
+function tapBy(what){if(tapNow&&!tapNow.by)tapNow.by=what}
+function tapEnd(entry,out){if(entry&&!entry.out){entry.out=out;entry.end=[r0(player.x),r0(player.y)]}}
+function tapLogText(){return ['Hearth & Harbor v4.12 tap log · '+navigator.userAgent.replace(/\s+/g,' ').slice(0,90),
+ 'screen '+W+'x'+H+' scale '+worldScale.toFixed(2),
+ ...tapLog.map(e=>`#${e.n} ${e.t} ${e.scene} tap screen(${e.screen}) world(${e.world}) from(${e.from}) by:${e.by||'?'}`+(e.goal?` goal(${e.goal}) route:${e.route}`:'')+` → ${e.out||'(walking)'}`+(e.end?` at(${e.end})`:'')+(e.msgs.length?` msg:"${e.msgs.join(' | ')}"`:''))].join('\n')}
+function tapLogOpen(){showModal('tap-log',`<div class="hub"><header class="hub-head"><span class="hub-emblem">🧭</span><div><h2>Tap log</h2><p>Your last ${tapLog.length} taps and what Poppy did. Copy it and send it in if something feels wrong.</p></div></header>
+ <textarea id="tapLogText" readonly style="width:100%;height:46vh;font:11px/1.35 ui-monospace,Menlo,monospace;white-space:pre;overflow:auto">${escapeHtml(tapLogText())}</textarea>
+ <div class="hub-grid"><button data-act="tap-log-copy">📋 Copy</button><button data-act="tap-log-clear">🧹 Clear</button></div></div>`)}
+function tapLogCopy(){const text=tapLogText(),done=()=>notify('Tap log copied! Paste it to Claude.');
+ if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(done,()=>{const t=$('tapLogText');t?.select();document.execCommand?.('copy');done()});else{const t=$('tapLogText');t?.select();document.execCommand?.('copy');done()}}
+function notify(message){if(tapNow&&tapNow.msgs.length<3)tapNow.msgs.push(String(message).slice(0,80));$('toast').textContent=message;$('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),2900)}
 function drawBar(id,v){$(id).style.width=clamp(v,0,100)+'%';$(id).style.background=v<25?'#ef7e79':v<50?'#e7ba65':'#67bd88'}
 var pipPlay=null;// v4.4 Pip, for real
 var farm=null;// v4.3 the garden
@@ -2387,19 +2402,20 @@ function findPath(start,dest,where=scene){
  return out.filter((p,n)=>n>0||Math.hypot(p.x-start.x,p.y-start.y)>3);
 }
 function goTo(dest,after){
+ const log=tapNow;if(log&&!log.by)log.by=after?'action:'+String(after).replace(/\s+/g,' ').slice(0,48):'ground';
  const safe=nearestWalkable(dest);
- if(!safe){notify('That spot is out of reach.');return}
- const route=findPath(player,safe);
- if(!route.length&&Math.hypot(player.x-safe.x,player.y-safe.y)>32){notify('No clear path there.');return}
- player.target={x:safe.x,y:safe.y,route,after};
+ if(!safe){notify('That spot is out of reach.');tapEnd(log,'unreachable');return}
+ const route=findPath(player,safe);if(log){log.goal=[r0(safe.x),r0(safe.y)];log.route=route.length}
+ if(!route.length&&Math.hypot(player.x-safe.x,player.y-safe.y)>32){notify('No clear path there.');tapEnd(log,'no-path');return}
+ player.target={x:safe.x,y:safe.y,route,after,log};
  if(Math.hypot(safe.x-player.x,safe.y-player.y)<24){const t=player.target;player.target=null;if(t.after)t.after()}
 }
 function approachObject(o){
- const access=o.type==='house'?{x:o.x+122,y:o.y+27}:
+ // v4.12: buildings are entered at their front door, at the top of their footpath
+ const access=o.type==='house'||o.type==='residence'||o.type==='museum'?{x:o.x,y:o.y+16}:
   o.type==='garden'?{x:HT.GARDEN.x+81,y:HT.GARDEN.y+152}:
   o.type==='pond'?{x:HT.POND.x,y:HT.POND.y-12}:
-  o.type==='museum'?{x:o.x-149,y:o.y+40}:
-  o.type==='grovegate'?{x:o.x-85,y:o.y+52}:
+  o.type==='grovegate'?{x:o.x-40,y:o.y+12}:
   o.type==='projectboard'?{x:o.x+75,y:o.y+65}:
   o.type==='stall'?{x:o.x+28,y:o.y+45}:{x:o.x,y:o.y+45};
  return nearestWalkable(access)||access;
@@ -2474,7 +2490,7 @@ function commitPlacement(wx,wy){
  notify(stored?'Furniture returned from storage — no extra charge! ✨':'Your room is coming together! ✨');
  return true;
 }
-function clickWorld(x,y){if(modal||talk)return;if(householdBusy&&!placement){stopRoutine();notify('Routine paused. You are in control.');}
+function clickWorld(x,y){if(modal||talk)return;tapBegin(x,y,(x-W/2)/worldScale+cam.x,(y-H*.54)/worldScale+cam.y);if(householdBusy&&!placement){stopRoutine();notify('Routine paused. You are in control.');}
  const wx=(x-W/2)/worldScale+cam.x,wy=(y-H*.54)/worldScale+cam.y;
  if(placement&&(scene==='home'||scene==='residence')){commitPlacement(wx,wy);return}
  if((scene==='grove'||wilds?.has(scene))&&pipPlay?.tap(wx,wy))return;
@@ -2601,14 +2617,23 @@ function clickWorld(x,y){if(modal||talk)return;if(householdBusy&&!placement){sto
   const festivalStall=festivalMarket.hit(wx,wy);if(festivalStall){goTo(nearestWalkable({x:festivalStall.walkX,y:festivalStall.walkY},'town',true)||{x:festivalStall.walkX,y:festivalStall.walkY},()=>festivalMarket.visit(festivalStall.id));return}
  const remembered=memoryWalk.hit(wx,wy);if(remembered){goTo(nearestWalkable({x:remembered.walkX,y:remembered.walkY},'town',true)||{x:remembered.walkX,y:remembered.walkY},()=>memoryWalk.visit(remembered.id));return}
  const upgrade=stewardship.hit(wx,wy);if(upgrade){goTo(nearestWalkable({x:upgrade.walkX,y:upgrade.walkY},'town',true)||{x:upgrade.walkX,y:upgrade.walkY},()=>stewardship.use(upgrade.id));return}
- const character=NPCS.map(n=>({n,dist:Math.hypot(wx-n.x,wy-(n.y-66))})).sort((a,b)=>a.dist-b.dist)[0];
- if(character&&character.dist<84){const n=character.n;goTo(approachNeighbor(n),()=>openTalk(n.id));if(player.target)player.target.npcId=n.id;return}
- const actions=objects.filter(o=>o.action).map(o=>({o,dist:o.type==='pond'&&HT.lakeDist(wx,wy)<0?0:Math.hypot(wx-o.x,(wy-(o.type==='house'?o.y-100:o.type==='museum'?o.y-95:o.type==='residence'?o.y-77:o.type==='festivalstand'?o.y-80:o.type==='projectboard'?o.y-88:o.y-30)))})).sort((a,b)=>a.dist-b.dist);
- const hit=actions[0];if(hit&&hit.dist<(hit.o.type==='house'?150:hit.o.type==='residence'?118:hit.o.type==='museum'?148:hit.o.type==='pond'?135:hit.o.type==='festivalstand'?118:hit.o.type==='projectboard'?115:hit.o.type==='discovery'?56:90)){
-  const o=hit.o;goTo(approachObject(o),()=>perform(o.action,o));return;
- }
- goTo({x:clamp(wx,65,1460),y:clamp(wy,200,1440)});
+ // v4.12: a neighbour answers a tap on them (their sprite, with a little thumb room), not on the ground around them
+ const character=NPCS.filter(n=>Math.abs(wx-n.x)<34&&wy>n.y-120&&wy<n.y+12).map(n=>({n,dist:Math.hypot(wx-n.x,wy-(n.y-55))})).sort((a,b)=>a.dist-b.dist)[0];
+ if(character){const n=character.n;tapBy('neighbour:'+n.id);goTo(approachNeighbor(n),()=>openTalk(n.id));if(player.target)player.target.npcId=n.id;return}
+ // v4.12: a building or sign answers only a tap on its own picture, so tapping the lane in front of a house walks
+ // there instead of going inside. Anything else is simply a place to walk to.
+ const hit=townObjectAt(wx,wy);if(hit){tapBy('object:'+hit.type);goTo(approachObject(hit),()=>perform(hit.action,hit));return}
+ tapBy('ground');goTo({x:clamp(wx,HT.bounds.minx,HT.bounds.maxx),y:clamp(wy,HT.bounds.miny,HT.bounds.maxy)});
 }
+// the tappable picture of each village thing: [half-width, top above the base, bottom below the base]
+const TAP_BOX={house:[112,205,6],residence:[96,178,6],museum:[104,175,6],stall:[66,110,8],festivalstand:[58,150,8],projectboard:[56,150,8],tradeboard:[52,120,8],board:[52,120,8],bugstand:[52,125,8],grovegate:[62,150,8],garden:[0,0,0],discovery:[24,42,10]};
+function townObjectAt(wx,wy){let best=null,bd=1e9;
+ for(const o of objects){if(!o.action)continue;let inside=false;
+  if(o.type==='pond')inside=HT.lakeDist(wx,wy)<0;
+  else if(o.type==='garden')inside=wx>HT.GARDEN.x-12&&wx<HT.GARDEN.x+175&&wy>HT.GARDEN.y-16&&wy<HT.GARDEN.y+120;
+  else{const b=TAP_BOX[o.type]||[36,70,8];inside=Math.abs(wx-o.x)<b[0]&&wy>o.y-b[1]&&wy<o.y+b[2]}
+  if(!inside)continue;const d=Math.hypot(wx-o.x,wy-o.y);if(d<bd){bd=d;best=o}}
+ return best}
 function perform(action,obj){if(action==='trade-board')return trades.board();if(action==='stew-board')return stewardship.board();if(action==='mw26-board')return memoryWalk.board();if(action==='festival-calendar')return festival.active(state.day)?festival.play():festival.calendar();if(action==='grove-entry')return goScene('grove');if(action==='museum-entry')return goScene('museum');if(action==='collect-nature')return collectNature(obj);if(action==='nature-gallery')return natureCabinet();if(action==='fish-guide')return fishingGame.overview();if(action==='fish-aquarium')return fishingGame.aquarium();if(action==='bug-hunt')return bugHunt.journal();if(action==='residence')return housingBoard();if(action==='home')return goScene('home');if(action==='cafe')return cafe();if(action==='library'){changeNeed('fun',16);notify('You found a beautiful new story! 📖');return}if(action==='hall')return townHall();if(action==='market')return market();if(action==='garden')return garden();if(action==='fish')return fishing();}
 function update(dt){tick+=dt;pipPlay?.update(dt);if(speed>0){familyTable.update(dt);helpingHands.update(dt);hobbyStudio.update(dt);}advanceHouseholdHold(dt);
  if(!talk&&!modal){const next=player.target;if(next){
@@ -2622,11 +2647,12 @@ function update(dt){tick+=dt;pipPlay?.update(dt);if(speed>0){familyTable.update(
    else if((()=>{const ux=dx/d*step,uy=dy/d*step;for(const sd of [1,-1]){const ax=player.x-uy*sd,ay=player.y+ux*sd;if(isWalkable(ax,ay,scene,true)){player.x=ax;player.y=ay;return true}}return false})()){}// v4.10: sidestep round a trunk
    else{next.stuck=(next.stuck||0)+1;// v4.8: plan again from here before giving up
     const again=next.stuck<=3?findPath(player,{x:next.x,y:next.y}):[];
-    if(again.length)next.route=again;else{player.target=null;notify('Poppy can’t find a way there. Try a spot nearby!')}}
+    if(next.log)next.log.replans=(next.log.replans||0)+1;
+    if(again.length)next.route=again;else{player.target=null;notify('Poppy can’t find a way there. Try a spot nearby!');tapEnd(next.log,'stuck after '+(next.log?.replans||0)+' replans')}}
   }else{
    if(isWalkable(point.x,point.y,scene,true)){player.x=point.x;player.y=point.y}
    if(next.route?.length){next.route.shift()}
-   if(!next.route?.length){player.target=null;player.facing='front';if(next.after)next.after()}
+   if(!next.route?.length){player.target=null;player.facing='front';tapEnd(next.log,'arrived'+(next.log?.replans?' ('+next.log.replans+' replans)':''));if(next.after)next.after()}
   }
  }}
  littleSprouts.advance(dt);
@@ -3252,13 +3278,13 @@ function journal(){const done=questDefs.filter(q=>(state.quests[q.id]||0)>=q.max
   {icon:'🌷',label:'Community Diary',note:'Neighbors make the village',act:'vl-board'}])]}))}
 function menu(){const visiting=scene==='residence';showModal('hub-menu',HUB.page('hub-menu',{title:'Menu',intro:'Your progress saves on this device automatically.',
  sections:[visiting?HUB.section('This home',[{icon:'🧺',label:'Household',note:'Run this home',act:'hub-household'}]):'',
- HUB.section('You',[{icon:'🎀',label:'Your look',note:'Name, outfit and hair',act:'style-open'},{icon:'⭐',label:'Guide tips',note:state.guide?.off?'Off · tap to turn on':'On · tap to turn off',act:'guide-toggle'}]),
+ HUB.section('You',[{icon:'🎀',label:'Your look',note:'Name, outfit and hair',act:'style-open'},{icon:'⭐',label:'Guide tips',note:state.guide?.off?'Off · tap to turn on':'On · tap to turn off',act:'guide-toggle'},{icon:'🧭',label:'Tap log',note:'Copy what your last taps did',act:'tap-log'}]),
  HUB.section('Saves',[
   {icon:'💾',label:'Save now',note:'Saving also happens on its own',act:'save'},
   {icon:'📤',label:'Export backup',note:'Download a copy of your save',act:'export'},
   {icon:'📥',label:'Import backup',note:'Load a saved copy',act:'import'},
   ...(oldSaveExists()?[{icon:'↩️',label:'Restore my old save',note:'The game from before the v4.0 fresh start',act:'old-save-restore'}]:[])])],
- bottom:`<p><strong>How to play</strong><br>Tap the ground to walk. Tap neighbors, homes, the café, stalls, the garden and the pond to interact. The little card above Poppy’s needs always suggests one next thing to do; tap Go to walk there. The bar at the bottom opens Home, People, Family, Collect and your Journal.</p><p>💚 No accounts, ads or purchases.</p>${showTester()&&window.HearthTester?window.HearthTester.panel(escapeHtml):''}<p class="hub-about" data-act="about-tap">Hearth & Harbor v4.11 · made with care</p>`}))}
+ bottom:`<p><strong>How to play</strong><br>Tap the ground to walk. Tap neighbors, homes, the café, stalls, the garden and the pond to interact. The little card above Poppy’s needs always suggests one next thing to do; tap Go to walk there. The bar at the bottom opens Home, People, Family, Collect and your Journal.</p><p>💚 No accounts, ads or purchases.</p>${showTester()&&window.HearthTester?window.HearthTester.panel(escapeHtml):''}<p class="hub-about" data-act="about-tap">Hearth & Harbor v4.12 · made with care</p>`}))}
 function openHub(kind){const map={'hub-home':()=>scene==='home'?ownDaybook():goScene('home'),'hub-household':householdHub,'hub-people':people,'hub-family':familyHub,'hub-album':albumHub,'hub-collect':collectHub,'hub-journal':journal,'hub-menu':menu};return (map[kind]||menu)()}
 function style(){const pendingName=$('nameInput')?.value;const outfit=['#f18bb0','#8cb2e5','#e8bc65','#83c5ad','#a29be2','#f2a577'],hair=['#453536','#895b47','#d3a76b','#393546','#b67360','#dba66a'],skin=['#f5dbb3','#eeb892','#c88d63','#8e5943','#5f4033'];
  showModal('style',`<h2>🎀 Make Your Own Villager</h2><p>A little pixel person with a style all their own.</p><label>Your name</label><input id="nameInput" class="input" maxlength="18" value="${escapeHtml(pendingName??state.name)}"/><h3>Outfit</h3><div class="swatches">${outfit.map(s=>`<button class="swatch" style="background:${s}" data-act="set-outfit" data-id="${s}"></button>`).join('')}</div><h3>Hair color</h3><div class="swatches">${hair.map(s=>`<button class="swatch" style="background:${s}" data-act="set-hair" data-id="${s}"></button>`).join('')}</div><h3>Haircut</h3><div class="haircuts">${['Bob','Side-part','Tousled','Ponytail','Buns'].map((n,i)=>`<button data-act="set-style" data-id="${i}" aria-pressed="${state.hairStyle===i}" class="haircut ${state.hairStyle===i?'selected':''}">${n}</button>`).join('')}</div><h3>Skin</h3><div class="swatches">${skin.map(s=>`<button class="swatch" style="background:${s}" data-act="set-skin" data-id="${s}"></button>`).join('')}</div>${btn('Save my look 🌷','save-look')}`)}
@@ -3329,6 +3355,7 @@ function handleAction(action,id){
  if(action==='daily-claim')return claimDaily(id);
  if(action==='welcome-done'){closeModal();guideTick();return}
  if(action==='wilds-journal')return wildsJournal();
+ if(action==='tap-log')return tapLogOpen();if(action==='tap-log-copy')return tapLogCopy();if(action==='tap-log-clear'){tapLog.length=0;return tapLogOpen()}
  if(action.startsWith('wilds-'))return wilds.handle(action,id);
  if(action.startsWith('farm-'))return farm.handle(action,id);
  if(action.startsWith('pp-'))return pipPlay.handle(action,id);
@@ -3418,7 +3445,7 @@ function bind(){
 }
 // v3.1: hidden tester hook, only with ?debug in the address. Never used by normal play.
 if(/[?&]debug\b/.test(location.search))window.HearthDebug={get state(){return state},get wilds(){return wilds},get scene(){return scene},get player(){return player},objects,findPath,isWalkable,nearestWalkable,goTo,goScene,handleAction,approachObject,save,updateUI,
- npcs:NPCS,town:{VILLAGER_ROUTINES,COMMUNITY_EVENTS,VISIT_PLACES,COUPLE_RITUAL_PLACES,WEDDING_VENUES,DATE_PLACES,RESIDENCES,NATURE_SPOTS},step:dt=>update(dt),setSpeed:v=>{speed=v}};
+ townObjectAt:(x,y)=>townObjectAt(x,y),screenToWorld:(x,y)=>({x:(x-W/2)/worldScale+cam.x,y:(y-H*.54)/worldScale+cam.y}),npcs:NPCS,town:{VILLAGER_ROUTINES,COMMUNITY_EVENTS,VISIT_PLACES,COUPLE_RITUAL_PLACES,WEDDING_VENUES,DATE_PLACES,RESIDENCES,NATURE_SPOTS},step:dt=>update(dt),setSpeed:v=>{speed=v}};
 
 // ---------- v4.4: Pip, for real ----------
 pipPlay=window.HearthPipPlay.setup({getState:()=>state,save,notify,showModal,closeModal,coins:v=>coins(v),addIngredient:(id,n)=>addIngredient(id,n),
