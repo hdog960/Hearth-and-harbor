@@ -52,6 +52,7 @@ const charCache=new Map();
 const KINDS=['dress','overalls','apron','sweater'];
 function charKey(o,dir,frameNo,emote){
  if(o.id==='pip'&&o.teen){const e=emote==='happy'?'happy':'neutral';return `adult:overalls:3:${dir}:${e==='neutral'?frameNo:0}:${e}`}
+ if(o.child&&o.id!=='pip'&&o.id!=='wren'){const kind=o.kind==='dress'?'dress':'overalls';return `child:${kind}:${kind==='dress'?0:3}:${dir}:${emote==='happy'?0:frameNo}:${emote==='happy'?'happy':'neutral'}`}// v5.5: the family's own children
  const child=o.child||o.id==='pip'||o.id==='wren'||o.kind==='child';
  if(child){const kind=o.id==='wren'?'dress':'overalls',style=o.id==='wren'?0:3;
   return `child:${kind}:${style}:${dir}:${emote==='happy'?0:frameNo}:${emote==='happy'?'happy':'neutral'}`}

@@ -207,5 +207,19 @@ function setup(api){
  const lamps=()=>[{type:'lamp',x:200,y:520},{type:'lamp',x:760,y:520}];
  return {has,S:S_,walkable,bounds,hit,approach,act,enter,drawGround,drawLayer,lamps,handle,isOpen,exitTown:true,state:S,todays,todaysFlowers,match:()=>match(),_pick:()=>pick}
 }
-root.HearthShops={setup,clean,PASTRIES,FLOWERS,BOUQUETS,KEEPERS,OPEN,CLOSE};
+// shared art for the other walk-in shops (v5.5+)
+const ART={R:(g,c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},
+ room(g,P,wall1,wall2,floorA,floorB){const R=ART.R;R(g,P.out,-300,-300,WW+600,WH+600);for(let x=60;x<WW-60;x+=24)R(g,(x/24|0)%2?wall1:wall2,x,0,24,330);R(g,P.w1,60,300,WW-120,36);R(g,P.w3,60,300,WW-120,6);
+  for(let y=336;y<WH-30;y+=24){R(g,(y/24|0)%2?floorA:floorB,60,y,WW-120,24);for(let x=60+((y/24|0)%3)*60;x<WW-60;x+=180)R(g,P.w1,x,y,3,24)}
+  R(g,P.w0,36,0,27,WH);R(g,P.w0,WW-63,0,27,WH);R(g,P.w0,36,WH-36,WW-72,36);R(g,P.w2,420,WH-42,120,42);R(g,P.gold,432,WH-30,96,6)},
+ window(g,P,x,y){const R=ART.R;R(g,P.out,x,y,120,120);R(g,P.t3,x+6,y+6,108,108);R(g,P.c3,x+57,y+6,6,108);R(g,P.c3,x+6,y+57,108,6);R(g,P.l3,x+6,y+84,108,30);R(g,P.out,x-6,y+120,132,9);R(g,P.w2,x-3,y+120,126,6)},
+ plaque(g,P,x,y){const R=ART.R;R(g,P.out,x-33,y-27,66,48);R(g,P.gold,x-30,y-24,60,42);R(g,P.fy||P.gold,x-27,y-21,54,6);R(g,P.w1,x-21,y-6,42,3);R(g,P.w1,x-15,y+3,30,3)},
+ counter(g,P,top,front,edge){const R=ART.R;R(g,P.out,306,478,348,66);R(g,top,312,484,336,24);R(g,front,312,508,336,30);R(g,edge,312,484,336,5)},
+ exit(g,P,front,open,closedText){if(!front)return;const R=ART.R;R(g,P.c3,432,858,96,21);g.fillStyle=P.out;g.font='12px sans-serif';g.textAlign='center';g.fillText('↓ OUT',480,873);
+  if(!open){R(g,P.c3,380,560,200,30);g.fillStyle=P.out;g.fillText(closedText||'CLOSED · OPENS AT 7',480,580)}g.textAlign='left'},
+ WW,WH,OPEN,CLOSE,
+ // the standard little shop room: walls, counter, a door; walking stays in front of the counter
+ walkable:(x,y,extra)=>!(x<90||x>WW-90||y<500||y>850||(Math.abs(x-480)<170&&y<540)||(extra&&extra(x,y))),
+ isOpen:api=>{const m=api.getState().minute%1440;return m>=OPEN&&m<CLOSE}};
+root.HearthShops={setup,clean,PASTRIES,FLOWERS,BOUQUETS,KEEPERS,OPEN,CLOSE,ART};
 })(typeof window!=='undefined'?window:globalThis);

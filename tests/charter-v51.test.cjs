@@ -44,7 +44,7 @@ test('after an opening, two whole seasons pass before the next dream, and only o
  for(let i=0;i<3;i++){w.ch.handle('ch-pay','bakery');daysTo(w,w.s.day+2)}
  w.ch.handle('ch-open-done','bakery');const opened=w.s.day;assert.equal(w.ch.rec('flowers'),undefined);
  daysTo(w,opened+13);assert.equal(w.ch.rec('flowers'),undefined);daysTo(w,opened+14);assert.equal(w.ch.rec('flowers').st,'dream');
- assert.equal(w.C.PLACES.filter(p=>p.ready).length,2,'only places with real rooms can be dreamt of');
+ assert.ok(w.C.PLACES.filter(p=>p.ready).length>=2);assert.ok(w.C.PLACES.some(p=>!p.ready),'places without rooms yet are never dreamt of');
 });
 test('bad saves are cleaned: unknown places, stolen lots, strangers as backers',()=>{
  const {C,HT}=world(),ids=HT.LOTS.map(l=>l.id);
@@ -89,7 +89,7 @@ test('the charter and shops are wired into the game, the save and the Home Scree
  assert.ok(html.indexOf('charter-v51.js')<html.indexOf('game.js?v='));
  assert.ok(game.includes('res.charter=window.HearthCharter')&&game.includes('res.shops=window.HearthShops'));
  assert.ok(game.includes('charter.tick();growth.tick();'),'time moves the charter on each new day');
- assert.ok(game.includes("{const co=scene==='town'&&(charter.talkOption(talk)||growth.talkOption(talk));if(co)ex.push(co)}"),'the dream shows up when you talk');
+ assert.ok(game.includes("{const co=scene==='town'&&(charter.talkOption(talk)||growth.talkOption(talk)"),'the dream shows up when you talk');
  assert.ok(game.includes("label:'Village Charter'"));assert.ok(game.includes('Y${Math.floor((Math.max(1,state.day)-1)/28)+1}'),'the year is on screen');
  assert.ok(/const PLACES=\[wildsCore,library,fair,shops[,\]]/.test(game));
 });

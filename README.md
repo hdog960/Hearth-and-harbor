@@ -20,6 +20,20 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v5.5: "Family"
+
+- **A baby.** With a partner, a new talk option appears: "👶 Talk about a family". About a week later the baby arrives, and you choose a girl, a boy or a surprise, and the name.
+- **Without a partner**, from the village's first autumn, Jun can help you welcome a little one who needs a home.
+- **Growing up.** Baby (a week), child (two years), teen (a year), then grown. Once a day you can feed, cuddle or sing to a baby; read, draw, play or bake with a child; talk, practise music, explore or study with a teen. That builds your bond and their nature (curious, creative, kind or brave), which shapes who they become.
+- **Where they are.** Children are at home in the cottage (babies in a cradle) and play by the cottage door by day.
+- **Generations.** A grown child can be played any time (Family → Our family). Each person keeps their own name, look and sweetheart, and your parent's partner is family, not a sweetheart.
+- **The elder years.** Poppy is an adult from Year 4 and an elder (silver hair) from Year 10. Around Year 14, once someone in the family is grown, she says a gentle goodbye. Play carries on with her heir.
+- **The Memorial Garden** by Mirror Lake: a stone for each person you've said goodbye to, with the story of their life, and a place to leave flowers.
+- **Thimble & Thread**, the tailor (Rosie's dream in the Village Charter, run by Margot).
+  - Sixteen seasonal fabrics to collect.
+  - A mirror to dress anyone in the family: dress, overalls, sweater or apron, in any fabric.
+  - Daily sewing with Margot: follow the needle and tap on each stitch mark, then give what you make to a neighbour.
+
 ## What's new in v5.4: "The Fairy Garden"
 
 A place of your own beyond the brook, to grow and pass down.

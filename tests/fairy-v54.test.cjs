@@ -76,7 +76,7 @@ test('bad saves are cleaned',()=>{
  assert.equal(H.ITEMS.length>=40,true);assert.equal(new Set(H.ITEMS.map(i=>i.id)).size,H.ITEMS.length);
 });
 test('the garden is wired into the game, the save and the Home Screen cache',()=>{
- assert.ok(game.includes('const PLACES=[wildsCore,library,fair,shops,fairy]'));assert.ok(game.includes('res.fairy=window.HearthFairy'));
+ assert.ok(/const PLACES=\[wildsCore,library,fair,shops,fairy[,\]]/.test(game));assert.ok(game.includes('res.fairy=window.HearthFairy'));
  assert.ok(game.includes("if(scene==='fairy'&&fairy.tap(wx,wy))return;"));assert.ok(game.includes("if(scene==='wilds'&&fairy.wildsHit(wx,wy))"));
  assert.ok(game.includes('if(fairy.groveHit(wx,wy))'));assert.ok(game.includes("if(scene==='wilds')fairy.drawWilds(ctx,tick)"));
  assert.ok(game.includes("if(scene==='fairy'&&next!=='fairy')fairy?.leaving();"),'leaving puts the decorating bar away');
