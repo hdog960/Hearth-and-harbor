@@ -23,3 +23,19 @@
 #modalContent .hh-seg{display:flex;gap:8px;margin:6px 0}
 #modalContent .hh-seg button{flex:1;margin:0;padding:10px 6px;font-size:14px}
 #modalContent .hh-seg button.on{background:#7bbf6a;color:#fff;box-shadow:inset 0 0 0 2px #4f8a45}
+/* v5.4 fairy garden */
+#modalContent .hh-tabs{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
+#modalContent .hh-tabs button{flex:1 0 36px;margin:0;padding:7px 0;font-size:18px;min-width:0}
+#modalContent .hh-tabs button.on{background:#7bbf6a;box-shadow:inset 0 0 0 2px #4f8a45}
+#modalContent .hh-field{display:flex;flex-direction:column;gap:4px;margin:6px 0}
+#modalContent .hh-field label{font-size:12px;font-weight:700;color:#6b5a50}
+#modalContent .hh-field input{font:inherit;font-size:15px;padding:9px 10px;border:0;box-shadow:inset 0 0 0 2px #d9c39a;background:#fffaf0;border-radius:0}
+#modalContent .hh-quiet{text-align:center;font-size:28px;letter-spacing:6px;color:#6f6b86}
+#modalContent .hh-names span{font-size:12px}
+#modalContent .hh-portal .hh-ico{background:linear-gradient(135deg,#ffd1dc,#fff3a8,#c9f6f8,#d3bdf5)}
+#hhGardenBar{position:fixed;left:8px;right:8px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:40;display:none;background:#fbf2df;box-shadow:0 0 0 3px #3b2b3a,0 6px 0 rgba(0,0,0,.2);padding:8px;font-family:inherit}
+#hhGardenBar p{margin:0 0 6px;font-size:12.5px;color:#3b2b3a;text-align:center}
+#hhGardenBar div{display:flex;gap:6px}
+#hhGardenBar button{flex:1;font:inherit;font-size:13px;padding:9px 2px;border:0;background:#fffaf0;box-shadow:inset 0 0 0 2px #d9c39a;color:#3b2b3a}
+#hhGardenBar button.on{background:#d3bdf5;box-shadow:inset 0 0 0 2px #9c7ad9}
+#hhGardenBar button.done{background:#7bbf6a;color:#fff;box-shadow:inset 0 0 0 2px #4f8a45}

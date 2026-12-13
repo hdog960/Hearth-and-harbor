@@ -20,6 +20,23 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v5.4: "The Fairy Garden"
+
+A place of your own beyond the brook, to grow and pass down.
+
+- **Rainbow sparkles** bounce about on Whispering Brook in the Cloverbank Wilds from the very start. For now they're only a curiosity.
+- **A cloaked stranger** appears on the grove path just before the Whispering Brook sign once three neighbours are good friends (25 ♥ each). They say only "…", hand you a rainbow stone, and are never seen again.
+- **With the stone**, the sparkles open a portal in the water to your own **Fairy Garden**. Name it whatever you like.
+- **Lumi and Wisp**, two little sprites, live in a toadstool house there.
+  - Every day they bring a gift of glimmer (fairy dust), and dew motes appear to gather.
+  - They ask for little things and reward you when you place them, and they chat.
+- **Decorate freely.** 45 things across flowers, mushrooms, plants, trees, lights, water, little buildings and critters, plus four kinds of path to paint. Place, move, flip, pick up, and repaint as often as you like.
+- **Bloom.** The more beautiful and varied the garden, the higher its Bloom level (up to 12). Each level unlocks new things to place and brings a gift, including coins and rare seeds for your farm.
+- **Push back the mist** three times as Bloom grows (the Mossy Hollow, the Lantern Dell, the Starlit Meadow). The glade becomes a wide meadow.
+- **The Heirloom Tree** grows a little each year. Hang a lantern each season with your own words for a memory, and carve your name in the bark. Each generation adds theirs.
+- **The wishing pool:** toss a coin once a day, and the wish comes true the next morning.
+- The garden glows softly at night: lanterns, firefly jars, crystals and glowcaps all light up.
+
 ## What's new in v5.3: "A Little Music"
 
 - **Relaxing music that writes itself.** There's no recording: a small band plays live in the game, with a soft electric piano, a warm pad, a quiet bass and a melody on top. Melodies come in short phrases that return with small changes, and the band writes new ones every few minutes, so it never loops.
