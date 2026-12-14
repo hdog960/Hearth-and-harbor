@@ -237,6 +237,7 @@ function drawWaterTop(g,tick,season){
  const D=HT.DOCK;g.fillStyle=P.a1;g.fillRect(D.x0+6,D.y1-3,D.x1-D.x0,9);
  for(const [x,y] of [[D.x0,D.y0+30],[D.x1-9,D.y0+30],[D.x0,D.y1-12],[D.x1-9,D.y1-12]]){g.fillStyle=P.out;g.fillRect(x-3,y,15,21);g.fillStyle=P.w0;g.fillRect(x,y,9,18)}
  g.fillStyle=P.out;g.fillRect(D.x0-3,D.y0,D.x1-D.x0+6,D.y1-D.y0);for(let y=D.y0+3;y<D.y1-3;y+=12){g.fillStyle=(y/12|0)%2?P.w2:P.w3;g.fillRect(D.x0,y,D.x1-D.x0,9);g.fillStyle=P.w1;g.fillRect(D.x0,y+9,D.x1-D.x0,3)}
+ if(HT.HARBOR&&(HT.HARBOR.on||HT.HARBOR.built))return;// v5.8: once the Harbor is built its own boats are moored along the quay
  // the rowboat: bow to the north, rocking gently on its mooring line
  const bx=D.x1+27,by=D.y1-120+Math.round(Math.sin(tick*1.6))*3,rows=[[15,0],[12,3],[9,6],[6,9],[6,12],[3,15],[3,18],[3,21],[3,24],[3,27],[3,30],[3,33],[3,36],[3,39],[3,42],[3,45],[3,48],[3,51],[3,54],[3,57],[3,60],[3,63],[6,66],[6,69]];
  const BW=36;g.fillStyle=P.a1;g.fillRect(bx+3,by+72,BW-6,6);g.fillRect(bx+9,by+78,BW-18,3);
@@ -529,6 +530,7 @@ function drawLighting(g,{minute=720,scene='town',objects=[],lowCanvas=null}={}){
  if(glow>.02&&!indoor){
   g.save();
   for(const o of objects){
+   if(o.type==='glow'){g.globalCompositeOperation='lighter';stepGlow(g,o.x,o.y,o.r||8,o.c||'255,205,130',(o.a||.2)*glow);if(o.core){stepGlow(g,o.x,o.y,Math.max(2,(o.r||8)>>2),'255,244,200',.6*glow)}continue}// v5.8: harbor lamps and the lighthouse
    if(o.type==='firefly'){g.globalCompositeOperation='lighter';stepGlow(g,o.x,o.y,4,'255,240,140',.3*glow);stepGlow(g,o.x,o.y,2,'255,250,200',.7*glow);continue}
    if(o.type==='lamp'){g.globalCompositeOperation='lighter';stepGlow(g,o.x,o.y-96,13,'255,190,110',.10*glow);stepGlow(g,o.x,o.y-96,8,'255,205,130',.16*glow);stepGlow(g,o.x,o.y-96,3,'255,236,180',.5*glow);
     g.globalCompositeOperation='source-over';g.fillStyle=`rgba(251,234,184,${glow})`;g.fillRect(snap(o.x-9),snap(o.y-105),15,18)}

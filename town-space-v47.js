@@ -131,14 +131,19 @@ const memo=new Map();
 function warp(x,y){const key=x+','+y;let r=memo.get(key);if(r)return r.slice();
  let sx=0,sy=0,sw=0,hit=null;for(const a of ANCHORS){const dx=x-a.o[0],dy=y-a.o[1],d2=dx*dx+dy*dy;if(d2<1){hit=a;break}const w=1/(d2*d2*d2);sx+=w*a.d[0];sy+=w*a.d[1];sw+=w}
  r=hit?[Math.round(x+hit.d[0]),Math.round(y+hit.d[1])]:dry(Math.round(x+sx/sw),Math.round(y+sy/sw));if(memo.size<5000)memo.set(key,r);return r.slice()}
+// v5.8 The Harbor: the old landing on Mirror Lake's north shore. It is not one of the village lots: only the
+// Harbor can be built here. Once the Harbor opens, its quay (joined to the old dock) and its pier are walkable.
+const LANDING={id:'harbor-landing',name:'The old landing, Mirror Lake',x:2095,y:2010,shore:true};
+const HARBOR={on:false,built:false,walks:[{x0:1940,x1:2300,y0:2010,y1:2060},{x0:2122,x1:2166,y0:2056,y1:2190}],light:{x:2144,y:2228}};
+const onHarbor=(x,y)=>HARBOR.on&&HARBOR.walks.some(w=>x>=w.x0&&x<=w.x1&&y>=w.y0&&y<=w.y1);
 const marked=new WeakSet();
 const PAIRS=[['x','y'],['walkX','walkY'],['cx','cy']];
 const HT={LOTS,
  W,H,LAYOUT,PLAZA,POND,GARDEN,ROADS,warp,MEADOW,LAKE,RIVER,BRIDGE,DOCK,lakeDist,riverDist,waterDist,riverHalf,lakeShape,onBridge,onDock,dry,
  // can't walk here: open water (the bridge and the dock are fine)
- wet:(x,y)=>(!onBridge(x,y)&&!onDock(x,y)&&waterDist(x,y)<8)||islandDist(x,y)<20||(y<1900&&x>riverX(y)&&!(y>1236&&y<1372&&x<2680)&&!openArea(x,y))
+ wet:(x,y)=>(!onBridge(x,y)&&!onDock(x,y)&&!onHarbor(x,y)&&waterDist(x,y)<8)||islandDist(x,y)<20||(y<1900&&x>riverX(y)&&!(y>1236&&y<1372&&x<2680)&&!openArea(x,y))
   ||(y>2240&&!openArea(x,y)),// v5.2: the woods beyond Orchard Row stay closed until Orchard Hills opens
- riverX,ISLAND,islandDist,
+ riverX,ISLAND,islandDist,LANDING,HARBOR,onHarbor,setHarbor:on=>{HARBOR.on=!!on},
  bounds:{minx:150,maxx:2550,miny:330,maxy:2330},
  DISTRICTS,openDistrict,isOpen:id=>OPEN.has(id),openArea,inArea,
  allLots:()=>[...LOTS.filter(l=>!DISTRICTS.some(d=>d.lots.includes(l))),...DISTRICTS.flatMap(d=>d.lots)],

@@ -36,6 +36,11 @@ const PLACES=[
   gives:'Seasonal toys to collect and give, and a tinkering bench full of wind-up surprises.',stages:[['Foundation',170,2],['Frame',220,2],['Shelves full of toys',270,2]]}
 ,
  // ---------------------------------------------------------------- Era 3: The Town
+ // v5.8: the Harbor is built on the old landing by Mirror Lake (a shore lot of its own, see HearthTown.LANDING)
+ {id:'harbor',era:3,shore:true,name:'Maplewood Harbor',short:'harbor',icon:'⚓',host:'finn',keeper:'Captain Moss',ready:true,
+  dream:'Finn skims a flat stone across Mirror Lake and counts the hops. “Did you know Maplewood was nearly called Harbor? My grandad said there used to be boats here, a landing, a little light on the water. The old posts are still there, down in the reeds. What if we built it back? A real harbor, with a lighthouse and everything.”',
+  gives:'A quay with Captain Moss’s fish market, a boat of your own to build and sail, trips to the island, messages in bottles, and a lighthouse to climb.',
+  stages:[['Driving new piles into the lake',200,2],['Decking the quay and the long pier',260,3],['The harbormaster’s house and the lighthouse lamp',320,3]]},
  {id:'theatre',era:3,name:'The Lantern Theatre',short:'theatre',icon:'🎭',host:'bea',keeper:'Calliope',ready:true,
   dream:'Bea is practising a dramatic bow in the square. “Maplewood is full of stories. We need a stage! Velvet curtains, footlights, a show every evening, and a play the whole village can be in.”',
   gives:'A show every evening, two plays a season to collect, and rehearsals that end in your own opening night.',stages:[['A deep foundation',220,3],['Raising the hall and the stage',280,3],['Velvet curtains and footlights',340,2]]},
@@ -58,7 +63,7 @@ const PLACES=[
   dream:'Bea sketches a wooden horse with flowers in its mane. “Imagine a carousel! Painted animals going round and round, music playing, the children laughing. I’d paint every single one.”',
   gives:'A ride every day on a new painted animal, and free rides for the children.',stages:[['The round platform',220,2],['The centre pole and canopy',260,3],['Painted animals and music',320,3]]}
 ];
-const FRIENDS=['mabel','rosie','oliver','jun','bea','finn'],BACKERS=3,BACK_HEARTS=12;
+const FRIENDS=['mabel','rosie','oliver','jun','bea','finn'],BACKERS=3,BACK_HEARTS=12,LANDING_ID='harbor-landing';
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x),num=(v,a,b,d=0)=>Number.isFinite(+v)?Math.max(a,Math.min(b,Math.round(+v))):d;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 const STATES=['dream','backing','plot','building','ready','open'];
@@ -68,7 +73,7 @@ function clean(raw,lotIds){
  const r=obj(raw)?raw:{},out={places:{},lastOpen:num(r.lastOpen,0,99999),lent:num(r.lent,0,99999),told:num(r.told,0,99999)},used=new Set();
  for(const p of PLACES){const q=obj(r.places)?r.places[p.id]:null;if(!obj(q)||!STATES.includes(q.st))continue;
   const c={st:q.st,dreamDay:num(q.dreamDay,0,99999),backers:Array.isArray(q.backers)?[...new Set(q.backers.filter(id=>FRIENDS.includes(id)&&id!==p.host))].slice(0,BACKERS):[]};
-  if(['building','ready','open'].includes(q.st)){if(!lotIds.includes(q.lot)||used.has(q.lot)){c.st='plot'}else{c.lot=q.lot;used.add(q.lot)}}
+  if(['building','ready','open'].includes(q.st)){const fits=p.shore?q.lot===LANDING_ID:lotIds.includes(q.lot)&&q.lot!==LANDING_ID;if(!fits||used.has(q.lot)){c.st='plot'}else{c.lot=q.lot;used.add(q.lot)}}
   if(c.st==='building'){c.stage=num(q.stage,0,p.stages.length-1);c.paid=q.paid===true;c.due=num(q.due,0,99999)}
   if(c.st==='open'){c.openDay=num(q.openDay,1,99999,1);c.founder=String(q.founder||'Poppy').slice(0,24)}
   out.places[p.id]=c}
@@ -78,7 +83,9 @@ function setup(api){
  const S=()=>{const s=api.getState();if(!s.charter||!s.charter.places)s.charter=clean(s.charter,lotIds);return s.charter};
  const day=()=>api.getState().day,place=id=>PLACES.find(p=>p.id===id),rec=id=>S().places[id];
  const active=()=>PLACES.find(p=>{const r=rec(p.id);return r&&r.st!=='open'});
- const lotOf=id=>LOTS.find(l=>l.id===id),placeOnLot=lotId=>PLACES.find(p=>rec(p.id)?.lot===lotId);
+ const LANDING=HT.LANDING||null,lotOf=id=>LOTS.find(l=>l.id===id)||(LANDING&&LANDING.id===id?LANDING:undefined),placeOnLot=lotId=>PLACES.find(p=>rec(p.id)?.lot===lotId);
+ const allLots=()=>LANDING?[...LOTS,LANDING]:LOTS,fitsLot=(p,l)=>!!p&&!!l&&!!p.shore===!!l.shore;
+ const whereTo=p=>p.shore?'Walk down to the old landing on Mirror Lake and tap it.':'Walk to an empty lot (look for the little flags) and tap it to choose.';
  const nameOf=id=>api.npc(id)?.name||id;
  const isOpen=id=>rec(id)?.st==='open';
  const eraNow=()=>{for(const e of [2,3,4]){const list=PLACES.filter(p=>p.era===e);if(!list.every(p=>isOpen(p.id)))return e}return 4};
@@ -109,17 +116,19 @@ function setup(api){
    return api.notify(`💗 ${nameOf(npcId)} needs to know you a little better first (${hearts}/${BACK_HEARTS} ♥).`)}
   r.backers.push(npcId);api.relationUp(npcId,2);
   if(r.backers.length>=BACKERS){r.st='plot';api.save();api.say(npcId,`“Count me in! That makes ${BACKERS}. Now, where should it go?”`);
-   return api.notify(`📜 The ${p.short} has all the backing it needs! Walk to an empty lot (look for the little flags) and tap it to choose.`)}
+   return api.notify(`📜 The ${p.short} has all the backing it needs! ${whereTo(p)}`)}
   api.save();api.say(npcId,`“A ${p.short}? Yes! Put my name down.”`);api.notify(`📜 ${nameOf(npcId)} backs the ${p.short} (${r.backers.length}/${BACKERS}).`)}
  // ------------------------------------------------------------- lots, sites and shops in the village
  function lotTap(lotId){const l=lotOf(lotId);if(!l)return;const p=active(),r=p&&rec(p.id);
+  if(l.shore&&!(r?.st==='plot'&&p.shore))return api.landing?api.landing():api.showModal('ch-lot',`<div class="hh-panel"><header><span class="hh-ico">⚓</span><div><h2>The old landing</h2><p>${esc(l.name)}</p></div></header><p class="hh-body">A few old posts stand in the reeds where boats once tied up. Only a harbor could go here.</p><button class="hh-link" data-act="ch-board">📜 The Village Charter</button></div>`);
+  if(r?.st==='plot'&&p.shore)return api.showModal('ch-lot',`<div class="hh-panel"><header><span class="hh-ico">⚓</span><div><h2>A harbor needs the water</h2><p>${esc(l.name)}</p></div></header><p class="hh-body">This lot is a long way from the lake. Finn says the old landing on Mirror Lake, by the dock, is where the boats always tied up.</p><button class="hh-link" data-act="ch-close">Off to the lake</button></div>`);
   if(r?.st==='plot')return api.showModal('ch-lot',`<div class="hh-panel"><header><span class="hh-ico">📍</span><div><h2>Build the ${esc(p.short)} here?</h2><p>${esc(l.name)}</p></div></header>
    <p class="hh-body">The builders will stake out the ground here. Once it’s built, it stays here for every generation to come.</p>
    <div class="hh-actions"><button class="hh-primary" data-act="ch-lot-yes" data-id="${l.id}">${p.icon} Build it here</button><button class="hh-link" data-act="ch-close">Look at other lots</button></div></div>`);
   api.showModal('ch-lot',`<div class="hh-panel"><header><span class="hh-ico">🪧</span><div><h2>An empty lot</h2><p>${esc(l.name)}</p></div></header>
    <p class="hh-body">Roped off and waiting. When a neighbour dreams up something new for Maplewood and the village backs it, you can choose to build it here.</p>
    <button class="hh-link" data-act="ch-board">📜 The Village Charter</button></div>`)}
- function chooseLot(lotId){const p=active(),r=p&&rec(p.id);if(r?.st!=='plot'||!lotOf(lotId)||placeOnLot(lotId))return;
+ function chooseLot(lotId){const p=active(),r=p&&rec(p.id);if(r?.st!=='plot'||!fitsLot(p,lotOf(lotId))||placeOnLot(lotId))return;
   Object.assign(r,{st:'building',lot:lotId,stage:0,paid:false,due:0});api.closeModal();api.refresh();api.save();api.notify(`🏗️ Stakes go in on ${lotOf(lotId).name}. Chip in for the foundation to get the builders started.`);site(p.id)}
  function site(id){const p=place(id),r=rec(id);if(!p||!r)return;
   if(r.st==='ready')return opening(id);
@@ -152,7 +161,7 @@ function setup(api){
   let now='';
   if(!p){const wait=Math.max(FIRST_DAY-d,c.lastOpen+GAP-d);now=`<p class="hh-note">🌱 ${wait>0?`Nobody is dreaming of anything new just yet. Maplewood is settling in. Give it ${wait>7?Math.ceil(wait/7)+' seasons':wait+' day'+(wait>1?'s':'')}.`:'Keep talking to your neighbours. Someone may have a new idea soon.'}</p>`}
   else{const step={dream:`💭 ${esc(nameOf(p.host))} has an idea. Talk to them to hear it.`,backing:`📜 Ask neighbours to back it: ${r.backers.length}/${BACKERS}${r.backers.length?' ('+r.backers.map(nameOf).join(', ')+')':''}. They need at least ${BACK_HEARTS} ♥ with you.`,
-   plot:'📍 Choose where it goes: walk to an empty lot (look for the flags) and tap it.',building:`🏗️ Being built on ${esc(lotOf(r.lot)?.name)}: stage ${r.stage+1} of ${p.stages.length}. Tap the site to help.`,ready:'🎀 Finished! Walk over for the opening.'}[r.st];
+   plot:p.shore?'📍 Choose where it goes: walk down to the old landing on Mirror Lake and tap it.':'📍 Choose where it goes: walk to an empty lot (look for the flags) and tap it.',building:`🏗️ Being built on ${esc(lotOf(r.lot)?.name)}: stage ${r.stage+1} of ${p.stages.length}. Tap the site to help.`,ready:'🎀 Finished! Walk over for the opening.'}[r.st];
    now=`<div class="hh-row"><span class="hh-emo">${p.icon}</span><div><b>${esc(p.name)}</b><small>${step}</small></div></div>`}
   const founded=PLACES.filter(x=>isOpen(x.id)).map(x=>{const q=rec(x.id);return `<div class="hh-row"><span class="hh-emo">${x.icon}</span><div><b>${esc(x.name)}</b><small>Founded by ${esc(q.founder)} · Year ${yearOf(q.openDay)} · ${esc(lotOf(q.lot)?.name)}</small></div></div>`}).join('');
   const ahead=PLACES.filter(x=>!rec(x.id)).map(x=>`<span title="${x.era>era?'A later era':'Someday'}">${x.era>era?'❔':x.icon}</span>`).join('');
@@ -163,12 +172,12 @@ function setup(api){
    <p class="hh-section">Still to come</p><div class="hh-chips">${ahead||'✨'}</div>
    <p class="hh-note">🪧 ${free} empty lot${free===1?'':'s'} left in the village.</p>${api.extraBoard?api.extraBoard():''}</div>`)}
  // ------------------------------------------------------------- village objects
- function objFor(lotId){const l=lotOf(lotId),p=placeOnLot(lotId),r=p&&rec(p.id);
-  if(!r)return {type:'lot',x:l.x,y:l.y,lotId,placeId:'',stage:0,action:'ch-lot',id:lotId};
-  if(r.st==='open')return {type:'shop',x:l.x,y:l.y,lotId,placeId:p.id,stage:3,action:'ch-enter',id:p.id};
-  return {type:'site',x:l.x,y:l.y,lotId,placeId:p.id,stage:r.st==='ready'?3:r.stage,action:'ch-site',id:p.id}}
- const objects=()=>LOTS.map(l=>objFor(l.id));
- const sig=()=>LOTS.map(l=>objFor(l.id).type[0]).join('');
+ function objFor(lotId){const l=lotOf(lotId),p=placeOnLot(lotId),r=p&&rec(p.id),shore=!!l.shore;
+  if(!r)return {type:'lot',x:l.x,y:l.y,lotId,placeId:'',stage:0,action:'ch-lot',id:lotId,shore};
+  if(r.st==='open')return {type:'shop',x:l.x,y:l.y,lotId,placeId:p.id,stage:3,action:'ch-enter',id:p.id,shore};
+  return {type:'site',x:l.x,y:l.y,lotId,placeId:p.id,stage:r.st==='ready'?3:r.stage,action:'ch-site',id:p.id,shore}}
+ const objects=()=>allLots().map(l=>objFor(l.id));
+ const sig=()=>allLots().map(l=>objFor(l.id).type[0]).join('');
  function handle(action,id,npcId){
   if(action==='ch-board')return board();if(action==='ch-dream')return hearDream();if(action==='ch-dream-yes')return startBacking();
   if(action==='ch-back')return back(npcId);if(action==='ch-lot')return lotTap(id);if(action==='ch-lot-yes')return chooseLot(id);
@@ -176,7 +185,8 @@ function setup(api){
  // ------------------------------------------------------------- drawing
  function draw(g,o,tick){const HP=root.HearthPixel;if(!HP?.P)return;const P=HP.P,U=3,x0=o.x-99,y0=o.y-189;
   const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x0+x*U,y0+y*U,w*U,h*U)};
-  const p=place(o.placeId),choosing=active()&&rec(active().id).st==='plot';
+  const p=place(o.placeId),choosing=!!active()&&rec(active().id).st==='plot'&&!!active().shore===!!o.shore;
+  if(o.shore){root.HearthHarbor?.drawLanding(g,o,tick,{R,P,choosing,sign:p?p.short:''});return}
   if(o.type==='lot'){// roped-off grass with a little sign
    g.globalAlpha=.35;R(P.p2,3,16,60,46);g.globalAlpha=1;
    for(const [sx,sy] of [[3,16],[62,16],[3,61],[62,61]]){R(P.out,sx-1,sy-6,3,7);R(P.w2,sx,sy-6,1,6)}
@@ -221,7 +231,7 @@ function setup(api){
   // every other place has its own front (places-v57.js)
   if(root.HearthTown57){root.HearthTown57.front(id,R,P,tick);return}
   R(P.out,1,10,64,19);R(P.s1,2,11,62,17);R(P.out,3,28,60,33);R(P.c2,4,29,58,31);R(P.out,38,36,14,25);R(P.w1,39,37,12,24)}
- return {PLACES,ERAS,tick,arrive,talkOption,handle,board,objects,objFor,sig,draw,state:S,isOpen,place,rec,yearOf,seasonOf,lots:()=>LOTS}
+ return {PLACES,ERAS,tick,arrive,talkOption,handle,board,objects,objFor,sig,draw,state:S,isOpen,place,rec,yearOf,seasonOf,lots:()=>LOTS,lotOf}
 }
 root.HearthCharter={setup,clean,PLACES,ERAS,yearOf,seasonOf,FIRST_DAY,GAP};
 })(typeof window!=='undefined'?window:globalThis);

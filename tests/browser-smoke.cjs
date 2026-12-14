@@ -106,6 +106,35 @@ const fail=[];const check=(ok,msg)=>{console.log((ok?'  ✓ ':'  ✗ ')+msg);if(
  check(taps.bad.length===0&&taps.ok>=8,'real taps on open ground walk Poppy right there ('+JSON.stringify(taps)+')');
  const log=await page.evaluate(()=>{HearthDebug.handleAction('tap-log','');const t=document.getElementById('tapLogText')?.value||'';document.getElementById('closeModal')?.click();return t});
  check(/tap log/.test(log)&&/by:ground goal\(/.test(log)&&/→ arrived/.test(log),'the Menu’s Tap log records each tap, what it was taken for and how the walk ended');
+ // v5.8: the Harbor. Open it on the old landing, walk the quay by day and night, then tap every button in every harbor window.
+ await page.evaluate(()=>{const D=HearthDebug,s=D.state;document.getElementById('closeModal')?.click();document.getElementById('talkClose')?.click();D.goScene('town');
+  s.charter.places.harbor={st:'open',lot:'harbor-landing',openDay:s.day,founder:s.name,dreamDay:1,backers:[]};s.coins=5000;D.save()});
+ await page.reload({waitUntil:'load'});await load();await settle(400);errors.length=0;sceneErrors.length=0;
+ const hv=await page.evaluate(()=>{const D=HearthDebug;D.goScene('town');const shop=D.objects.find(o=>o.type==='shop'&&o.placeId==='harbor'),light=D.objects.find(o=>o.type==='lighthouse');
+  return {shop:!!shop,light:!!light,quay:!!shop&&D.isWalkable(shop.x,shop.y+40,'town')&&D.isWalkable(shop.x+120,shop.y+30,'town'),pier:!!shop&&D.isWalkable(shop.x+49,shop.y+150,'town')}});
+ check(hv.shop&&hv.light&&hv.quay&&hv.pier,'the Harbor stands on the old landing with its lighthouse, and the quay and pier are walkable ('+JSON.stringify(hv)+')');
+ for(const [x,y] of [[2095,2040],[2200,2040],[2144,2150],[2335,1850]]){await page.evaluate(([x,y])=>{HearthDebug.player.x=x;HearthDebug.player.y=y;HearthDebug.player.target=null},[x,y]);await settle(700)}
+ await page.evaluate(()=>HearthDebug.goScene('shop-harbor'));await settle(600);
+ check((await page.evaluate(()=>HearthDebug.scene))==='shop-harbor','you can walk into Maplewood Harbor');
+ for(const m of [420,1150,1320]){await page.evaluate(m=>{HearthDebug.state.minute=m;HearthDebug.player.x=480;HearthDebug.player.y=600},m);await settle(500)}
+ const crawl=async label=>page.evaluate(async label=>{const D=HearthDebug,wait=ms=>new Promise(r=>setTimeout(r,ms)),seen=new Set(),bad=[];let taps=0;
+  const open=['hb-market','hb-boatyard','hb-trips','hb-log','hb-send','hb-sunset','hb-bottle','hb-climb'];
+  for(const a of open){document.getElementById('closeModal')?.click();try{D.handleAction(a,'')}catch(e){bad.push(a+': '+e.message)}await wait(60);
+   const btns=[...document.querySelectorAll('#modalContent [data-act]')].filter(b=>!b.disabled).map(b=>[b.dataset.act,b.dataset.id||'']);
+   for(const [act,id] of btns){if(seen.has(act+'|'+id)||/^(ch-board|hb-plaque)$/.test(act))continue;seen.add(act+'|'+id);
+    document.getElementById('closeModal')?.click();try{D.handleAction(a,'')}catch(e){}await wait(30);
+    const b=[...document.querySelectorAll('#modalContent [data-act]')].find(x=>x.dataset.act===act&&(x.dataset.id||'')===id);if(!b)continue;
+    try{b.click();taps++}catch(e){bad.push(act+': '+e.message)}await wait(60)}}
+  document.getElementById('closeModal')?.click();return {label,taps,bad}},label);
+ const c1=await crawl('no boat, morning');
+ await page.evaluate(()=>{const h=HearthDebug.state.harbor;h.boat={built:3,paid:false,due:0,name:'Sweet Pea',sail:'sun'};h.tripDay=0;h.letters=11;h.bottleDay=0;HearthDebug.state.minute=1100});
+ const c2=await crawl('own boat, sunset');
+ await page.evaluate(()=>{const s=HearthDebug.state;while(s.day%7)s.day++;s.minute=600});await settle(300);
+ const c3=await crawl('Sunday');
+ check(errors.length===0&&sceneErrors.length===0&&![c1,c2,c3].some(c=>c.bad.length)&&c1.taps+c2.taps+c3.taps>=12,'every harbor button can be tapped without an error ('+JSON.stringify([c1,c2,c3])+(errors.length||sceneErrors.length?' '+[...errors,...sceneErrors].slice(0,3).join(' | '):'')+')');
+ await page.evaluate(()=>HearthDebug.goScene('town'));await settle(400);
+ const back=await page.evaluate(()=>{const D=HearthDebug;return {scene:D.scene,ok:D.isWalkable(D.player.x,D.player.y,'town')}});
+ check(back.scene==='town'&&back.ok,'leaving the harbor puts Poppy back on the quay ('+JSON.stringify(back)+')');
  await Promise.all([page.waitForNavigation({waitUntil:'load'}).catch(()=>{}),page.evaluate(()=>HearthDebug.handleAction('tester-restore',''))]);await load();await settle(300);
  // v4.0: the one-time fresh start moves an old save aside, and the Menu can bring it back.
  const fresh=await page.evaluate(()=>{const s=HearthDebug.state;s.coins=777;s.name='Before';HearthDebug.save();localStorage.removeItem('hearth-harbor-fresh-start-v40');return true});

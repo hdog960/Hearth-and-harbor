@@ -20,6 +20,20 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v5.8: "The Harbor"
+
+Maplewood finally gets the harbor in its name. It is the first dream of the Town era: Finn remembers the old landing on Mirror Lake, where the boats used to tie up. Find three backers, then walk down to the weathered posts in the reeds by the dock and tap them. Only a harbor can go there. Three building stages later there is a harbormaster's house on the water, a quay, a long pier with boats tied along it, and a striped lighthouse on the point whose lamp turns at night.
+
+Walk in to Maplewood Harbor (Captain Moss, 6am to 9pm):
+
+- **The fish market** (mornings): the morning catch, or chowder fixings, for your pantry.
+- **The boatyard**: build a boat of your own in three stages, then name her and choose her sail.
+- **One trip on the water a day**: row to the island to beachcomb for 12 shore treasures (Captain Moss ferries you before you have a boat), take your partner, a friend or one of the children on a sunset sail, or set crayfish pots and haul them the next day.
+- **Messages in bottles**: every few days something glints by the quay. Twelve letters from Nell tell a story that ends at the pier. You can send a bottle of your own and wait for a reply.
+- **The lighthouse**: climb it once a day for the view, a different one each season.
+- **The lantern float** on summer evenings, once a year, and **The Wandering Gull**, a tall ship that anchors on Sundays with rare seeds, spices and a ship in a bottle.
+- **The Harbor Log** on the notice board keeps track of it all.
+
 ## What's new in v5.7: "The Town"
 
 Once Maplewood has its first places, a third era of dreams opens on the Charter board. Each one still needs backers, a lot and three building stages, so they arrive slowly, across a lifetime or two:
