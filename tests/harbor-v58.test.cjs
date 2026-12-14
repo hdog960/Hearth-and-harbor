@@ -138,8 +138,25 @@ test('the drawings run in every state without errors',()=>{
  for(const over of [{},{boat:{built:3,name:'Sweet Pea',sail:'sun'},nell:true}]){w.s.harbor=w.H.clean(over);for(const m of [420,1200]){w.s.minute=m;w.h.drawGround(g,'shop-harbor',3);w.h.drawLayer(g,'shop-harbor',3,false,500);w.h.drawLayer(g,'shop-harbor',3,true,500);w.h.lamps?.('shop-harbor')}}
 });
 test('wired into the game, the save, the page and the Home Screen cache, with no version numbers in what players read',()=>{
- assert.ok(html.includes('<script defer src="harbor-v58.js?v=5.8"></script>'));assert.ok(html.indexOf('places-v57.js')<html.indexOf('harbor-v58.js')&&html.indexOf('harbor-v58.js')<html.indexOf('game.js?v='));
- assert.ok(sw.includes("'./harbor-v58.js'"));assert.match(sw,/const CACHE='hearth-harbor-v580-the-harbor'/);assert.ok(sw.includes("V570_CACHE='hearth-harbor-v570-the-town'"));
+ assert.ok(html.includes('<script defer src="harbor-v58.js?v=5.8.1"></script>'));assert.ok(html.indexOf('places-v57.js')<html.indexOf('harbor-v58.js')&&html.indexOf('harbor-v58.js')<html.indexOf('game.js?v='));
+ assert.ok(sw.includes("'./harbor-v58.js'"));assert.match(sw,/const CACHE='hearth-harbor-v581-harbor-signs'/);assert.ok(sw.includes("V580_CACHE='hearth-harbor-v580-the-harbor'"));assert.ok(sw.includes("V570_CACHE='hearth-harbor-v570-the-town'"));
  assert.ok(/const PLACES=\[[^\]]*town57,harbor\]/.test(game));assert.ok(game.includes('charter.tick();growth.tick();harbor.tick();'));
  const shown=[...src.matchAll(/`([^`]*)`|'([^'\n]{12,})'/g)].map(m=>m[1]||m[2]).join(' ');assert.doesNotMatch(shown,/v\d+\.\d/);
+});
+
+test('every harbor sign fits its words in the pixel typeface (v5.8.1)',()=>{
+ globalThis.CanvasRenderingContext2D=globalThis.CanvasRenderingContext2D||function(){};
+ Object.assign(CanvasRenderingContext2D.prototype,{fillText(){},strokeText(){},measureText(t){return {width:String(t).length*5}}});
+ const root={};load(root,['pixel-font-v33.js','town-space-v47.js','shops-v51.js','harbor-v58.js']);
+ const rects=[];const g={fillStyle:'',font:'',textAlign:'left',textBaseline:'alphabetic',save(){this._s={...this}},restore(){Object.assign(this,{fillStyle:this._s.fillStyle,font:this._s.font,textAlign:this._s.textAlign,textBaseline:this._s.textBaseline})},
+  fillRect(x,y,w,h){rects.push({x,y,w,h,c:this.fillStyle})}};
+ root.HearthPixelFont.install(g,3);
+ const signs=[['HARBOR LOG',469,429],['BOATYARD',756,516],['FRESH FISH',252,552],['SOLD OUT',252,552],['CLOSED',252,552],['HARBOR',100,50],[['YOUR','MOORING'],420,400],
+  ...root.HearthHarbor.BOAT_NAMES.map(n=>[[`THE ${n.toUpperCase()}`,'WAS BUILT HERE'],756,606])];
+ for(const [words,cx,top] of signs){rects.length=0;const box=root.HearthHarbor.plaque(g,words,cx,top,{edge:'E',bg:'B',fg:'F'});
+  const bg=rects.find(r=>r.c==='B'),ink=rects.filter(r=>r.c==='F');assert.ok(ink.length>20,'the words are drawn: '+words);
+  for(const r of ink)assert.ok(r.x>=bg.x&&r.x+r.w<=bg.x+bg.w&&r.y>=bg.y&&r.y+r.h<=bg.y+bg.h,`"${words}" stays inside its plaque`);
+  for(const r of rects)assert.equal(r.x%3,0,'plaques sit on whole art pixels');
+  assert.ok(box.right-box.left<=240,'no plaque is wider than the boatyard board: '+words)}
+ assert.doesNotMatch(src,/fillText\('(HARBOR LOG|BOATYARD|HARBOR)'/,'the old hand-placed sign text is gone');
 });

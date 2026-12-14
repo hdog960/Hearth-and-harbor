@@ -68,6 +68,12 @@ function boatArt(R,P,x,y,hull,trim,o={}){// a little boat seen from above, bow t
  R(P.a1,x+1,y+17,BW-2,2);for(const [i,r] of rows)R(P.out,x+i-1,y+r,BW-2*i+2,1);for(const [i,r] of rows.slice(1,-1))R(r<3?trim:hull,x+i,y+r,BW-2*i,1);
  for(const [i,r] of rows.slice(2,-2))R(P.w3,x+i+1,y+r,BW-2*i-2,1);R(P.w1,x+2,y+5,BW-4,1);R(P.w1,x+2,y+11,BW-4,1);
  if(o.sail){R(P.out,x+4,y+2,3,13);R(o.sail,x+5,y+3,1,11);R(P.out,x+5,y+1,1,1);R(o.flag||P.r2,x+6,y,2,1)}}// a furled sail along the boom
+// v5.8.1: a sign plaque sized to its words. In-world text uses the hand-made pixel typeface, whose small
+// letters are 5 art pixels (15 world) tall and 4 art pixels (12 world) apiece, so a plaque is measured, never guessed.
+function plaque(g,lines,cx,top,{edge,bg,fg}){lines=[].concat(lines);g.save();g.font='9px sans-serif';g.textAlign='left';g.textBaseline='top';
+ const ws=lines.map(t=>Math.ceil(g.measureText(t).width/3)*3),w=Math.max(...ws),h=lines.length*15+(lines.length-1)*6;
+ const left=Math.round((cx-w/2)/3)*3;g.fillStyle=edge;g.fillRect(left-6,top,w+12,h+12);g.fillStyle=bg;g.fillRect(left-3,top+3,w+6,h+6);
+ g.fillStyle=fg;lines.forEach((t,i)=>g.fillText(t,Math.round((left+(w-ws[i])/2)/3)*3,top+6+i*21));g.restore();return {left:left-6,right:left+w+6,bottom:top+h+12}}
 function drawLanding(g,o,tick,{R,P,choosing,sign}){
  const night=(()=>{const m=(root.__hhMinute?.()??720)%1440;return m>=1110||m<360})();
  const posts=(c,list,top)=>{for(const [x,y,h] of list){R(P.a2,x-2,y+1,6,1);R(P.out,x-1,y-h-1,4,h+2);R(c,x,y-h,2,h);R(top||P.w4,x,y-h,2,1)}};
@@ -90,7 +96,7 @@ function drawLanding(g,o,tick,{R,P,choosing,sign}){
  if(stage>=2&&stage<3){// the timber frame of the harbormaster's house
   for(const px of [4,18,32,46,60]){R(P.out,px-1,16,3,46);R(P.w2,px,17,1,44)}R(P.out,2,15,62,3);R(P.w1,3,16,60,1);R(P.out,2,38,62,2);R(P.w1,3,38,60,1);
   for(let i=0;i<12;i++){R(P.w1,6+i*2,15-i,2,1);R(P.w1,58-i*2,15-i,2,1)}}
- if(stage<3){R(P.out,86,48,16,10);R(P.c3,87,49,14,7);g.fillStyle=P.out;g.font='9px sans-serif';g.textAlign='center';g.fillText(String(sign||'harbor').toUpperCase(),o.x-99+94*3,o.y-189+55*3);g.textAlign='left';return}
+ if(stage<3){plaque(g,String(sign||'harbor').toUpperCase(),o.x-99+94*3,o.y-189+48*3,{edge:P.out,bg:P.c3,fg:P.out});return}
  // ---- the finished harbor
  // moored boats between the old dock and the pier, and one tied off the pier's far side
  const bob=k=>Math.round(Math.sin(tick*1.5+k*1.7));
@@ -104,8 +110,8 @@ function drawLanding(g,o,tick,{R,P,choosing,sign}){
  const wave=Math.round(Math.sin(tick*5)*1);R(P.r2,24,-6,5,2);R(P.c3,24+wave+3,-5,2,1);// the harbor flag
  R(P.out,6,36,10,10);R(night?P.warm:P.t3,7,37,8,8);R(P.c3,10,37,1,8);R(P.c3,7,40,8,1);
  R(P.out,32,36,10,10);R(night?P.warm:P.t3,33,37,8,8);R(P.c3,36,37,1,8);R(P.c3,33,40,8,1);
- R(P.out,18,38,12,19);R(P.a0,19,39,10,18);R(P.a1,20,40,8,7);R(P.gold,27,48,1,2);R(P.out,16,31,16,6);R(P.w4,17,32,14,4);
- g.fillStyle=P.out;g.font='bold 9px sans-serif';g.textAlign='center';g.fillText('HARBOR',o.x-99+24*3,o.y-189+35.6*3);g.textAlign='left';
+ R(P.out,18,38,12,19);R(P.a0,19,39,10,18);R(P.a1,20,40,8,7);R(P.gold,27,48,1,2);
+ plaque(g,'HARBOR',o.x-99+24*3,o.y-189+24*3,{edge:P.out,bg:P.w4,fg:P.out});
  R(P.out,44,40,6,6);R(P.r2,45,41,4,4);R(P.c3,46,42,2,2);R(P.c3,45,42,1,2);// a life ring by the door
  // the fish market shed on the right
  R(P.out,46,30,20,27);R(P.w3,47,31,18,25);for(let x=48;x<65;x+=4)R(P.w2,x,31,1,25);
@@ -305,7 +311,7 @@ function setup(api){
   // moored boats along the quay: Captain Moss's boat, your mooring, the old red rowboat (and Nell's yellow sail)
   items.push({y:QUAY-3,d:()=>{drawSideBoat(g,P,24,QUAY-66+bob(2),P.r1,P.r3,90);drawSideBoat(g,P,534,QUAY-84+bob(0),P.c3,P.r2,192,{cabin:true,name:'Brave Arlo'});
    const own=ownBoat();if(own)drawSideBoat(g,P,354,QUAY-80+bob(3),P.a1,P.c3,132,{mast:150,sail:sailCol(),name:own.name});
-   else{R(g,P.out,396,QUAY-75,48,36);R(g,P.c3,399,QUAY-72,42,30);g.fillStyle=P.out;g.font='9px sans-serif';g.textAlign='center';g.fillText('YOUR',420,QUAY-58);g.fillText('MOORING',420,QUAY-47);g.textAlign='left';R(g,P.out,417,QUAY-39,3,18)}
+   else{plaque(g,['YOUR','MOORING'],420,QUAY-87,{edge:P.out,bg:P.c3,fg:P.out});R(g,P.out,417,QUAY-39,3,18)}
    if(t.nell)drawSideBoat(g,P,840,QUAY-72+bob(4),P.h1,P.gold,90,{mast:100,sail:'#f4d05c',name:'Marigold'});
    if(bottleReady()){const bx=494,by=QUAY-52+bob(5);R(g,P.a0,bx-6,by+6,36,6);R(g,P.out,bx-3,by-3,24,12);R(g,P.gl1,bx,by,18,6);R(g,P.gl2,bx+3,by,6,3);R(g,P.w1,bx+18,by,6,6);if(Math.sin(tick*4)>.3){R(g,'#ffffff',bx+3,by-6,3,3);R(g,'#ffffff',bx,by-3,9,3)}}}});
   // the fish market stall, with Captain Moss behind the counter
@@ -315,20 +321,20 @@ function setup(api){
   items.push({y:540,d:()=>{if(mossHere())HP.drawCharacter(g,MOSS,215,565,'front',false,'happy',tick)}});
   items.push({y:590,d:()=>{R(g,P.out,108,540,216,51);R(g,P.w2,111,543,210,45);R(g,P.w1,111,573,210,15);R(g,P.w3,111,543,210,3);R(g,P.a4,114,534,204,12);R(g,P.a3,114,543,204,3);
    if(marketOpen())for(let i=0;i<7;i++){R(g,P.out,120+i*27,525,24,12);R(g,i%2?P.s3:P.s2,123+i*27,528,18,6);R(g,P.out,135+i*27,528,3,3);R(g,P.s1,120+i*27,528,3,6)}
-   R(g,P.out,234,552,72,30);R(g,P.iron,237,555,66,24);g.fillStyle=P.c3;g.font='bold 9px sans-serif';g.textAlign='center';g.fillText(marketOpen()?'FRESH FISH':mossHere()?'SOLD OUT':'CLOSED',270,571);g.textAlign='left'}});
+   plaque(g,marketOpen()?'FRESH FISH':mossHere()?'SOLD OUT':'CLOSED',252,552,{edge:P.out,bg:P.iron,fg:P.c3})}});
   // the notice board (the Harbor Log)
   items.push({y:545,d:()=>{for(const px of [414,516]){R(g,P.out,px,465,9,81);R(g,P.w1,px+3,468,3,75)}R(g,P.out,405,456,129,72);R(g,P.w2,411,462,117,60);
    for(const [x,y,c] of [[417,468,P.c3],[450,474,P.b3],[486,466,P.c2],[426,495,P.t3],[468,498,P.c3],[501,492,P.gold2]]){R(g,P.out,x-3,y-3,27,24);R(g,c,x,y,21,18);R(g,P.r2,x+9,y-3,3,3)}
-   R(g,P.out,432,438,75,18);R(g,P.c3,435,441,69,12);g.fillStyle=P.out;g.font='bold 9px sans-serif';g.textAlign='center';g.fillText('HARBOR LOG',469,451);g.textAlign='left'}});
+   plaque(g,'HARBOR LOG',469,429,{edge:P.out,bg:P.c3,fg:P.out})}});
   // the boatyard: a slipway and your boat on her cradle
   items.push({y:700,d:()=>{R(g,P.out,636,555,240,150);R(g,P.p2,639,558,234,144);for(let x=645;x<870;x+=30)R(g,P.p1,x,558,3,144);
    R(g,P.out,660,672,42,24);R(g,P.w2,663,675,36,15);R(g,P.out,810,672,42,24);R(g,P.w2,813,675,36,15);
    const n=ownBoat()?0:b.built,x=660,y=600;if(n>=1){R(g,P.out,x,y+60,192,12);R(g,P.w1,x+3,y+63,186,6)}
    if(n>=2)for(let r=0;r<6;r++){const inset=r*9;R(g,P.out,x+inset,y+r*10,192-inset*2,10);R(g,r%2?P.w2:P.w3,x+inset+3,y+r*10+2,186-inset*2,7)}
    if(n>=3){R(g,P.out,x+93,y-90,6,90);R(g,P.c3,x+99,y-84,60,72)}
-   if(!n){for(let i=0;i<4;i++){R(g,P.out,672,600+i*15,168,12);R(g,i%2?P.w3:P.w2,675,602+i*15,162,8)}}// a stack of fresh planks
-   R(g,P.out,714,519,84,21);R(g,P.c3,717,522,78,15);g.fillStyle=P.out;g.font='bold 9px sans-serif';g.textAlign='center';g.fillText('BOATYARD',756,533);
-   if(ownBoat()){g.font='9px sans-serif';g.fillText(`THE ${ownBoat().name.toUpperCase()} WAS BUILT HERE`,756,588)}g.textAlign='left'}});
+   if(!n&&!ownBoat()){for(let i=0;i<4;i++){R(g,P.out,672,600+i*15,168,12);R(g,i%2?P.w3:P.w2,675,602+i*15,162,8)}}// a stack of fresh planks
+   plaque(g,'BOATYARD',756,516,{edge:P.out,bg:P.c3,fg:P.out});
+   if(ownBoat())plaque(g,[`THE ${ownBoat().name.toUpperCase()}`,'WAS BUILT HERE'],756,606,{edge:P.out,bg:P.w4,fg:P.out})}});
   // barrels, crates, rope and pots about the quay
   items.push({y:760,d:()=>{for(const [x,y] of [[108,720],[150,735]]){R(g,P.out,x,y,36,42);R(g,P.w2,x+3,y+3,30,36);R(g,P.w1,x+3,y+12,30,3);R(g,P.w1,x+3,y+27,30,3)}
    R(g,P.out,195,729,45,33);R(g,P.w3,198,732,39,27);R(g,P.w1,198,744,39,3);for(let i=0;i<3;i++)R(g,[P.b2,P.fy,P.fp][i],202+i*12,722,9,9)}});
@@ -351,5 +357,5 @@ function setup(api){
  return {has,S,walkable,bounds,hit,approach,act,enter,drawGround,drawLayer,lamps,handle,exitTown:true,isOpen:()=>true,state:T,tick,landing,townObjects,
   drawLighthouse:(g,x,y,tk)=>drawLighthouse(g,x,y,tk,{P:root.HearthPixel.P}),bottleReady,ownBoat}
 }
-root.HearthHarbor={setup,clean,drawLanding,drawLighthouse,boatArt,TREASURES,LETTERS,BOAT_STAGES,BOAT_NAMES,SAILS,SEND,VIEWS,SHIP};
+root.HearthHarbor={setup,clean,plaque,drawLanding,drawLighthouse,boatArt,TREASURES,LETTERS,BOAT_STAGES,BOAT_NAMES,SAILS,SEND,VIEWS,SHIP};
 })(typeof window!=='undefined'?window:globalThis);

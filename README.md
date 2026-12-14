@@ -20,6 +20,10 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v5.8.1: harbor signs
+
+The signs inside the Harbor are readable again. BOATYARD, HARBOR LOG, YOUR MOORING, the fish market sign and the harbor house sign each sit on a board sized to fit their words, and the line under your boat ("The Sweet Pea was built here") now fits on its board, split over two lines.
+
 ## What's new in v5.8: "The Harbor"
 
 Maplewood finally gets the harbor in its name. It is the first dream of the Town era: Finn remembers the old landing on Mirror Lake, where the boats used to tie up. Find three backers, then walk down to the weathered posts in the reeds by the dock and tap them. Only a harbor can go there. Three building stages later there is a harbormaster's house on the water, a quay, a long pier with boats tied along it, and a striped lighthouse on the point whose lamp turns at night.
