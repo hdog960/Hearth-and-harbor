@@ -135,6 +135,52 @@ const fail=[];const check=(ok,msg)=>{console.log((ok?'  ✓ ':'  ✗ ')+msg);if(
  await page.evaluate(()=>HearthDebug.goScene('town'));await settle(400);
  const back=await page.evaluate(()=>{const D=HearthDebug;return {scene:D.scene,ok:D.isWalkable(D.player.x,D.player.y,'town')}});
  check(back.scene==='town'&&back.ok,'leaving the harbor puts Poppy back on the quay ('+JSON.stringify(back)+')');
+ // v5.9: the Skyport. Skye lands in Clover Meadow, a real tap on her biplane opens her pitch, Skyfield is built, and every
+ // button at the Skyport and in Sunspire can be tapped by day and by night.
+ await page.evaluate(()=>{const D=HearthDebug,s=D.state;document.getElementById('closeModal')?.click();D.goScene('town');s.playMs=21*3600000;s.coins=6000;s.minute=600;D.skyport.check();D.save()});
+ await settle(300);
+ const toScreen=async(x,y)=>page.evaluate(([x,y])=>{const D=HearthDebug,a=D.screenToWorld(0,0),b=D.screenToWorld(100,100);return [(x-a.x)*100/(b.x-a.x),(y-a.y)*100/(b.y-a.y)]},[x,y]);
+ const realTap=async(type,dy)=>{const o=await page.evaluate(([type,dy])=>{const D=HearthDebug,o=D.objects.find(x=>x.type===type);if(!o)return null;D.player.x=o.x-150;D.player.y=o.y+70;D.player.target=null;
+   if(!D.isWalkable(D.player.x,D.player.y,'town',true)){const p=D.nearestWalkable({x:o.x,y:o.y+60},'town',true);if(p){D.player.x=p.x;D.player.y=p.y}}return {x:o.x,y:o.y-dy}},[type,dy]);if(!o)return {found:false};
+  await settle(500);const [sx,sy]=await toScreen(o.x,o.y);await page.touchscreen.tap(sx,sy);
+  for(let i=0;i<40;i++){await settle(150);if(await page.evaluate(()=>!document.getElementById('modal').classList.contains('hidden')))break}
+  return page.evaluate(()=>({found:true,modal:!document.getElementById('modal').classList.contains('hidden'),html:(document.getElementById('modalContent')?.textContent||'').slice(0,80),log:(()=>{HearthDebug.handleAction('tap-log','');const t=document.getElementById('tapLogText')?.value||'';return t.split('\n').slice(-4).join(' / ')})()}))};
+ const t1=await realTap('skyplane',40);await page.evaluate(()=>document.getElementById('closeModal')?.click());
+ check(t1.found&&t1.modal&&/pilot|Skye/i.test(t1.html),'a real tap on the biplane in Clover Meadow walks Poppy over and Skye says hello ('+JSON.stringify(t1)+')');
+ const sk=await page.evaluate(async()=>{const D=HearthDebug,k=D.skyport,wait=ms=>new Promise(r=>setTimeout(r,ms));document.getElementById('closeModal')?.click();
+  D.handleAction('sp-yes','');await wait(100);const st=D.state.skyport;for(let i=0;i<3;i++){D.handleAction('sp-pay','');D.state.day=st.due;k.tick()}
+  document.getElementById('closeModal')?.click();D.handleAction('sp-open-done','');await wait(100);document.getElementById('closeModal')?.click();
+  const port=D.objects.find(o=>o.type==='skyport'),sq={x:D.player.x,y:D.player.y};return {st:st.st,port:!!port,path:!!port&&!!sq&&D.findPath(sq,D.approachObject(port),'town').length>0}});
+ check(sk.st==='open'&&sk.port&&sk.path,'the Skyport is built on Skyfield and Airfield Road reaches its door ('+JSON.stringify(sk)+')');
+ const t2=await realTap('skyport',120);
+ check(t2.found&&(await page.evaluate(()=>HearthDebug.scene))==='shop-skyport','a real tap on the Skyport walks Poppy in ('+JSON.stringify(t2)+')');
+ errors.length=0;sceneErrors.length=0;
+ const skyCrawl=async label=>page.evaluate(async label=>{const D=HearthDebug,wait=ms=>new Promise(r=>setTimeout(r,ms)),seen=new Set(),bad=[];let taps=0;
+  const open=['sp-dep','sp-hangar','sp-album','sp-skye-port','sp-talk|marisol','sp-talk|teo','sp-talk|zahra','sp-pottery','sp-market','sp-song','sp-fly-home','sp-plaque'];
+  for(const ao of open){const [a,aid]=ao.split('|');document.getElementById('closeModal')?.click();try{D.handleAction(a,aid||'')}catch(e){bad.push(a+': '+e.message)}await wait(60);
+   const btns=[...document.querySelectorAll('#modalContent [data-act]')].filter(b=>!b.disabled).map(b=>[b.dataset.act,b.dataset.id||'']);
+   for(const [act,id] of btns){if(seen.has(act+'|'+id)||/^(sp-fly|sp-land|sp-go-home|sp-invite-yes|sp-lot-yes)$/.test(act))continue;seen.add(act+'|'+id);
+    document.getElementById('closeModal')?.click();try{D.handleAction(a,aid||'')}catch(e){}await wait(30);
+    const b=[...document.querySelectorAll('#modalContent [data-act]')].find(x=>x.dataset.act===act&&(x.dataset.id||'')===id);if(!b)continue;
+    try{b.click();taps++}catch(e){bad.push(act+': '+e.message)}await wait(60)}}
+  document.getElementById('closeModal')?.click();return {label,taps,bad}},label);
+ for(const m of [420,1230]){await page.evaluate(m=>{HearthDebug.state.minute=m;HearthDebug.player.x=480;HearthDebug.player.y=760},m);await settle(500)}
+ const s1=await skyCrawl('the Skyport');
+ const fl=await page.evaluate(async()=>{const D=HearthDebug,wait=ms=>new Promise(r=>setTimeout(r,ms));D.state.minute=600;const c=D.state.coins;D.handleAction('sp-fly','sunspire');await wait(60);D.handleAction('sp-land','sunspire');await wait(300);
+  return {scene:D.scene,paid:c-D.state.coins,stamp:D.state.skyport.stamps.includes('sunspire')}});
+ check(fl.scene==='city-sunspire'&&fl.paid===30&&fl.stamp,'a flight to Sunspire costs 30 coins and lands in Sunspire with a passport stamp ('+JSON.stringify(fl)+')');
+ for(const [x,y] of [[660,905],[300,560],[800,700],[1060,560],[260,980]]){await page.evaluate(([x,y])=>{HearthDebug.player.x=x;HearthDebug.player.y=y;HearthDebug.player.target=null},[x,y]);await settle(400)}
+ const s2=await skyCrawl('Sunspire by day');
+ await page.evaluate(()=>{const s=HearthDebug.state.skyport;s.hearts.marisol=70;s.chapters.marisol=3;HearthDebug.state.minute=1110});await settle(400);
+ const s3=await skyCrawl('Sunspire at dusk');
+ await page.evaluate(()=>{HearthDebug.state.minute=1290});await settle(500);
+ const s4=await skyCrawl('Sunspire at night');
+ check(errors.length===0&&sceneErrors.length===0&&![s1,s2,s3,s4].some(c=>c.bad.length)&&s1.taps+s2.taps+s3.taps+s4.taps>=15,'every Skyport and Sunspire button can be tapped without an error ('+JSON.stringify([s1,s2,s3,s4])+(errors.length||sceneErrors.length?' '+[...errors,...sceneErrors].slice(0,3).join(' | '):'')+')');
+ const mv=await page.evaluate(async()=>{const D=HearthDebug,wait=ms=>new Promise(r=>setTimeout(r,ms));D.state.minute=600;D.handleAction('sp-invite-yes','marisol');await wait(60);D.handleAction('sp-go-home','');await wait(200);D.goScene('town');await wait(300);
+  const lo=D.objects.find(o=>o.type==='lot'&&!o.shore),lot=lo&&window.HearthTown.LOTS.find(l=>l.id===lo.id);if(!lot)return {lot:false};D.handleAction('sp-lot-yes',lot.id);await wait(200);const m=D.state.skyport.movers[0];D.state.day=m.due;D.skyport.tick();await wait(300);
+  const home=D.objects.find(o=>o.type==='cityhome');return {lot:lot.id,st:m.st,home:!!home&&home.built,tap:!!home&&D.townObjectAt(home.x,home.y-60)?.type==='cityhome',walk:!!home&&D.findPath({x:D.player.x,y:D.player.y},D.approachObject(home),'town').length>0}});
+ check(mv.st==='home'&&mv.home&&mv.tap&&mv.walk,'Marisol moves to Maplewood: the player picks the lot, and her house goes up and can be visited ('+JSON.stringify(mv)+')');
+ await page.evaluate(()=>{document.getElementById('closeModal')?.click();HearthDebug.goScene('town')});await settle(300);
  await Promise.all([page.waitForNavigation({waitUntil:'load'}).catch(()=>{}),page.evaluate(()=>HearthDebug.handleAction('tester-restore',''))]);await load();await settle(300);
  // v4.0: the one-time fresh start moves an old save aside, and the Menu can bring it back.
  const fresh=await page.evaluate(()=>{const s=HearthDebug.state;s.coins=777;s.name='Before';HearthDebug.save();localStorage.removeItem('hearth-harbor-fresh-start-v40');return true});
