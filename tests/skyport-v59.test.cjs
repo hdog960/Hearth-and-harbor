@@ -22,9 +22,9 @@ function built(w){w.setPlay(20*HOUR);w.k.check();w.k.handle('sp-yes');for(let i=
 function friends(w,id){for(let i=0;i<3;i++){w.k.state().hearts[id]=w.H.CHAPTER_AT[i];w.k.handle('sp-story',id)}w.k.state().hearts[id]=w.H.INVITE_AT}
 
 test('the Skyport is wired into the game: script, cache, routing and save',()=>{
- assert.ok(html.includes('<script defer src="skyport-v59.js?v=5.9"></script><script defer src="shops-v51.js'),'loaded after the harbor and before game.js');
+ assert.match(html,/<script defer src="skyport-v59\.js\?v=5\.9[.\d]*"><\/script><script defer src="shops-v51\.js/,'loaded after the harbor and before game.js');
  assert.match(html,/game\.js\?v=5\.9"/);assert.match(html,/town-space-v47\.js\?v=5\.9"/);assert.match(html,/charter-v51\.js\?v=5\.9"/);
- assert.ok(sw.includes("'./skyport-v59.js'"));assert.match(sw,/const CACHE='hearth-harbor-v590-the-skyport'/);assert.ok(sw.includes("V581_CACHE='hearth-harbor-v581-harbor-signs'"));
+ assert.ok(sw.includes("'./skyport-v59.js'"));assert.match(sw,/CACHE='hearth-harbor-v590-the-skyport'/);assert.ok(sw.includes("V581_CACHE='hearth-harbor-v581-harbor-signs'"));
  assert.ok(game.includes("res.skyport=window.HearthSkyport?window.HearthSkyport.clean(raw.skyport"));
  assert.ok(game.includes("if(action.startsWith('sp-'))return skyport.handle(action,id);"));
  assert.match(game,/const PLACES=\[[^\]]*harbor,skyport\]/);assert.ok(game.includes('Hearth &amp; Harbor v5.9')||game.includes('Hearth & Harbor v5.9'));
@@ -102,4 +102,11 @@ test('save data is cleaned: nonsense in, a tidy skyport out',()=>{
 test('player text names no version numbers and no asset packs',()=>{
  const body=src.slice(src.indexOf('(function(root)'));assert.doesNotMatch(body.replace(/skyport-v59/g,''),/\bv5\.\d/);
  assert.doesNotMatch(src,/\.(png|gif|jpe?g|webp)\b|assets\//,'every picture is drawn in code');
+});
+test('tester saves jump to Skye’s landing, the open Skyport and a Sunspire friend',()=>{
+ const root={localStorage:{getItem:()=>null,setItem(){},removeItem(){}}};root.window=root;new Function('window','localStorage',read('tester-v31.js'))(root,root.localStorage);
+ const T=root.HearthTester,ids=T.PRESETS.map(p=>p.id);for(const id of ['skye','skyport','sunfriend'])assert.ok(ids.includes(id));
+ const w=sky();const H=w.H,lots=w.HT.allLots().map(l=>l.id);
+ assert.equal(H.clean(T.skyLanded().skyport,lots).st,'arrived');assert.equal(H.clean(T.skyOpen().skyport,lots).st,'open');
+ const f=H.clean(T.skyFriend().skyport,lots);assert.equal(f.chapters.marisol,3);assert.ok(f.hearts.marisol>=H.INVITE_AT);
 });

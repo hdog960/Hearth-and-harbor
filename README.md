@@ -20,6 +20,10 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v5.9.1: a desert sky
+
+Sunspire's night sky is full of stars now, with a round crescent moon, and the bell tower wears a little sun weathervane.
+
 ## What's new in v5.9: "The Skyport"
 
 After about twenty hours in Maplewood, a little red biplane bumps down in Clover Meadow. Its pilot, Skye Marlow, flies the mail between towns and has never had anywhere to land near Maplewood. Say yes, and the woods east of the river are cleared for Skyfield, reached by Airfield Road off the end of Main Street. Chip in for three building stages (a grass runway, then the hangar and control tower, then the terminal and windsock), cut the ribbon, and Maplewood Skyport is open.
