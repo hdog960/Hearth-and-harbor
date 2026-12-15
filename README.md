@@ -20,6 +20,11 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v5.9.2: a proper Skylark
+
+- The Skylark is bigger at the Skyport and at the Sunspire airstrip, so it reads as a real biplane next to Skye.
+- The departures board uses tiny flap letters that fit the board: Sunspire, Meridian, Coralita, Bramblefield and Neon Haven, with a light that blinks green while Sunspire is boarding.
+
 ## What's new in v5.9.1: a desert sky
 
 Sunspire's night sky is full of stars now, with a round crescent moon, and the bell tower wears a little sun weathervane.

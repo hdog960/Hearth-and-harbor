@@ -279,7 +279,7 @@ function setup(api){
     <div class="hh-row"><span class="hh-emo">🌤️</span><div><b>Maplewood from the air</b><small>${SEASONS.filter((x,i)=>s.sights.includes(String(i))).join(' · ')||'Take a sightseeing flight from the hangar'} (${s.sights.length}/4)</small></div></div></div>
    ${isOpen()?'<button class="hh-link" data-act="sp-plaque">🪧 Who founded the Skyport</button>':''}</div>`)}
  // ---------------------------------------------------------------- Skye at the Skyport
- const SKYE_AT={x:522,y:420};
+ const SKYE_AT={x:578,y:430};
  function skyePort(){const s=T();if(!skyeHere())return api.notify('🌙 Skye has gone home for the night. She flies again at 7am.');
   const lines=['“Morning! The Skylark’s fuelled and fussy, which means she’s happy.”','“I’ve flown over a lot of towns. Maplewood is the only one that waves back.”','“Sunspire is my favourite hop. Bring a hat, and bring an appetite.”','“I’m mapping the way to a big city next. Lots of tall buildings to not bump into.”','“See this goggle-shaped tan line? Fifteen years of flying. I’m very proud of it.”'];
   api.showModal('sp-skye',`<div class="hh-panel"><header><span class="hh-ico">🛩️</span><div><h2>Skye Marlow</h2><p>Pilot of the Skylark</p></div></header><p class="hh-body">${esc(lines[(day()+s.flights)%lines.length])}</p>
@@ -292,8 +292,8 @@ function setup(api){
  const CITY_TREES=[[120,975],[1215,610],[1230,1000]],CITY_BENCH=[[490,770],[830,770]];
  function walkable(sc,x,y){
   if(sc===CITY){if(x<50||x>1270||y<440||y>1050)return false;if(box(x,y,75,528,377,808))return false;if(Math.hypot(x-660,(y-622)*1.6)<64)return false;
-   if(box(x,y,1068,655,1132,708)||box(x,y,560,930,840,1010))return false;for(const [tx,ty] of CITY_TREES)if(Math.hypot(x-tx,(y-ty)*2)<26)return false;for(const [bx,by] of CITY_BENCH)if(box(x,y,bx-42,by-20,bx+42,by+2))return false;return true}
-  if(x<60||x>900||y<215||y>860)return false;if(y>466&&y<642&&(x<335||(x>395&&x<765)))return false;if(box(x,y,298,300,472,374))return false;
+   if(box(x,y,1068,655,1132,708)||box(x,y,575,948,852,1034))return false;for(const [tx,ty] of CITY_TREES)if(Math.hypot(x-tx,(y-ty)*2)<26)return false;for(const [bx,by] of CITY_BENCH)if(box(x,y,bx-42,by-20,bx+42,by+2))return false;return true}
+  if(x<60||x>900||y<215||y>860)return false;if(y>466&&y<642&&(x<335||(x>395&&x<765)))return false;if(box(x,y,258,332,526,394))return false;
   if(Math.hypot(x-860,(y-400)*2)<22||box(x,y,116,698,224,770)||box(x,y,812,742,900,782))return false;for(const bx of [330,640])if(box(x,y,bx-42,786,bx+42,808))return false;return true}
  const bounds=sc=>sc===CITY?{minx:50,maxx:1270,miny:440,maxy:1050}:{minx:60,maxx:900,miny:215,maxy:860};
  function hit(sc,x,y){
@@ -308,7 +308,7 @@ function setup(api){
    return null}
   if(Math.abs(x-480)<80&&y>820)return {kind:'exit',ax:480,ay:840};
   if(skyeHere()&&Math.abs(x-SKYE_AT.x)<30&&y>SKYE_AT.y-95&&y<SKYE_AT.y+10)return {kind:'skye',ax:SKYE_AT.x+50,ay:SKYE_AT.y+20};
-  if(box(x,y,285,250,490,385))return {kind:'plane',ax:385,ay:404};
+  if(box(x,y,250,262,526,400))return {kind:'plane',ax:390,ay:422};
   if(Math.hypot(x-866,y-350)<62)return {kind:'sock',ax:822,ay:432};
   if(box(x,y,110,640,230,772))return {kind:'album',ax:170,ay:794};
   if(box(x,y,500,604,542,642))return {kind:'plaque',ax:520,ay:668};
@@ -329,7 +329,8 @@ function setup(api){
  const sign=(g,t,cx,top,o)=>root.HearthHarbor?.plaque?.(g,t,cx,top,o);
  const done=()=>{const s=T();return s.st==='building'?s.stage:['ready','open'].includes(s.st)?3:0};
  // the Skylark, a little red biplane, 54×25 art pixels, nose to the right
- function drawPlane(g,P,ox,oy,tick,o={}){const R=A(g,ox,oy),body=o.body||'#d8453f',hi=o.hi||'#f07a62',lo=o.lo||'#9c2f34';
+ function drawPlane(g,P,ox,oy,tick,o={}){if(o.big){g.save();g.translate(ox,oy);g.scale(5/3,5/3);drawPlane(g,P,0,0,tick,{...o,big:false});g.restore();return}// big: 5 screen px per art pixel
+  const R=A(g,ox,oy),body=o.body||'#d8453f',hi=o.hi||'#f07a62',lo=o.lo||'#9c2f34';
   g.fillStyle='rgba(59,43,58,.18)';g.fillRect(ox+8*3,oy+23*3,42*3,2*3);
   R(P.out,2,1,8,12);R(body,3,2,6,10);R(hi,3,2,2,8);R(P.c3,7,3,2,8);// tail fin and rudder
   R(P.out,0,10,15,3);R(P.c2,1,11,13,1);// tailplane
@@ -343,6 +344,10 @@ function setup(api){
   if(o.spin){g.globalAlpha=.4;R(P.s3,52,1,1,22);g.globalAlpha=1}else{R(P.out,51,2,3,9);R(P.w1,52,3,1,7);R(P.out,51,13,3,9);R(P.w1,52,14,1,7)}R(P.out,51,11,3,3);R(P.gold,52,12,1,1);
   R(P.out,34,18,1,3);R(P.out,38,18,1,3);R(P.out,33,20,7,5);R(P.s1,34,21,5,3);R(P.s3,35,22,2,1);R(P.out,7,16,2,4);// wheels and the tail skid
   g.fillStyle=P.c3;g.font='bold 9px monospace';g.textAlign='left';g.fillText('SKYLARK',ox+13*3,oy+16*3-2)}
+ // a tiny 3x5 letter set for the departures board
+ const FLAP={S:'###,#..,###,..#,###',U:'#.#,#.#,#.#,#.#,###',N:'##.,#.#,#.#,#.#,#.#',P:'##.,#.#,##.,#..,#..',I:'###,.#.,.#.,.#.,###',R:'##.,#.#,##.,#.#,#.#',E:'###,#..,##.,#..,###',
+  M:'#.#,###,###,#.#,#.#',D:'##.,#.#,#.#,#.#,##.',A:'.#.,#.#,###,#.#,#.#',C:'.##,#..,#..,#..,.##',O:'.#.,#.#,#.#,#.#,.#.',L:'#..,#..,#..,#..,###',B:'##.,#.#,##.,#.#,##.',H:'#.#,#.#,###,#.#,#.#',V:'#.#,#.#,#.#,#.#,.#.',T:'###,.#.,.#.,.#.,.#.'};
+ function flap(a,text,x,y,col){let cx=x;for(const ch of text){const f=FLAP[ch];if(f)f.split(',').forEach((row,r)=>{for(let c=0;c<3;c++)if(row[c]==='#')a(col,cx+c,y+r,1,1)});cx+=4}}
  // a little tin lantern on a post
  function lantern(g,P,x,y,tick){const R=A(g,x-6,y-60);R(P.out,1,4,2,17);R(P.iron,1,5,1,15);R(P.out,0,0,4,5);R(night()?P.gold2:P.iron2,1,1,2,3);R(P.out,0,20,4,1)}
  // ---------------------------------------------------------------- the Skyport scene
@@ -355,7 +360,7 @@ function setup(api){
   for(let x=-270;x<PW+270;x+=96){R(g,P.out,x,95,9,9);R(g,P.gold,x+3,98,3,3);R(g,P.out,x,203,9,9);R(g,P.gold,x+3,206,3,3)}
   R(g,P.out,-300,212,PW+600,3);for(let y=215;y<PH+300;y+=72)for(let x=-300;x<PW+300;x+=96){R(g,y<640?P.s3:P.p3,x,y,96,72);R(g,y<640?P.s2:P.p2,x,y,96,3);R(g,y<640?P.s2:P.p2,x,y,3,72)}// apron, then the plaza
   for(let y=652;y<PH+300;y+=24)for(let x=-300;x<PW+300;x+=48)R(g,((x+y)/24|0)%2?P.p3:P.p4,x+3,y+3,42,18);// warm brick paving
-  R(g,P.gold,380,212,9,96);R(g,P.gold,300,372,174,9);g.fillStyle=P.gold;g.font='bold 14px monospace';g.fillText('P1',394,398);// taxi lines and the parking spot
+  R(g,P.gold,262,400,250,9);g.fillStyle=P.gold;g.font='bold 14px monospace';g.fillText('P1',222,412);// taxi lines and the parking spot
   R(g,P.l2,-300,640,360,24);R(g,P.l2,900,640,360,24);for(const fx of [42,912])for(let k=0;k<4;k++)R(g,[P.b2,P.fy,P.fp,P.c3][k],fx-18+k*12,646,9,9);// flower edging
   return true}
  function drawPortLayer(g,P,tick,front,py){const R=RR,items=[],n=night();
@@ -363,7 +368,7 @@ function setup(api){
   items.push({y:400,d:()=>{const x=860,top=300,a=A(g,x-3,top);a(P.out,0,0,3,34);a(P.iron,1,1,1,32);a(P.out,-1,33,5,2);const sw=Math.round(Math.sin(tick*1.6)*1.5);
    for(let k=0;k<5;k++){const sx=3+k*5,dy=Math.round(k*.7)+(k>2?sw:0),h=Math.max(2,6-k);a(P.out,sx,1+dy,6,h+2);a(k%2?P.c3:P.h2,sx,2+dy,5,h)}}});
   // the Skylark on the apron
-  items.push({y:374,d:()=>drawPlane(g,P,300,300,tick)});
+  items.push({y:393,d:()=>drawPlane(g,P,250,268,tick,{big:true})});
   items.push({y:310,d:()=>{const a=A(g,640,262);a(P.out,0,4,18,10);a(P.r2,1,5,16,8);a(P.r3,1,5,16,2);a(P.out,3,13,4,4);a(P.out,12,13,4,4);a(P.s2,4,14,2,2);a(P.s2,13,14,2,2);a(P.out,16,1,2,5)}});// a little fuel cart
   if(skyeHere())items.push({y:SKYE_AT.y,d:()=>{root.HearthPixel.drawCharacter(g,{name:'Skye',...SKYE},SKYE_AT.x,SKYE_AT.y,'front',false,'happy',tick)}});
   // the control tower, behind the terminal roof
@@ -381,9 +386,9 @@ function setup(api){
    a(P.out,3,9,42,28);a(n?P.gold2:(P.gl1||P.t3),4,10,40,26);for(let x=14;x<44;x+=10)a(P.out,x,10,1,26);a(P.out,4,22,40,1);if(!n){a('rgba(255,255,255,.35)',6,12,3,8);a('rgba(255,255,255,.35)',26,12,3,8)}
    a(P.out,48,26,20,25);a(P.t2,49,27,18,24);a(P.t3,50,28,3,22);a(P.out,57,27,1,24);a(P.gold,55,39,1,2);a(P.gold,59,39,1,2);
    for(let i=0;i<6;i++){a(P.out,46+i*4,21,4,6);a(i%2?P.c3:P.r2,47+i*4,22,3,4)}a(P.out,46,26,24,1);
-   a(P.out,72,9,44,26);a('#2b2c3c',73,10,42,24);a(P.out,72,35,44,1);
-   g.font='bold 9px monospace';g.textAlign='left';const rows=[['SUNSPIRE',canFly()?'BOARDING':'ON TIME'],['MERIDIAN','SOON'],['CORALITA','SOON'],['BRAMBLE','SOON'],['NEON HVN','SOON']];
-   rows.forEach((rw,i)=>{g.fillStyle=i?P.s3:P.gold2;g.fillText(rw[0],400+75*3,490+10*3+11+i*14);g.fillStyle=i?P.s2:(canFly()?P.l3:P.gold);g.fillText(rw[1],400+75*3+68,490+10*3+11+i*14)});
+   a(P.out,72,4,44,33);a('#2b2c3c',73,5,42,31);a(P.out,72,36,44,1);// the departures board, in little flap letters
+   const fly=canFly(),blink=Math.sin(tick*4)>0;['SUNSPIRE','MERIDIAN','CORALITA','BRAMBLE','NEON HVN'].forEach((name,i)=>{flap(a,name,75,6+i*6,i?P.s2:P.gold2);
+    a(i?P.s1:fly?(blink?P.l3:P.l2):P.gold,110,7+i*6,3,3)});
    a(P.out,35,38,9,8);a(P.gold,36,39,7,6);a(P.h1,37,41,5,1);// the plaque by the door
    sign(g,'MAPLEWOOD SKYPORT',560,456,{edge:P.out,bg:P.t1,fg:P.c3})}});
   // the Travel Album kiosk
@@ -478,8 +483,8 @@ function setup(api){
   for(const id of PERSON_IDS){const p=where(id);if(!p)continue;const look=PEOPLE[id];items.push({y:p.y,d:()=>{HP.drawCharacter(g,{name:look.first,skin:look.skin,hair:look.hair,outfit:look.outfit,kind:look.kind,style:look.style},p.x,p.y,'front',false,'happy',tick);
    if(id==='teo'){const a=A(g,p.x-3,p.y-54);a(P.out,0,4,9,10);a(P.w2,1,5,7,8);a('#2b2c3c',3,8,3,3);a(P.out,7,-6,2,11);a(P.w1,7,-5,1,9);a(P.out,7,-8,4,3)}}})}
   // the Skylark waiting on the airstrip, and Skye
-  items.push({y:982,d:()=>drawPlane(g,P,580,908,tick)});
-  items.push({y:990,d:()=>HP.drawCharacter(g,{name:'Skye',...SKYE},812,990,'front',false,'happy',tick)});
+  items.push({y:1033,d:()=>drawPlane(g,P,580,908,tick,{big:true})});
+  items.push({y:1012,d:()=>HP.drawCharacter(g,{name:'Skye',...SKYE},894,1012,'front',false,'happy',tick)});
   items.push({y:900,d:()=>{const a=A(g,1004,846);a(P.out,7,10,3,8);a(P.w1,8,10,1,8);sign(g,['SUNSPIRE','AIRSTRIP'],1030,822,{edge:P.out,bg:AD[3],fg:AD[0]})}});
   for(const it of items)if(front?it.y>py:it.y<=py)it.d()}
  function drawGround(g,sc,tick){const HP=root.HearthPixel;if(!HP?.ready)return false;return sc===CITY?drawCityGround(g,HP.P,tick):drawPortGround(g,HP.P,tick)}
