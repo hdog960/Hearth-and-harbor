@@ -3558,6 +3558,10 @@ function bind(){
 if(/[?&]debug\b/.test(location.search))window.HearthDebug={get state(){return state},get wilds(){return wilds},get scene(){return scene},get player(){return player},objects,findPath,isWalkable,nearestWalkable,goTo,goScene,handleAction,approachObject,save,updateUI,
  townObjectAt:(x,y)=>townObjectAt(x,y),get meadow(){return meadow},get library(){return library},get trades(){return trades},get charter(){return charter},get harbor(){return harbor},get skyport(){return skyport},get growth(){return growth},get wildTrees(){return wildTrees},get music(){return music},get fairy(){return fairy},get family(){return family},get studio(){return studio},get town57(){return town57},get schoolToys(){return schoolToys},get tailor(){return tailor},get shops(){return shops},knockPanel:i=>knockPanel(i),screenToWorld:(x,y)=>({x:(x-W/2)/worldScale+cam.x,y:(y-H*.54)/worldScale+cam.y}),npcs:NPCS,town:{VILLAGER_ROUTINES,COMMUNITY_EVENTS,VISIT_PLACES,COUPLE_RITUAL_PLACES,WEDDING_VENUES,DATE_PLACES,RESIDENCES,NATURE_SPOTS},step:dt=>update(dt),setSpeed:v=>{speed=v}};
 
+// v5.9.1: tester shortcuts, only with ?debug: &scene=<scene> opens a place, &at=x,y puts Poppy there in the village
+if(/[?&]debug\b/.test(location.search)){const q=new URLSearchParams(location.search);setTimeout(()=>{try{const sc=q.get('scene');if(sc&&/^[a-z0-9-]+$/.test(sc))goScene(sc);
+ const at=(q.get('at')||'').split(',').map(Number);if(at.length===2&&at.every(Number.isFinite)&&scene==='town'){player.x=at[0];player.y=at[1];player.target=null;cam.x=at[0];cam.y=at[1]-40;snapPlayerToOpenGround()}}catch(e){}},1200)}
+
 // ---------- v4.4: Pip, for real ----------
 pipPlay=window.HearthPipPlay.setup({getState:()=>state,save,notify,showModal,closeModal,coins:v=>coins(v),addIngredient:(id,n)=>addIngredient(id,n),
  scene:()=>scene,goScene,player:()=>player,objects:()=>objects,isWalkable,nearestWalkable,goTo,goFish:()=>guideGo('obj:fish'),pipData:()=>littleSprouts.data,
