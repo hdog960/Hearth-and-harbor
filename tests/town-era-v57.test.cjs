@@ -43,7 +43,7 @@ test('the gazebo: marry your partner, sit together, and celebrate each anniversa
  w.setPartner('');assert.equal(w.t.married(),0,'a new generation’s partner starts their own story');
 });
 test('the Town era is wired into the game, the save and the cache',()=>{
- assert.ok(/const PLACES=\[wildsCore,library,fair,shops,fairy,tailor,studio,schoolToys,town57,harbor\]/.test(game));assert.ok(game.includes('res.town57=window.HearthTown57'));
+ assert.ok(/const PLACES=\[wildsCore,library,fair,shops,fairy,tailor,studio,schoolToys,town57,harbor[,\]]/.test(game));assert.ok(game.includes('res.town57=window.HearthTown57'));
  assert.ok(html.includes('places-v57.js')&&sw.includes('places-v57.js'));assert.ok(html.indexOf('places-v57.js')<html.indexOf('game.js?v='));
  assert.ok(read('charter-v51.js').includes('if(root.HearthTown57){root.HearthTown57.front(id,R,P,tick);return}'));
 });

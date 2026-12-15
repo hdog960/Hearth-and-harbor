@@ -72,7 +72,7 @@ const SEASONS=['Spring','Summer','Autumn','Winter'],seasonOf=day=>SEASONS[Math.f
 function clean(raw,lotIds){
  const r=obj(raw)?raw:{},out={places:{},lastOpen:num(r.lastOpen,0,99999),lent:num(r.lent,0,99999),told:num(r.told,0,99999)},used=new Set();
  for(const p of PLACES){const q=obj(r.places)?r.places[p.id]:null;if(!obj(q)||!STATES.includes(q.st))continue;
-  const c={st:q.st,dreamDay:num(q.dreamDay,0,99999),backers:Array.isArray(q.backers)?[...new Set(q.backers.filter(id=>FRIENDS.includes(id)&&id!==p.host))].slice(0,BACKERS):[]};
+  const c={st:q.st,dreamDay:num(q.dreamDay,0,99999),backers:Array.isArray(q.backers)?[...new Set(q.backers.filter(id=>(FRIENDS.includes(id)||/^sky-[a-z]+$/.test(id))&&id!==p.host))].slice(0,BACKERS):[]};
   if(['building','ready','open'].includes(q.st)){const fits=p.shore?q.lot===LANDING_ID:lotIds.includes(q.lot)&&q.lot!==LANDING_ID;if(!fits||used.has(q.lot)){c.st='plot'}else{c.lot=q.lot;used.add(q.lot)}}
   if(c.st==='building'){c.stage=num(q.stage,0,p.stages.length-1);c.paid=q.paid===true;c.due=num(q.due,0,99999)}
   if(c.st==='open'){c.openDay=num(q.openDay,1,99999,1);c.founder=String(q.founder||'Poppy').slice(0,24)}
@@ -110,7 +110,7 @@ function setup(api){
    <div class="hh-actions"><button class="hh-primary" data-act="ch-dream-yes">“Let’s make it happen!”</button><button class="hh-link" data-act="ch-close">Maybe another time</button></div></div>`)}
  function startBacking(){const p=active(),r=p&&rec(p.id);if(!r||r.st!=='dream')return;r.st='backing';api.closeModal();api.save();
   api.notify(`📜 You promise ${nameOf(p.host)} you’ll help. Ask ${BACKERS} neighbours to back the ${p.short}: look for 📜 when you talk to them.`)}
- function back(npcId){const p=active(),r=p&&rec(p.id);if(!r||r.st!=='backing'||!FRIENDS.includes(npcId)||npcId===p.host||r.backers.includes(npcId))return;
+ function back(npcId){const p=active(),r=p&&rec(p.id);if(!r||r.st!=='backing'||!(FRIENDS.includes(npcId)||api.extraBacker?.(npcId))||npcId===p.host||r.backers.includes(npcId))return;
   const hearts=api.relation(npcId);
   if(hearts<BACK_HEARTS){api.say(npcId,`“A ${p.short}? It sounds lovely… but I’d like to get to know you a little better before I put my name to it.”`);
    return api.notify(`💗 ${nameOf(npcId)} needs to know you a little better first (${hearts}/${BACK_HEARTS} ♥).`)}
@@ -122,13 +122,14 @@ function setup(api){
  function lotTap(lotId){const l=lotOf(lotId);if(!l)return;const p=active(),r=p&&rec(p.id);
   if(l.shore&&!(r?.st==='plot'&&p.shore))return api.landing?api.landing():api.showModal('ch-lot',`<div class="hh-panel"><header><span class="hh-ico">⚓</span><div><h2>The old landing</h2><p>${esc(l.name)}</p></div></header><p class="hh-body">A few old posts stand in the reeds where boats once tied up. Only a harbor could go here.</p><button class="hh-link" data-act="ch-board">📜 The Village Charter</button></div>`);
   if(r?.st==='plot'&&p.shore)return api.showModal('ch-lot',`<div class="hh-panel"><header><span class="hh-ico">⚓</span><div><h2>A harbor needs the water</h2><p>${esc(l.name)}</p></div></header><p class="hh-body">This lot is a long way from the lake. Finn says the old landing on Mirror Lake, by the dock, is where the boats always tied up.</p><button class="hh-link" data-act="ch-close">Off to the lake</button></div>`);
+  if(!l.shore&&api.lotOffer?.(l,r?.st==='plot'&&!p.shore?p:null))return;// v5.9: a friend from Sunspire is waiting for a spot
   if(r?.st==='plot')return api.showModal('ch-lot',`<div class="hh-panel"><header><span class="hh-ico">📍</span><div><h2>Build the ${esc(p.short)} here?</h2><p>${esc(l.name)}</p></div></header>
    <p class="hh-body">The builders will stake out the ground here. Once it’s built, it stays here for every generation to come.</p>
    <div class="hh-actions"><button class="hh-primary" data-act="ch-lot-yes" data-id="${l.id}">${p.icon} Build it here</button><button class="hh-link" data-act="ch-close">Look at other lots</button></div></div>`);
   api.showModal('ch-lot',`<div class="hh-panel"><header><span class="hh-ico">🪧</span><div><h2>An empty lot</h2><p>${esc(l.name)}</p></div></header>
    <p class="hh-body">Roped off and waiting. When a neighbour dreams up something new for Maplewood and the village backs it, you can choose to build it here.</p>
    <button class="hh-link" data-act="ch-board">📜 The Village Charter</button></div>`)}
- function chooseLot(lotId){const p=active(),r=p&&rec(p.id);if(r?.st!=='plot'||!fitsLot(p,lotOf(lotId))||placeOnLot(lotId))return;
+ function chooseLot(lotId){const p=active(),r=p&&rec(p.id);if(r?.st!=='plot'||!fitsLot(p,lotOf(lotId))||placeOnLot(lotId)||api.lotTaken?.(lotId))return;
   Object.assign(r,{st:'building',lot:lotId,stage:0,paid:false,due:0});api.closeModal();api.refresh();api.save();api.notify(`🏗️ Stakes go in on ${lotOf(lotId).name}. Chip in for the foundation to get the builders started.`);site(p.id)}
  function site(id){const p=place(id),r=rec(id);if(!p||!r)return;
   if(r.st==='ready')return opening(id);
@@ -165,7 +166,7 @@ function setup(api){
    now=`<div class="hh-row"><span class="hh-emo">${p.icon}</span><div><b>${esc(p.name)}</b><small>${step}</small></div></div>`}
   const founded=PLACES.filter(x=>isOpen(x.id)).map(x=>{const q=rec(x.id);return `<div class="hh-row"><span class="hh-emo">${x.icon}</span><div><b>${esc(x.name)}</b><small>Founded by ${esc(q.founder)} · Year ${yearOf(q.openDay)} · ${esc(lotOf(q.lot)?.name)}</small></div></div>`}).join('');
   const ahead=PLACES.filter(x=>!rec(x.id)).map(x=>`<span title="${x.era>era?'A later era':'Someday'}">${x.era>era?'❔':x.icon}</span>`).join('');
-  const free=LOTS.filter(l=>!placeOnLot(l.id)).length;
+  const free=LOTS.filter(l=>!placeOnLot(l.id)&&!api.lotTaken?.(l.id)).length;
   api.showModal('ch-board',`<div class="hh-panel"><header><span class="hh-ico">📜</span><div><h2>The Village Charter</h2><p>Year ${yearOf(d)} · Era ${era}: ${ERAS[era]}. New places come slowly, one at a time.</p></div></header>
    <p class="hh-section">Right now</p>${now}
    ${founded?`<p class="hh-section">Founded</p><div class="hh-list">${founded}</div>`:''}
@@ -176,8 +177,8 @@ function setup(api){
   if(!r)return {type:'lot',x:l.x,y:l.y,lotId,placeId:'',stage:0,action:'ch-lot',id:lotId,shore};
   if(r.st==='open')return {type:'shop',x:l.x,y:l.y,lotId,placeId:p.id,stage:3,action:'ch-enter',id:p.id,shore};
   return {type:'site',x:l.x,y:l.y,lotId,placeId:p.id,stage:r.st==='ready'?3:r.stage,action:'ch-site',id:p.id,shore}}
- const objects=()=>allLots().map(l=>objFor(l.id));
- const sig=()=>allLots().map(l=>objFor(l.id).type[0]).join('');
+ const taken=l=>!!api.lotTaken?.(l.id),objects=()=>allLots().filter(l=>!taken(l)).map(l=>objFor(l.id));// v5.9: a lot with a Sunspire friend's house on it
+ const sig=()=>allLots().map(l=>taken(l)?'h':objFor(l.id).type[0]).join('');
  function handle(action,id,npcId){
   if(action==='ch-board')return board();if(action==='ch-dream')return hearDream();if(action==='ch-dream-yes')return startBacking();
   if(action==='ch-back')return back(npcId);if(action==='ch-lot')return lotTap(id);if(action==='ch-lot-yes')return chooseLot(id);
@@ -231,7 +232,9 @@ function setup(api){
   // every other place has its own front (places-v57.js)
   if(root.HearthTown57){root.HearthTown57.front(id,R,P,tick);return}
   R(P.out,1,10,64,19);R(P.s1,2,11,62,17);R(P.out,3,28,60,33);R(P.c2,4,29,58,31);R(P.out,38,36,14,25);R(P.w1,39,37,12,24)}
- return {PLACES,ERAS,tick,arrive,talkOption,handle,board,objects,objFor,sig,draw,state:S,isOpen,place,rec,yearOf,seasonOf,lots:()=>LOTS,lotOf}
+ // v5.9: neighbours from other towns can back a dream too
+ const backingFor=npcId=>{const p=active(),r=p&&rec(p.id);return r&&r.st==='backing'&&!r.backers.includes(npcId)?p:null};
+ return {PLACES,ERAS,tick,arrive,talkOption,handle,board,objects,objFor,sig,draw,state:S,isOpen,place,rec,yearOf,seasonOf,lots:()=>LOTS,lotOf,backingFor,backAs:id=>back(id),onLot:placeOnLot}
 }
 root.HearthCharter={setup,clean,PLACES,ERAS,yearOf,seasonOf,FIRST_DAY,GAP};
 })(typeof window!=='undefined'?window:globalThis);

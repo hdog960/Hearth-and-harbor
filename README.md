@@ -20,6 +20,26 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v5.9: "The Skyport"
+
+After about twenty hours in Maplewood, a little red biplane bumps down in Clover Meadow. Its pilot, Skye Marlow, flies the mail between towns and has never had anywhere to land near Maplewood. Say yes, and the woods east of the river are cleared for Skyfield, reached by Airfield Road off the end of Main Street. Chip in for three building stages (a grass runway, then the hangar and control tower, then the terminal and windsock), cut the ribbon, and Maplewood Skyport is open.
+
+Inside the Skyport (Skye flies from 7am to 7pm):
+
+- **The departures board**: flights leave from 7am until 6pm, 30 coins there and back, about an hour and a half each way. One city opens with each update, and the other four show as "Soon".
+- **The hangar**: a sightseeing flight over Maplewood once a day, with a different view each season.
+- **The Travel Album**: passport stamps, pots, woven things, songs, cactus blooms, desert stars and postcards.
+
+The first city is **Sunspire**, a desert town of adobe walls under red mesas:
+
+- **Marisol's Sun Kiln**: throw a pot a day and pick its glaze (16 to collect).
+- **Zahra's Spice and Weave stalls**: spice bundles for your pantry and woven things to take home.
+- **Teo by the well**: ask for one of his songs in the evening.
+- **The bell tower**: the view by day, and constellations to trace after dark.
+- **The cactus garden**, which blooms differently each season, and a postcard rack by the airstrip.
+
+Get to know Sunspire's three residents with a chat and a favourite gift from Maplewood each day. They each tell you three stories as you grow closer. Once you are close friends with one, you can ask them to move to Maplewood: tap any empty lot to choose the spot, and two days later their adobe house is finished and they live next door. One friend can move from each city, and they can back the Village Charter's dreams.
+
 ## What's new in v5.8.1: harbor signs
 
 The signs inside the Harbor are readable again. BOATYARD, HARBOR LOG, YOUR MOORING, the fish market sign and the harbor house sign each sit on a board sized to fit their words, and the line under your boat ("The Sweet Pea was built here") now fits on its board, split over two lines.

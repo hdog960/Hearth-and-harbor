@@ -80,7 +80,17 @@ const DISTRICTS=[
 ];
 const OPEN=new Set();
 const inArea=(a,x,y)=>x>a.x0&&x<a.x1&&y>a.y0&&y<a.y1;
-const openArea=(x,y)=>DISTRICTS.some(d=>OPEN.has(d.id)&&inArea(d.area,x,y));
+// v5.9 The Skyport: Skyfield, the flat ground east of the Willowrun and south of Main Street. It stays woods until
+// the Skyport is begun (see skyport-v59.js); then the trees come down, Airfield Road runs south from Main Street,
+// and there is room for the terminal, the hangar, a runway and one more lot (Runway Row).
+const SKYFIELD={id:'skyfield',name:'Skyfield',area:{x0:2540,x1:3400,y0:1372,y1:1860},busy:{x0:2570,x1:3385,y0:1385,y1:1805},
+ port:{x:2860,y:1560},runway:{x0:2600,x1:3360,y0:1692,y1:1770},
+ roads:[[[[2560,1302],[2598,1420],[2672,1548],[2760,1638]],42],[[[2640,1640],[2860,1636],[3080,1644],[3330,1638]],40],[[[2860,1566],[2860,1636]],26],[[[3240,1565],[3240,1640]],24]],
+ lots:[{id:'runway-row',name:'Runway Row, by the Skyport',x:3240,y:1555}]};
+let skyOpen=false;
+const openArea=(x,y)=>DISTRICTS.some(d=>OPEN.has(d.id)&&inArea(d.area,x,y))||(skyOpen&&inArea(SKYFIELD.area,x,y));
+function openSkyfield(){if(skyOpen)return false;skyOpen=true;for(const r of SKYFIELD.roads)ROADS.push(r);for(const l of SKYFIELD.lots)LOTS.push(l);
+ const b=HT.bounds;b.maxx=Math.max(b.maxx,SKYFIELD.area.x1-60);b.maxy=Math.max(b.maxy,SKYFIELD.area.y1-40);return true}
 const onBridge=(x,y)=>onMainBridge(x,y)||DISTRICTS.some(d=>d.bridge&&OPEN.has(d.id)&&x>d.bridge.x0&&x<d.bridge.x1&&y>d.bridge.y0+14&&y<d.bridge.y1-14);
 function openDistrict(id){const d=DISTRICTS.find(x=>x.id===id);if(!d||OPEN.has(id))return false;OPEN.add(id);
  for(const r of d.roads)ROADS.push(r);for(const l of d.lots)LOTS.push(l);
@@ -146,7 +156,8 @@ const HT={LOTS,
  riverX,ISLAND,islandDist,LANDING,HARBOR,onHarbor,setHarbor:on=>{HARBOR.on=!!on},
  bounds:{minx:150,maxx:2550,miny:330,maxy:2330},
  DISTRICTS,openDistrict,isOpen:id=>OPEN.has(id),openArea,inArea,
- allLots:()=>[...LOTS.filter(l=>!DISTRICTS.some(d=>d.lots.includes(l))),...DISTRICTS.flatMap(d=>d.lots)],
+ allLots:()=>[...LOTS.filter(l=>!DISTRICTS.some(d=>d.lots.includes(l))&&!SKYFIELD.lots.includes(l)),...DISTRICTS.flatMap(d=>d.lots),...SKYFIELD.lots],
+ SKYFIELD,openSkyfield,skyOpen:()=>skyOpen,skyBusy:(x,y)=>skyOpen&&inArea(SKYFIELD.busy,x,y),
  // one old position → new, as [x,y] / {x,y} / spread into translate(...)
  p:a=>warp(a[0],a[1]),pp:(x,y)=>warp(x,y),xy:(x,y)=>{const [a,b]=warp(x,y);return {x:a,y:b}},
  // move a drawing cluster authored at old (x,y) to its new place whole, without stretching it

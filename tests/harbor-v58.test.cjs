@@ -139,8 +139,8 @@ test('the drawings run in every state without errors',()=>{
 });
 test('wired into the game, the save, the page and the Home Screen cache, with no version numbers in what players read',()=>{
  assert.ok(html.includes('<script defer src="harbor-v58.js?v=5.8.1"></script>'));assert.ok(html.indexOf('places-v57.js')<html.indexOf('harbor-v58.js')&&html.indexOf('harbor-v58.js')<html.indexOf('game.js?v='));
- assert.ok(sw.includes("'./harbor-v58.js'"));assert.match(sw,/const CACHE='hearth-harbor-v581-harbor-signs'/);assert.ok(sw.includes("V580_CACHE='hearth-harbor-v580-the-harbor'"));assert.ok(sw.includes("V570_CACHE='hearth-harbor-v570-the-town'"));
- assert.ok(/const PLACES=\[[^\]]*town57,harbor\]/.test(game));assert.ok(game.includes('charter.tick();growth.tick();harbor.tick();'));
+ assert.ok(sw.includes("'./harbor-v58.js'"));assert.match(sw,/CACHE='hearth-harbor-v581-harbor-signs'/);assert.ok(sw.includes("V580_CACHE='hearth-harbor-v580-the-harbor'"));assert.ok(sw.includes("V570_CACHE='hearth-harbor-v570-the-town'"));
+ assert.ok(/const PLACES=\[[^\]]*town57,harbor[,\]]/.test(game));assert.ok(game.includes('charter.tick();growth.tick();harbor.tick();'));
  const shown=[...src.matchAll(/`([^`]*)`|'([^'\n]{12,})'/g)].map(m=>m[1]||m[2]).join(' ');assert.doesNotMatch(shown,/v\d+\.\d/);
 });
 

@@ -39,10 +39,10 @@ test('the second district waits for five places, and saves can never skip ahead'
 test('opened districts are real village: lanes reach every lot, and the lots are clear of water',()=>{
  const {HT}=world();for(const d of HT.DISTRICTS)HT.openDistrict(d.id);assert.equal(HT.LOTS.length,19);
  for(const l of HT.LOTS){assert.equal(HT.wet(l.x,l.y-60),false,l.id);assert.ok(HT.roadDist(l.x,l.y+40)<0,'a path to the door of '+l.id)}
- assert.equal(new Set(HT.LOTS.map(l=>l.id)).size,19);assert.equal(HT.allLots().length,19);
+ assert.equal(new Set(HT.LOTS.map(l=>l.id)).size,19);assert.equal(HT.allLots().filter(l=>l.id!=='runway-row').length,19,'(v5.9 adds Runway Row, by the Skyport)');
 });
 test('the game opens grown districts on load, repaints the ground, and keeps the far woods out of the walking checks',()=>{
- assert.ok(game.includes('function start(){if(growth.apply())window.HearthPixel?.refreshRoads?.();'));
+ assert.ok(game.includes('function start(){{const grew=growth.apply(),sky=skyport.apply();if(grew||sky)window.HearthPixel?.refreshRoads?.()}'),'(v5.9: the Skyport opens Skyfield on load too)');
  assert.ok(game.includes("grow:()=>{window.HearthPixel?.refreshRoads?.();buildTown();navCache.clear()}"));
  assert.ok(pixel.includes('function refreshRoads()')&&pixel.includes('refreshRoads,ready:false'));
  assert.ok(game.includes('wildTrees.length=0;')&&game.includes('.concat(wildTrees.filter('),'the far woods are drawn, not collided with');
