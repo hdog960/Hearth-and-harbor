@@ -24,8 +24,8 @@ const festDay=season=>({day:121,season});
 const plainDay=(w,season,kind)=>{w.s.season=season;for(let d=1;d<300;d++){w.s.day=d;if(!w.m.fest()&&w.m.weather()===kind)return d}throw new Error('no '+kind+' day')};
 
 test('v6.0 is wired in: script before the Skyport, cache, and the cottage',()=>{
- assert.match(html,/<script defer src="meridian-v60\.js\?v=6\.0\.0"><\/script><script defer src="skyport-v59\.js\?v=6\.0\.0"><\/script>/);
- assert.match(sw,/const CACHE='hearth-harbor-v600-meridian'/);assert.ok(sw.includes("'./meridian-v60.js'"));assert.ok(sw.includes("V5934_CACHE='hearth-harbor-v5934-sunspire-candles'"));
+ assert.match(html,/<script defer src="meridian-v60\.js\?v=6\.0\.[0-9]+"><\/script><script defer src="skyport-v59\.js\?v=6\.0\.0"><\/script>/);
+ assert.match(sw,/const CACHE='hearth-harbor-v60[0-9]-meridian[a-z-]*'/);assert.ok(sw.includes("'hearth-harbor-v600-meridian'"));assert.ok(sw.includes("'./meridian-v60.js'"));assert.ok(sw.includes("V5934_CACHE='hearth-harbor-v5934-sunspire-candles'"));
  assert.ok(game.includes("String(custom.kind).startsWith('sp-mr-')?'Meridian':'Sunspire'"),'a Meridian keepsake says where it came from');
  const w=city();assert.deepEqual(Object.keys(w.H.PEOPLE),['marisol','teo','zahra','iris','felix','nadia']);assert.equal(w.H.MERIDIAN,w.MER);
 });

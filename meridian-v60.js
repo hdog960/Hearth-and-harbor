@@ -445,8 +445,8 @@ function setup(api,kit){
   // the marquee, with chasing bulbs
   a(P.out,-2,72,111,16);a('#7a2633',-1,73,109,14);a('#9a3643',-1,73,109,2);a(P.out,-2,87,111,2);
   for(let k=0;k<36;k++){const on=(n||open)&&((k+Math.floor(tick*6))%3!==0);a(on?'#fff1b8':'#c8a050',k*3,73,1,1);a(on?'#fff1b8':'#c8a050',k*3+1,86,1,1)}
-  g.fillStyle='#fff1b8';g.textAlign='center';{let t=('TONIGHT · '+sh[2]).toUpperCase(),z=11;const fit=()=>{g.font=`bold ${z}px monospace`;return (g.measureText?.(t)?.width||t.length*z*.6)<=290};while(!fit()&&z>8)z--;if(!fit()){t=sh[2].toUpperCase();z=11;while(!fit()&&z>7)z--}g.fillText(t,660,90+84*3)}g.textAlign='left';
-  sign(g,'STARLIGHT',660,90+73*3-4,{edge:P.out,bg:'#7a2633',fg:'#f7dd8e'});
+  g.fillStyle='#fff1b8';g.textAlign='center';{let t=('TONIGHT · '+sh[2]).toUpperCase(),z=11;const fit=()=>{g.font=`bold ${z}px monospace`;return (g.measureText?.(t)?.width||t.length*z*.6)<=290};while(!fit()&&z>8)z--;if(!fit()){t=sh[2].toUpperCase();z=11;while(!fit()&&z>7)z--}g.fillText(t,660,90+83*3)}g.textAlign='left';
+  sign(g,'STARLIGHT',660,90+62*3,{edge:P.out,bg:'#7a2633',fg:'#f7dd8e'});
   // the doors and the poster cases
   a(P.out,0,89,107,28);a(ST[2],1,90,105,27);for(const [px,c,c2] of [[6,sh[4],sh[5]],[83,SHOWS[(day()+season()+1)%SHOWS.length][4],SHOWS[(day()+season()+1)%SHOWS.length][5]]]){a(P.out,px,92,18,24);a(P.gold,px+1,93,16,22);a(c,px+2,94,14,20);a(c2,px+4,97,10,3);a(c2,px+6,103,6,6);a(c2,px+4,111,10,1)}
   for(let k=0;k<3;k++){a(P.out,32+k*15,92,14,25);a(open?'#f6d890':'#3a2a30',33+k*15,93,12,24);a(P.gold,33+k*15,93,12,1);a(P.gold,38+k*15,104,2,2);a(P.out,39+k*15,93,1,24)}
@@ -617,12 +617,15 @@ function setup(api,kit){
  function stageGround(g,P,tick){shell(g,P,['#5a1f2a','#2a0f16','#3a141c'],null,['#3a141c','#6a2633','#7a3040']);const R=RR,sh=show();
   for(let k=0;k<40;k++)R(g,'#e9b84f',70+((k*97)%820),6+((k*53)%30),3,3);// the starry ceiling
   R(g,P.out,147,30,666,426);R(g,'#c89a3a',150,33,660,420);R(g,'#e9b84f',150,33,660,6);// the gilt proscenium
-  R(g,P.out,174,60,612,372);const lit=here('felix',STAGE)||showNow();R(g,lit?sh[4]:'#1a0a10',177,63,606,366);
-  if(lit){R(g,sh[5],177,63,606,6);for(let k=0;k<22;k++)R(g,sh[5],190+((k*131)%580),80+((k*71)%150),3,3);// painted stars
+  for(let y=336;y<RH-36;y+=36)for(let x=60;x<RW-60;x+=36){const o=((y/36)|0)%2*18;R(g,'#4a1822',x,y,36,36);R(g,'#5a1e2a',x+o+12,y+12,12,12);R(g,'#7a3040',x+o+16,y+16,4,4)}// a patterned theatre carpet
+  R(g,P.out,174,60,612,372);const lit=here('felix',STAGE)||showNow();R(g,sh[4],177,63,606,366);
+  {R(g,sh[5],177,63,606,6);for(let k=0;k<22;k++)R(g,sh[5],190+((k*131)%580),80+((k*71)%150),3,3);// painted stars
    for(let r=-8;r<=8;r++){const w=Math.round(Math.sqrt(64-r*r));R(g,sh[5],624-w*3,130+r*3,w*6,3);const w2=Math.round(Math.sqrt(Math.max(0,49-(r+1)*(r+1))));if(w2)R(g,sh[4],633-w2*3,130+r*3,w2*6,3)}// a painted crescent moon
    for(let k=0;k<12;k++){const hx=177+k*51,hh=60+((k*29)%50);R(g,'rgba(0,0,0,.22)',hx,330-hh+40,51,hh+60)}// cut-out hills, in layers
    for(let k=0;k<7;k++){const bx=200+k*86,bh=50+((k*37)%60);R(g,'rgba(0,0,0,.35)',bx,370-bh,40,bh+60);for(let j=0;j<3;j++)R(g,sh[5],bx+8+j*10,380-bh+10,4,6)}// and cardboard houses with lit windows
-   g.fillStyle='rgba(255,246,210,.16)';g.beginPath();g.moveTo(450,63);g.lineTo(510,63);g.lineTo(560,429);g.lineTo(400,429);g.closePath();g.fill()}// the spotlight
+   if(lit){g.fillStyle='rgba(255,246,210,.16)';g.beginPath();g.moveTo(450,63);g.lineTo(510,63);g.lineTo(560,429);g.lineTo(400,429);g.closePath();g.fill()}// the spotlight
+   else{R(g,'rgba(12,4,10,.7)',177,63,606,366);R(g,P.out,474,330,6,90);R(g,'#8a8a90',475,331,4,88);R(g,P.out,456,414,42,9);R(g,'#5a5a60',459,415,36,6);// the ghost light on its stand, left on for the empty stage
+    R(g,P.out,469,312,16,20);R(g,'#fff6d0',471,314,12,16);R(g,'#ffffff',473,316,4,6);R(g,'rgba(255,240,190,.10)',380,250,200,170)}}
   for(const cx of [177,693]){for(let k=0;k<6;k++){R(g,k%2?'#9a2633':'#7a1f2a',cx+k*15,63,15,366)}R(g,P.out,cx+(cx<300?90:-3),63,3,366)}// the curtains, drawn back
   R(g,P.out,174,60,612,30);for(let k=0;k<17;k++){R(g,'#9a2633',177+k*36,63,36,24);R(g,'#7a1f2a',177+k*36,81,36,6)}
   R(g,P.out,150,420,660,36);R(g,'#5a3a26',153,423,654,30);R(g,'#8a5e3a',153,423,654,6);// the stage edge
@@ -670,7 +673,7 @@ function setup(api,kit){
  function drawLayer(g,sc,tick,front,py){const HP=HP0();if(!HP?.ready)return;return sc===CITY?cityLayer(g,HP.P,tick,front,py):sc===CAFE?cafeLayer(g,HP.P,tick,front,py):sc===STAGE?stageLayer(g,HP.P,tick,front,py):booksLayer(g,HP.P,tick,front,py)}
  function lamps(sc){
   if(sc===CAFE)return [...[200,480,760].map(x=>({type:'glow',x,y:80,r:9,c:'255,215,150',a:.38,core:true})),{type:'glow',x:340,y:120,r:12,c:'255,220,170',a:night()?.05:.2}];
-  if(sc===STAGE){const lit=here('felix',STAGE)||showNow();return [{type:'glow',x:480,y:330,r:28,c:'255,225,170',a:lit?.32:.06},...[0,1,2,3,4,5,6,7,8,9,10,11].map(k=>({type:'glow',x:186+k*52,y:448,r:5,c:'255,220,150',a:lit?.45:.08}))]}
+  if(sc===STAGE){const lit=here('felix',STAGE)||showNow();return [{type:'glow',x:480,y:330,r:28,c:'255,225,170',a:lit?.32:.28},...[0,1,2,3,4,5,6,7,8,9,10,11].map(k=>({type:'glow',x:186+k*52,y:448,r:5,c:'255,220,150',a:lit?.45:.08}))]}
   if(sc===BOOKS)return [{type:'glow',x:262,y:560,r:14,c:'255,210,140',a:.4,core:true},{type:'glow',x:830,y:440,r:9,c:'255,210,140',a:.3}];
   const out=LAMPS.map(([x,y])=>({type:'glow',x,y:y-90,r:14,c:'255,220,150',a:.45,core:true}));
   out.push({type:'glow',x:240,y:390,r:24,c:'255,210,140',a:roomOpen(CAFE)?.35:.1},{type:'glow',x:660,y:330,r:24,c:'255,220,150',a:roomOpen(STAGE)?.4:.12},{type:'glow',x:1070,y:390,r:20,c:'255,210,140',a:roomOpen(BOOKS)?.35:.1},
