@@ -625,7 +625,7 @@ function setup(api,kit){
    for(let k=0;k<7;k++){const bx=200+k*86,bh=50+((k*37)%60);R(g,'rgba(0,0,0,.35)',bx,370-bh,40,bh+60);for(let j=0;j<3;j++)R(g,sh[5],bx+8+j*10,380-bh+10,4,6)}// and cardboard houses with lit windows
    if(lit){g.fillStyle='rgba(255,246,210,.16)';g.beginPath();g.moveTo(450,63);g.lineTo(510,63);g.lineTo(560,429);g.lineTo(400,429);g.closePath();g.fill()}// the spotlight
    else{R(g,'rgba(12,4,10,.7)',177,63,606,366);R(g,P.out,474,330,6,90);R(g,'#8a8a90',475,331,4,88);R(g,P.out,456,414,42,9);R(g,'#5a5a60',459,415,36,6);// the ghost light on its stand, left on for the empty stage
-    R(g,P.out,469,312,16,20);R(g,'#fff6d0',471,314,12,16);R(g,'#ffffff',473,316,4,6);R(g,'rgba(255,240,190,.10)',380,250,200,170)}}
+    R(g,P.out,469,312,16,20);R(g,'#fff6d0',471,314,12,16);R(g,'#ffffff',473,316,4,6)}}
   for(const cx of [177,693]){for(let k=0;k<6;k++){R(g,k%2?'#9a2633':'#7a1f2a',cx+k*15,63,15,366)}R(g,P.out,cx+(cx<300?90:-3),63,3,366)}// the curtains, drawn back
   R(g,P.out,174,60,612,30);for(let k=0;k<17;k++){R(g,'#9a2633',177+k*36,63,36,24);R(g,'#7a1f2a',177+k*36,81,36,6)}
   R(g,P.out,150,420,660,36);R(g,'#5a3a26',153,423,654,30);R(g,'#8a5e3a',153,423,654,6);// the stage edge
@@ -673,7 +673,7 @@ function setup(api,kit){
  function drawLayer(g,sc,tick,front,py){const HP=HP0();if(!HP?.ready)return;return sc===CITY?cityLayer(g,HP.P,tick,front,py):sc===CAFE?cafeLayer(g,HP.P,tick,front,py):sc===STAGE?stageLayer(g,HP.P,tick,front,py):booksLayer(g,HP.P,tick,front,py)}
  function lamps(sc){
   if(sc===CAFE)return [...[200,480,760].map(x=>({type:'glow',x,y:80,r:9,c:'255,215,150',a:.38,core:true})),{type:'glow',x:340,y:120,r:12,c:'255,220,170',a:night()?.05:.2}];
-  if(sc===STAGE){const lit=here('felix',STAGE)||showNow();return [{type:'glow',x:480,y:330,r:28,c:'255,225,170',a:lit?.32:.28},...[0,1,2,3,4,5,6,7,8,9,10,11].map(k=>({type:'glow',x:186+k*52,y:448,r:5,c:'255,220,150',a:lit?.45:.08}))]}
+  if(sc===STAGE){const lit=here('felix',STAGE)||showNow();return lit?[{type:'glow',x:480,y:330,r:28,c:'255,225,170',a:.32},...[0,1,2,3,4,5,6,7,8,9,10,11].map(k=>({type:'glow',x:186+k*52,y:448,r:5,c:'255,220,150',a:.45}))]:[{type:'glow',x:477,y:322,r:9,c:'255,240,200',a:.3}]}
   if(sc===BOOKS)return [{type:'glow',x:262,y:560,r:14,c:'255,210,140',a:.4,core:true},{type:'glow',x:830,y:440,r:9,c:'255,210,140',a:.3}];
   const out=LAMPS.map(([x,y])=>({type:'glow',x,y:y-90,r:14,c:'255,220,150',a:.45,core:true}));
   out.push({type:'glow',x:240,y:390,r:24,c:'255,210,140',a:roomOpen(CAFE)?.35:.1},{type:'glow',x:660,y:330,r:24,c:'255,220,150',a:roomOpen(STAGE)?.4:.12},{type:'glow',x:1070,y:390,r:20,c:'255,210,140',a:roomOpen(BOOKS)?.35:.1},
