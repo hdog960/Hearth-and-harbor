@@ -789,7 +789,7 @@ function setup(api){
    const J=['#e8774a','#3fb6b0','#c0392b','#f0c26e','#8fbf5a','#e87aa0','#d8c4a0'];for(const by of [30,60])for(let k=0;k<12;k++){if(k>=4&&k<8&&by===30)continue;const x=3+k*10+(k>=8?2:0),h=6+(k*5+by)%5,c=J[(k+by)%J.length];a(P.out,x,by-h,7,h);a(c,x+1,by-h+2,5,h-2);a(P.c3,x+2,by-h+1,1,1)}
    a(P.out,40,-2,48,30);a(P.w1,41,-1,46,28);a('#2e3a34',42,0,44,26);flap(a,'MENU',51,3,'#f4f1ea');const d=dish();a('#f4f1ea',47,12,34,1);a('#f0c26e',52,15,24,6);a('#f4f1ea',50,21,28,2);a(d[0]==='bizcochitos'?'#d8b47a':'#c0392b',58,15,12,4)}});// today's plate, drawn in chalk
   // the counter, tiled on top, with Lupe behind it
-  if(open)items.push({y:414,d:()=>HP.drawCharacter(g,LUPE,520,414,'front',false,'happy',tick)});
+  if(open)items.push({y:452,d:()=>HP.drawCharacter(g,LUPE,520,452,'front',false,'happy',tick)});
   items.push({y:488,d:()=>{const a=A(g,296,420);a(P.out,0,0,138,24);a(AD[2],1,6,136,17);a(AD[3],1,6,136,2);a(P.out,0,0,138,6);
    for(let k=0;k<34;k++){a(k%2?'#fbf2df':'#3f7fa6',1+k*4,1,4,4);a(k%2?'#3f7fa6':'#fbf2df',2+k*4,2,2,2)}
    for(let k=0;k<11;k++){a('#3f7fa6',6+k*12,12,8,8);a('#fbf2df',8+k*12,14,4,4);a('#f0c26e',9+k*12,15,2,2)}
