@@ -20,6 +20,17 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v6.2: neighbours at the Larkspur
+
+- **No more faceless crowd.** Meridian is a city, so it should be full of people you know. The anonymous walkers, café customers, readers, theatre audience and skaters are gone. Every person you see is someone you can talk to, apart from a few named helpers (Mabel at the box office, Danny behind the café counter, Gus and the festival stall-keepers) and Felix's costumed cast on stage.
+- **The Larkspur.** A violet-brick apartment building with a water tower and fire escape stands at the east end of Juniper Square, with a community garden out front. Step inside the lobby: brass mailboxes, a cage lift that rides to the roof, a desk bell, a tenants' notice board, a dog bed and a chess table that never gets put away.
+- **Four new neighbours**, each with chats, gifts they love, three story chapters, a home to visit in Maplewood if they move, and something to do together:
+  - **Walt Duffy**, the building super. Fishes off Pier 9 at dawn, fixes things on the steps, feeds the pigeons, tends the garden. Lend him a hand once a day.
+  - **Priya Raman**, a violinist. Practises in the lobby, busks by the subway and plays in the Starlight's pit at night. Ask for a song.
+  - **Marco Bellini**, who runs the newsstand. Buy the Meridian Gazette for the day's news, then watch him lose at chess to Walt.
+  - **Ruby Castillo**, a dog walker with Pickle, Duchess and Captain. Walk the dogs with her for a share of her tips.
+- **Residents fill the city.** They eat at the Corner Cup, sit in the audience for the 7pm show (taking turns, so there's always a crowd of friends), and come out for every festival.
+
 ## What's new in v6.1: a busier Meridian
 
 - **People everywhere.** Walkers fill the pavement (with umbrellas in the rain), taxis and a little red bus drive along the street, people stop by the newsstand and the fountain, and pigeons peck for pretzel crumbs. It's busiest in the day and quiet late at night, with extra people at festivals.

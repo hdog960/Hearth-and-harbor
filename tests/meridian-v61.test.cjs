@@ -21,35 +21,15 @@ const clear=w=>()=>!w.m.fest()&&w.m.weather()==='clear';
 
 test('v6.1 is wired in: versions, cache and the footer',()=>{
  const html=read('index.html'),sw=read('sw.js'),game=read('game.js');
- assert.match(html,/meridian-v60\.js\?v=6\.1\.\d+"/);assert.match(html,/game\.js\?v=6\.1\.\d+"/);
- assert.match(sw,/const CACHE='hearth-harbor-v61[0-9]-meridian[a-z-]*'/);assert.ok(sw.includes("V603_CACHE='hearth-harbor-v603-meridian-ghost-light'"));
- assert.ok(game.includes('v6.1 · made with care'));assert.ok(game.includes("HUB.section('Friends from away'"));
+ assert.match(html,/meridian-v60\.js\?v=6\.[12]\.\d+"/);assert.match(html,/game\.js\?v=6\.[12]\.\d+"/);
+ assert.match(sw,/const CACHE='hearth-harbor-v6[12][0-9]-meridian[a-z-]*'/);assert.ok(sw.includes("V603_CACHE='hearth-harbor-v603-meridian-ghost-light'"));
+ assert.ok(/v6\.[12] · made with care/.test(game));assert.ok(game.includes("HUB.section('Friends from away'"));
 });
 
-test('the square is busy by day, quieter at night, with umbrellas in the rain and more people at festivals',()=>{
- const w=city();dayWhere(w,0,clear(w));
- const folk=sc=>w.frame(sc).filter(d=>/^Meridian /.test(d.name));
- w.s.minute=660;const day=folk(CITY);assert.ok(day.length>=9,'walkers and people stopping on the square: '+day.length);
- assert.ok(day.some(d=>d.dir==='side'),'some are walking');assert.equal(new Set(day.map(d=>d.name)).size,day.length,'each has their own name');
- w.s.minute=1400;assert.ok(folk(CITY).length<=2,'nearly nobody at 11pm');
- dayWhere(w,0,()=>!w.m.fest()&&w.m.weather()==='rain');w.s.minute=720;const wet=folk(CITY);assert.ok(wet.length>=3&&wet.every(d=>d.dir==='side'),'only walkers out in the rain');
- dayWhere(w,0,()=>!!w.m.fest());w.s.minute=720;assert.ok(folk(CITY).length>day.length,'more people at a festival');
-});
-
-test('customers at the Corner Cup, readers at Second Chapter Books, and a full house at the Starlight',()=>{
- const w=city();dayWhere(w,0,clear(w));const folk=(sc,tag)=>w.frame(sc).filter(d=>d.name.startsWith('Meridian '+tag));
- w.s.minute=540;assert.ok(folk(CAFE,'café').length>=3,'a morning rush');assert.equal(folk(CAFE,'queue').length,1,'somebody waiting at the counter');
- w.s.minute=1300;assert.equal(folk(CAFE,'café').length,0,'nobody once the café shuts');
- w.s.minute=660;assert.equal(folk(BOOKS,'reader').length,2);assert.ok(folk(BOOKS,'reader').every(d=>d.dir==='back'),'looking at the shelves');
- w.s.minute=840;assert.equal(folk(STAGE,'fan').length,0,'no audience at rehearsal');
- w.s.minute=1200;const fans=folk(STAGE,'fan');assert.ok(fans.length>=10&&fans.every(d=>d.dir==='back'),'the house is full for the show: '+fans.length);
- // tapping still finds the friends, not the crowd
- for(const sc of [CITY,CAFE,STAGE,BOOKS])for(const m of [600,900,1200]){w.s.minute=m;for(const id of ['iris','felix','nadia']){const p=w.m.spot(id);if(p&&p.sc===sc)assert.equal(w.k.hit(sc,p.x,p.y-30)?.id,id,`${id} in ${sc} at ${m}`)}}
-});
-
-test('Felix has a cast: actors at rehearsal, a costumed cast for each show, and Felix in the wings unless he is the snowman',()=>{
+// v6.2 replaced the v6.1 crowd with real residents; tests/meridian-v62.test.cjs checks that nobody faceless is left
+test('Felix has a cast: a costumed cast for each show, and Felix in the wings unless he is the snowman',()=>{
  const w=city();const casts=new Set();
- w.s.minute=840;dayWhere(w,0,clear(w));const reh=w.frame(STAGE);assert.equal(reh.filter(d=>d.name.startsWith('Meridian actor')).length,2);assert.equal(w.m.spot('felix').x,480);
+ w.s.minute=840;dayWhere(w,0,clear(w));const reh=w.frame(STAGE);assert.equal(reh.filter(d=>/^(Meridian|Starlight cast)/.test(d.name)).length,0,'Felix rehearses on his own');assert.equal(w.m.spot('felix').x,480);
  for(let i=0;i<6;i++){dayWhere(w,0,()=>clear(w)()&&(w.s.day+w.s.season)%6===i);w.s.minute=1200;const f=w.frame(STAGE),cast=f.filter(d=>d.name.startsWith('Starlight cast'));
   assert.ok(cast.length>=2,'a cast for show '+i);for(const c of cast)casts.add(c.o.outfit);
   const fx=w.m.spot('felix');if(i===3){assert.equal(fx.x,480,'Felix plays the snowman');assert.ok(f.some(d=>d.name==='Felix the snowman'&&d.o.outfit==='#f4f6fb'))}
