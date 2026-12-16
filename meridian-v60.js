@@ -142,7 +142,7 @@ function setup(api,kit){
  function spot(id){if(away(id))return null;const m=minute(),wet=raining();
   if(id==='iris'){if(m>=900&&m<960&&!wet)return {sc:CITY,x:536,y:652};if(m>=420&&m<1140)return {sc:CAFE,x:480,y:452};if(m>=1170&&m<1320)return {sc:STAGE,x:330,y:632};return null}
   if(id==='felix'){if(m>=600&&m<780)return wet?{sc:CAFE,x:230,y:690}:{sc:CITY,x:770,y:508};if(m>=780&&m<1020)return {sc:STAGE,x:480,y:420};if(m>=1020&&m<1110)return {sc:CAFE,x:230,y:690};if(m>=1140&&m<1320)return {sc:STAGE,x:480,y:420};return null}
-  if(id==='nadia'){if(m>=720&&m<780&&!wet)return {sc:CITY,x:560,y:806};if(m>=540&&m<1260)return {sc:BOOKS,x:770,y:436};return null}
+  if(id==='nadia'){if(m>=720&&m<780&&!wet)return {sc:CITY,x:560,y:806};if(m>=540&&m<1260)return {sc:BOOKS,x:770,y:468};return null}
   return null}
  const here=(id,sc)=>spot(id)?.sc===sc;
  // ---------------------------------------------------------------- the Corner Cup
@@ -660,7 +660,7 @@ function setup(api,kit){
    a(P.out,38,-14,10,19);a('#c8783a',39,-13,8,17);a(P.out,40,-18,6,5);a('#e9b84f',41,-17,4,3)}});// and a brass gramophone horn
   items.push({y:500,d:()=>{const a=A(g,676,420);a(P.out,0,10,64,17);a('#5a3a26',1,11,62,16);a('#8a5e3a',1,11,62,2);a(P.out,-2,8,68,3);a('#a87a52',-1,9,66,1);
    a(P.out,40,0,16,9);a('#3b3b44',41,1,14,8);a('#e9b84f',42,2,12,2);for(let k=0;k<3;k++){a(P.out,6+k*9,1,7,8);a(SPINES[k+2],7+k*9,2,5,7)}}});// the counter
-  if(nadia)items.push({y:436,d:()=>HP.drawCharacter(g,look('nadia'),770,436,'front',false,'happy',tick)});
+  if(nadia)items.push({y:468,d:()=>HP.drawCharacter(g,look('nadia'),770,468,'front',false,'happy',tick)});
   items.push({y:620,d:()=>{const a=A(g,376,560);a(P.out,0,6,70,15);a('#6e4a30',1,7,68,14);a('#8a6040',1,7,68,2);a(P.out,4,20,4,2);a(P.out,62,20,4,2);
    for(let st=0;st<5;st++){const n=2+((st*3+day())%3);for(let k=0;k<n;k++){const own=s.books.includes(BOOKS_LIST[(st*2+k)%BOOKS_LIST.length][0]);a(P.out,4+st*13,4-k*3,11,3);a(BOOKS_LIST[(st*2+k)%BOOKS_LIST.length][2],5+st*13,4-k*3,9,2);if(own)a('#fff1b8',12+st*13,4-k*3,1,1)}}}});
   items.push({y:724,d:()=>{const a=A(g,104,630);a(P.out,4,6,44,26);a('#3f7a5a',5,7,42,24);a('#5f9a74',5,7,42,3);a(P.out,0,12,10,20);a('#3f7a5a',1,13,8,18);a(P.out,42,12,10,20);a('#3f7a5a',43,13,8,18);a(P.out,10,20,32,8);a('#5f9a74',11,21,30,6);
