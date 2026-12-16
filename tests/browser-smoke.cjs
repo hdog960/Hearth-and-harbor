@@ -11,7 +11,7 @@ const fail=[];const check=(ok,msg)=>{console.log((ok?'  ✓ ':'  ✗ ')+msg);if(
  const browser=await pw.chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome'});
  const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  const page=await ctx.newPage();const errors=[];
- page.on('pageerror',e=>errors.push(e.message));
+ page.on('pageerror',e=>errors.push(e.message+' @ '+String(e.stack||'').split('\n').slice(1,4).map(s=>s.trim().replace(/https?:\/\/[^\/]+/g,'')).join(' < ')));
  const sceneErrors=[];page.on('console',m=>{if(m.type()==='error'&&!/net::|Failed to load resource|accounts\.google/.test(m.text()))sceneErrors.push(m.text().split('\n')[0])});
  const settle=ms=>page.waitForTimeout(ms);
  const load=async()=>{await page.waitForLoadState('load');await page.waitForFunction(()=>window.HearthDebug&&document.getElementById('loading').classList.contains('hidden'),null,{timeout:30000})};
