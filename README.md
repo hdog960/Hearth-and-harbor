@@ -20,6 +20,16 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v6.0: Meridian
+
+- **A second city.** After three visits to Sunspire, Meridian lights up on the departures board. Skye lands the Skylark at Pier 9, next to Juniper Square, with its brick buildings, the Meridian Tower, a subway stop and a newsstand.
+- **Three new friends.** Iris runs the Corner Cup café, Felix is the stage manager at the Starlight Theatre, and Nadia keeps Second Chapter Books. Friendships work like Sunspire's: at most 8 💗 a day (12 on festival days), so a close friend takes about ten good visits, and then they can be asked to move to Maplewood, where they build a little city home.
+- **Three places to walk into.** The Corner Cup (coffee, pastries, latte art and a wall of mugs), the Starlight Theatre (watch a show, help at rehearsal, collect posters from the trunk) and Second Chapter Books (buy books, read in the armchair nook, say hello to Biscuit the bulldog). Each keeps its own hours.
+- **Things to do on the square.** Ride the Juniper Line to six stations, go up Meridian Tower by day for the view and after 7pm to spot the city's night lights, send a skyline postcard home from the newsstand, toss a coin in the fountain and share a peanut with a squirrel.
+- **Meridian changes.** Snow and rain, autumn leaves, and four two-day festivals (the Cherry Walk, the Block Party, the Balloon Parade and Rink Night), each with a keepsake. The square grows the more you visit: a pretzel cart, a billboard, lights in the trees and a little maple from Maplewood.
+- **Keepsakes for the cottage.** 16 latte mugs, 6 show posters, 8 books and 4 festival keepsakes, placed at home from Travel keepsakes, one of each.
+- **Tester saves.** "Meridian just opened", "Cherry Blossom Day in Meridian" and "A Meridian friend" are in the Menu.
+
 ## What's new in v5.9.3: Sunspire, lived in
 
 - **Friendships take real visits.** Each Sunspire friend can gain at most 8 💗 a day (12 on festival days), and close friends start at 80, so asking someone to move to Maplewood takes about ten good visits instead of three.

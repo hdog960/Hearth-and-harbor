@@ -295,7 +295,7 @@ test('iPhone build loads Wren before save sanitization, routes world touch and u
  assert.ok(/wren\-neighbor\-v295\.js\?v=(2\.9\.8|[45]\.[0-9]+)/.test(html));
  assert.ok(html.includes('wren-neighbor-v295.css?v=2.9.6'));
  assert.ok(html.indexOf('wren-neighbor-v295.js')<html.indexOf('game.js'));
- assert.ok(/game\.js\?v=[345]\.\d/.test(html));
+ assert.ok(/game\.js\?v=[3-6]\.\d/.test(html));
  for(const p of ['wren-neighbor-v295.js','wren-neighbor-v295.css'])
   assert.ok(sw.includes("'./"+p+"'"));
  assert.match(sw,/hearth-harbor-v300-chosen-generations/);

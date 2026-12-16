@@ -144,7 +144,7 @@ test('older phone PWA saves and resource order remain intact for v2.8.6',()=>{
  for(const file of ['pip-neighbors-v275.js','pip-adventures-v281.js','pip-helpers-v284.js'])
   assert.ok(html.includes(file+'?v=2.8.6'));
  assert.ok(/little-sprouts-v272\.js\?v=[345]\.\d/.test(html));
- assert.ok(/game\.js\?v=[345]\.\d/.test(html));
+ assert.ok(/game\.js\?v=[3-6]\.\d/.test(html));
  assert.match(sw,/hearth-harbor-v300-chosen-generations/);
  assert.ok(sw.includes("'./pip-neighbors-v275.js'"));
  assert.ok(sw.includes("'./little-sprouts-v272.js'"));

@@ -184,6 +184,22 @@ const fail=[];const check=(ok,msg)=>{console.log((ok?'  ✓ ':'  ✗ ')+msg);if(
   rooms.push({id,inside,out,taps:c.taps,bad:c.bad})}
  check(rooms.every(r=>r.inside==='city-sunspire-'+r.id)&&rooms.every(r=>!r.bad.length&&r.out==='city-sunspire')&&sceneErrors.length===0,'Poppy can walk into the Sun Kiln, the Loom House and the Handsome Lizard and tap everything inside ('+JSON.stringify(rooms)+')');
  check(errors.length===0&&sceneErrors.length===0&&![s1,s2,s3,s4].some(c=>c.bad.length)&&s1.taps+s2.taps+s3.taps+s4.taps>=15,'every Skyport and Sunspire button can be tapped without an error ('+JSON.stringify([s1,s2,s3,s4])+(errors.length||sceneErrors.length?' '+[...errors,...sceneErrors].slice(0,3).join(' | '):'')+')');
+ // v6.0: Meridian opens after three Sunspire visits; fly there, walk the square, the café, the theatre and the bookshop, and tap everything.
+ const mf=await page.evaluate(async()=>{const D=HearthDebug,wait=ms=>new Promise(r=>setTimeout(r,ms));document.getElementById('closeModal')?.click();const sk=D.state.skyport;sk.visits=Math.max(3,sk.visits||0);D.skyport.tick();await wait(60);
+  document.getElementById('closeModal')?.click();D.goScene('shop-skyport');await wait(200);D.state.minute=600;D.handleAction('sp-fly','meridian');await wait(60);D.handleAction('sp-land','meridian');await wait(300);
+  return {scene:D.scene,stamp:sk.stamps.includes('meridian')}});
+ check(mf.scene==='city-meridian'&&mf.stamp,'after three Sunspire visits a flight to Meridian lands in the city square with a passport stamp ('+JSON.stringify(mf)+')');
+ for(const [x,y] of [[640,900],[300,700],[980,700],[640,560]]){await page.evaluate(([x,y])=>{HearthDebug.player.x=x;HearthDebug.player.y=y;HearthDebug.player.target=null},[x,y]);await settle(300)}
+ const mc=[];
+ const mList=['sp-dep','sp-album','sp-talk|iris','sp-talk|felix','sp-talk|nadia','sp-mr-coffee','sp-mr-latte','sp-mr-show','sp-mr-books','sp-mr-notices','sp-mr-ride','sp-mr-tower','sp-mr-kiosk','sp-mr-wish','sp-mr-booth','sp-fly-home'];
+ for(const m of [600,1290]){await page.evaluate(m=>{HearthDebug.state.minute=m},m);await settle(300);mc.push(await skyCrawl('Meridian at '+m,mList))}
+ for(const [id,m,list] of [['cafe',600,['sp-mr-coffee','sp-mr-latte','sp-mr-notices','sp-talk|iris']],['theatre',1200,['sp-mr-watch','sp-mr-rehearse','sp-mr-show','sp-talk|felix']],['books',800,['sp-mr-books','sp-talk|nadia']]]){
+  const inside=await page.evaluate(async([id,m])=>{const D=HearthDebug,wait=ms=>new Promise(r=>setTimeout(r,ms));document.getElementById('closeModal')?.click();D.goScene('city-meridian');await wait(150);D.state.minute=m;D.handleAction('sp-mr-room',id);await wait(300);return D.scene},[id,m]);
+  await settle(400);const c=await skyCrawl('inside '+id,list);
+  const out=await page.evaluate(async()=>{const D=HearthDebug,wait=ms=>new Promise(r=>setTimeout(r,ms));document.getElementById('closeModal')?.click();D.goScene('city-meridian');await wait(200);return D.scene});
+  mc.push({label:id,inside,out,taps:c.taps,bad:c.bad})}
+ const want={cafe:'city-meridian-cafe',theatre:'city-meridian-theatre',books:'city-meridian-books'};
+ check(mc.every(c=>!c.bad.length)&&mc.filter(c=>want[c.label]).every(c=>c.inside===want[c.label]&&c.out==='city-meridian')&&errors.length===0&&sceneErrors.length===0&&mc.reduce((n,c)=>n+c.taps,0)>=15,'Poppy can walk Meridian, its café, theatre and bookshop, and tap everything without an error ('+JSON.stringify(mc)+(errors.length||sceneErrors.length?' '+[...errors,...sceneErrors].slice(0,3).join(' | '):'')+')');
  const mv=await page.evaluate(async()=>{const D=HearthDebug,wait=ms=>new Promise(r=>setTimeout(r,ms));D.state.minute=600;D.handleAction('sp-invite-yes','marisol');await wait(60);D.handleAction('sp-go-home','');await wait(200);D.goScene('town');await wait(300);
   const lo=D.objects.find(o=>o.type==='lot'&&!o.shore),lot=lo&&window.HearthTown.LOTS.find(l=>l.id===lo.id);if(!lot)return {lot:false};D.handleAction('sp-lot-yes',lot.id);await wait(200);const m=D.state.skyport.movers[0];D.state.day=m.due;D.skyport.tick();await wait(300);
   const home=D.objects.find(o=>o.type==='cityhome');return {lot:lot.id,st:m.st,home:!!home&&home.built,tap:!!home&&D.townObjectAt(home.x,home.y-60)?.type==='cityhome',walk:!!home&&D.findPath({x:D.player.x,y:D.player.y},D.approachObject(home),'town').length>0}});

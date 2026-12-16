@@ -155,7 +155,7 @@ test('family daybook, real sprite and Canvas wall are actually wired into the iP
  assert.ok(index.includes('pip-home-echoes-v299.js?v=2.9.9'));
  assert.ok(index.indexOf('pip-home-echoes-v299.js')<index.indexOf('little-sprouts-v272.js'));
  assert.ok(/little-sprouts-v272\.js\?v=[345]\.\d/.test(index));
- assert.ok(/game\.js\?v=[345]\.\d/.test(index));
+ assert.ok(/game\.js\?v=[3-6]\.\d/.test(index));
  assert.match(sw,/hearth-harbor-v300-chosen-generations/);
  assert.ok(sw.includes("'./pip-home-echoes-v299.js'"));
  assert.match(game,/const SAVE='hearth-harbor-save-v1'/);
