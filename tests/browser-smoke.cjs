@@ -125,7 +125,7 @@ const fail=[];const check=(ok,msg)=>{console.log((ok?'  ✓ ':'  ✗ ')+msg);if(
     document.getElementById('closeModal')?.click();try{D.handleAction(a,'')}catch(e){}await wait(30);
     const b=[...document.querySelectorAll('#modalContent [data-act]')].find(x=>x.dataset.act===act&&(x.dataset.id||'')===id);if(!b)continue;
     try{b.click();taps++}catch(e){bad.push(act+': '+e.message)}await wait(60)}}
-  document.getElementById('closeModal')?.click();return {label,taps,bad}},[label,list||null]);
+  document.getElementById('closeModal')?.click();return {label,taps,bad}},label);
  const c1=await crawl('no boat, morning');
  await page.evaluate(()=>{const h=HearthDebug.state.harbor;h.boat={built:3,paid:false,due:0,name:'Sweet Pea',sail:'sun'};h.tripDay=0;h.letters=11;h.bottleDay=0;HearthDebug.state.minute=1100});
  const c2=await crawl('own boat, sunset');
