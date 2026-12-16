@@ -361,7 +361,7 @@ function setup(api,kit){
  const SONGS=[['a waltz','the whole square sways, and a pigeon walks in a little circle'],['a jig','Captain the dog starts barking along, perfectly in time'],['a lullaby','a baby in a pram falls asleep before the second verse'],['a sea shanty','a taxi driver joins in on the chorus through his window'],['her own song','the one for a place with crickets, and she plays it just for you'],['a show tune from the Starlight','Felix would cry if he heard it, and he very nearly does']];
  function song(){const s=M(),p=spot('priya');if(!p)return api.notify('🎻 Priya has put Mrs Bellweather to bed for the night.');api.closeModal();
   if(s.songDay===day())return api.notify('🎻 “One song a day each,” Priya laughs, “or my fingers fall off. Come back tomorrow.”');if(st().coins<SONG_FEE)return api.notify(`🎻 You need 🪙${SONG_FEE} to drop in Priya’s case.`);
-  api.coins(-SONG_FEE);s.songDay=day();heartsUp('priya',2);api.changeNeed('fun',12);api.changeNeed('social',6);api.save();api.updateUI();const x=SONGS[(day()+minute())%SONGS.length];
+  api.coins(-SONG_FEE);s.songDay=day();heartsUp('priya',2);api.changeNeed('fun',12);api.changeNeed('social',6);api.save();api.updateUI();const x=SONGS[(day()+Math.floor(minute()/60))%SONGS.length];
   api.notify(`🎻 You drop 🪙${SONG_FEE} in Priya’s case and ask for ${x[0]}. She plays it with her eyes shut, and ${x[1]}.`)}
  function gazette(){const f=nextFest(),sh=show(),w=weather(),list=[`🎭 TONIGHT AT THE STARLIGHT: “${sh[2]}”, ${sh[3]}.`,
    f.n===0?`${f.f.icon} ${f.f.name.toUpperCase()} IS ON! The whole city is out on Juniper Square.`:`${f.f.icon} ${f.f.name.toUpperCase()} IN ${f.n===1?'ONE DAY':f.n+' DAYS'}. Marco predicts ${['rain','sunshine','a great many balloons','record crowds'][day()%4]}.`,

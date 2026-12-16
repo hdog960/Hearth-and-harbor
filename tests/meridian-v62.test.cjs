@@ -84,3 +84,10 @@ test('the show has an audience of residents every night',()=>{
  const w=city();for(let d=1;d<40;d++){w.s.day=d;w.s.season=0;if(w.m.fest())continue;w.s.minute=1200;
   const at=['walt','marco','ruby','priya','iris'].filter(id=>w.m.spot(id)?.sc===STAGE);assert.ok(at.length>=3,`day ${d}: ${at}`)}
 });
+
+test('the new things to do work between whole minutes too, as the game clock runs',()=>{
+ const w=city();dayWhere(w,1,clear(w));
+ for(const m of [480.37,600.61,700.5,900.25,1030.8]){w.s.minute=m;for(const a of ['sp-mr-walt','sp-mr-song','sp-mr-paper','sp-mr-dogs','sp-mr-chess'])assert.doesNotThrow(()=>w.m.handle(a),a+' at '+m);
+  for(const id of ['walt','priya','marco','ruby'])assert.doesNotThrow(()=>w.k.handle('sp-talk',id))}
+ assert.ok(w.log.notes.some(n=>n.startsWith('🎻 You drop')),'Priya plays a song');
+});
