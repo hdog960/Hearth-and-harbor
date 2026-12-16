@@ -61,8 +61,8 @@ test('flights: 🪙 30, from 7am to 6pm, an hour and a half each way, and a pass
  w.k.handle('sp-dep');assert.match(w.log.modals.at(-1).h,/Coralita[\s\S]*Soon/);
 });
 test('Sunspire’s people: a chat and a favourite gift a day, three stories, then you can ask one to move',()=>{
- const w=sky();built(w);w.s.minute=600;w.k.handle('sp-chat','marisol');assert.equal(w.k.state().hearts.marisol,6);w.k.handle('sp-chat','marisol');assert.equal(w.k.state().hearts.marisol,6,'one chat a day');
- w.k.handle('sp-gift','marisol');assert.equal(w.k.state().hearts.marisol,18);assert.equal(w.pantry.honey,2,'the honey came from your pantry');
+ const w=sky();built(w);w.s.minute=600;w.k.handle('sp-chat','marisol');assert.equal(w.k.state().hearts.marisol,3);w.k.handle('sp-chat','marisol');assert.equal(w.k.state().hearts.marisol,3,'one chat a day');
+ w.k.handle('sp-gift','marisol');assert.equal(w.k.state().hearts.marisol,8);assert.equal(w.pantry.honey,2,'the honey came from your pantry');
  w.s.minute=200;w.k.handle('sp-chat','teo');assert.equal(w.k.state().hearts.teo,0,'everyone is home asleep at 3am');
  w.s.minute=600;w.k.handle('sp-talk','marisol');assert.doesNotMatch(w.log.modals.at(-1).h,/sp-invite"/);
  friends(w,'marisol');assert.equal(w.k.state().chapters.marisol,3);w.k.handle('sp-talk','marisol');assert.match(w.log.modals.at(-1).h,/sp-invite/);
@@ -105,7 +105,7 @@ test('player text names no version numbers and no asset packs',()=>{
 });
 test('tester saves jump to Skye’s landing, the open Skyport and a Sunspire friend',()=>{
  const root={localStorage:{getItem:()=>null,setItem(){},removeItem(){}}};root.window=root;new Function('window','localStorage',read('tester-v31.js'))(root,root.localStorage);
- const T=root.HearthTester,ids=T.PRESETS.map(p=>p.id);for(const id of ['skye','skyport','sunfriend'])assert.ok(ids.includes(id));
+ const T=root.HearthTester,ids=T.PRESETS.map(p=>p.id);for(const id of ['skye','skyport','sunfriend','sunfest'])assert.ok(ids.includes(id));
  const w=sky();const H=w.H,lots=w.HT.allLots().map(l=>l.id);
  assert.equal(H.clean(T.skyLanded().skyport,lots).st,'arrived');assert.equal(H.clean(T.skyOpen().skyport,lots).st,'open');
  const f=H.clean(T.skyFriend().skyport,lots);assert.equal(f.chapters.marisol,3);assert.ok(f.hearts.marisol>=H.INVITE_AT);

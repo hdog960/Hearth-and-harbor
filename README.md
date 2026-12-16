@@ -20,6 +20,15 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v5.9.3: Sunspire, lived in
+
+- **Friendships take real visits.** Each Sunspire friend can gain at most 8 💗 a day (12 on festival days), and close friends start at 80, so asking someone to move to Maplewood takes about ten good visits instead of three.
+- **Three places to walk into.** The Sun Kiln (Marisol's pottery workshop, with a shelf for every pot you've made), the Loom House behind the spice stall (Zahra's big loom, her weavings and a pot of mint tea) and the Handsome Lizard, the cantina from the stories, where Lupe serves one dish a day, Teo plays in the evenings and everyone gathers at night.
+- **People keep a day.** Marisol eats lunch on the plaza, Zahra weaves in the afternoon, and a summer storm sends everyone into the cantina.
+- **Sunspire changes.** Snow on the mesas in winter, summer storms with a rainbow after, spring wind, autumn leaves on the plaza tree, and four two-day festivals (Blossom Fair, Lantern Night, the Chile Roast and Luminaria Night), each with a keepsake.
+- **The town grows the more you visit**: an agua fresca cart, a mural on the cantina, string lights over the plaza, and a maple tree from Maplewood.
+- **Keepsakes for the cottage.** Pots, weavings and festival keepsakes go in your home from the decorating menu, under Travel keepsakes, one of each.
+
 ## What's new in v5.9.2: a proper Skylark
 
 - The Skylark is bigger at the Skyport and at the Sunspire airstrip, so it reads as a real biplane next to Skye.

@@ -177,7 +177,7 @@ let sleepTonight=false; // v4.1: the next nap in the cottage bed sleeps through 
 let dateMoment=null; // In-world meetups; no time or rewards granted until both arrive
 let player={x:597,y:654,target:null,facing:'front',walk:0,bodyBob:0},cam={x:597,y:654},W=0,H=0,DPR=1,last=0,tick=0;
 let displayScale=1;let worldScale=1;
-const furnitureTypes=[{id:'bed',name:'Cloud-soft bed',emoji:'🛏️',cost:95},{id:'sofa',name:'Peach sofa',emoji:'🛋️',cost:75},{id:'plant',name:'Fern in pot',emoji:'🪴',cost:25},{id:'books',name:'Storybook shelf',emoji:'📚',cost:70},{id:'lamp',name:'Honey lamp',emoji:'💡',cost:40},{id:'rug',name:'Patchwork rug',emoji:'🧶',cost:35},{id:'chair',name:'Wooden chair',emoji:'🪑',cost:30},{id:'flowers',name:'Flower vase',emoji:'💐',cost:20}];
+const furnitureTypes=[{id:'bed',name:'Cloud-soft bed',emoji:'🛏️',cost:95},{id:'sofa',name:'Peach sofa',emoji:'🛋️',cost:75},{id:'plant',name:'Fern in pot',emoji:'🪴',cost:25},{id:'books',name:'Storybook shelf',emoji:'📚',cost:70},{id:'lamp',name:'Honey lamp',emoji:'💡',cost:40},{id:'rug',name:'Patchwork rug',emoji:'🧶',cost:35},{id:'chair',name:'Wooden chair',emoji:'🪑',cost:30},{id:'flowers',name:'Flower vase',emoji:'💐',cost:20},...(window.HearthSkyport?.KEEPSAKES||[]).map(k=>({...k}))];// v5.9.3: Sunspire keepsakes go in the cottage for free, once each
 // v4.0: one fresh start, as the player asked, so the new Settling In opening plays from the beginning.
 // Runs once per device. The old save is kept in a backup slot and can be restored from the Menu.
 const FRESH_START='hearth-harbor-fresh-start-v40',OLD_SAVE='hearth-harbor-save-before-v40';
@@ -2167,9 +2167,10 @@ function drawHomeFurniture(g){
 }
 
 function drawPlacedFurniture(g,f){
- if(!f)return;g.save();g.translate(f.x,f.y);g.rotate(((f.rot||0)%4)*Math.PI/2);drawFurniture(g,f.kind,0,0);g.restore();
+ if(!f)return;g.save();g.translate(f.x,f.y);g.rotate((String(f.kind).startsWith('sp-')&&f.kind!=='sp-woven-rug'?0:(f.rot||0)%4)*Math.PI/2);drawFurniture(g,f.kind,0,0);g.restore();
 }
 function drawFurniture(g,kind,x,y){const a=kind;
+ if(String(kind).startsWith('sp-')){if(window.HearthSkyport?.drawKeepsake?.(g,kind,x,y))return}
  if(window.HearthPixel?.drawFurniture(g,kind,x,y))return;
  ellipse(g,'#355e4b44',x,y+3,50,11);
  if(a==='bed'){
@@ -2438,7 +2439,7 @@ function navKey(where){
  if(where==='town')return 'town|'+(charter?charter.sig():'')+'|'+objects.length+'|'+objects.reduce((a,o)=>a+(o.type==='discovery'?0:o.x*3+o.y),0);
  if(where==='home')return 'home|'+JSON.stringify((state.placed||[]).map(f=>[f.kind,f.x,f.z??f.y]));
  if(where==='residence')return 'res|'+activeResidence+'|'+JSON.stringify((state.residenceProps?.[activeResidence]||[]).map(f=>[f.kind,f.x,f.y]));
- return where;
+ const pl=wilds?.place?.(where);return pl?.navSig?where+'|'+pl.navSig(where):where;
 }
 function navGrid(where){
  const key=navKey(where);const hit=navCache.get(where);if(hit&&hit.key===key)return hit;
@@ -2561,6 +2562,7 @@ function commitPlacement(wx,wy){
  }
  const info=furnitureTypes.find(f=>f.id===item.kind);
  if(!info)return false;
+ if(info.keepsake&&(placement.residence||!move&&!stored&&!keepsakeFree(item.kind))){notify('That keepsake is already in your cottage.');return false}
  const price=move||stored?0:placement.residence?Math.max(10,Math.round(info.cost*.65)):info.cost;
  if(state.coins<price){notify('Not enough coins!');return false}
  const before=littleAtelier.snapshot(home);
@@ -2655,7 +2657,7 @@ function clickWorld(x,y){if(modal||talk)return;tapBegin(x,y,(x-W/2)/worldScale+c
   if(itemIndex>=0){
    const custom=state.placed[itemIndex];
    goTo(nearestWalkable({x:custom.x+65,y:custom.z+35},'home',true)||{x:570,y:670},
-    ()=>functionalHomes.inspect('player',itemIndex));
+    ()=>String(custom.kind).startsWith('sp-')?notify(`🌵 ${furnitureTypes.find(t=>t.id===custom.kind)?.name||'A keepsake'}, all the way from Sunspire.`):functionalHomes.inspect('player',itemIndex));
    return;
   }
   const bounds={x:clamp(wx,225,947),y:clamp(wy,275,985)};
@@ -3259,7 +3261,11 @@ function market(){// v5.0: one tidy shop: pantry staples, today's job and a few 
 function garden(){farm.open()}// v4.3: crops, watering and harvests live in farm-v43.js
 function fishing(){fishingGame.overview();}
 function decorate(){if(scene!=='home')goScene('home');
- showModal('decor',`<h2>🪑 Your Cozy Furniture</h2><p>Choose furniture, then tap or drag it into place. Use Rotate to change direction. Your room saves automatically.</p><h3>Wallpaper</h3><div class="swatches">${['#c5daba','#f2ccdf','#a5cedb','#f3dab2'].map((s,i)=>`<button data-act="wall" data-id="${i}" class="swatch" style="background:${s}" aria-label="Wallpaper ${i+1}" ${state.homeStyle===i?'aria-pressed="true"':''}></button>`).join('')}</div><h3>Furniture shop</h3><div class="grid">${furnitureTypes.map(f=>`<div class="item"><span class="emoji">${f.emoji}</span><strong>${f.name}</strong><small>🪙 ${f.cost}</small><button class="btn" data-act="buy" data-id="${f.id}">Choose</button></div>`).join('')}</div>${littleAtelier.toolbar('player')}${state.placed.length?`<h3>Your placed furniture</h3>${state.placed.map((f,i)=>`<div class="card"><div><b>${furnitureTypes.find(t=>t.id===f.kind)?.emoji||'🪑'} ${furnitureTypes.find(t=>t.id===f.kind)?.name||'Furniture'}</b><small>Move, rotate or sell this item</small></div><div class="furniture-actions"><button data-act="move" data-id="${i}">Move</button><button data-act="at-store" data-id="${i}">Store</button><button data-act="sell" data-id="${i}">Sell</button></div></div>`).join('')}`:''}`)}
+ showModal('decor',`<h2>🪑 Your Cozy Furniture</h2><p>Choose furniture, then tap or drag it into place. Use Rotate to change direction. Your room saves automatically.</p><h3>Wallpaper</h3><div class="swatches">${['#c5daba','#f2ccdf','#a5cedb','#f3dab2'].map((s,i)=>`<button data-act="wall" data-id="${i}" class="swatch" style="background:${s}" aria-label="Wallpaper ${i+1}" ${state.homeStyle===i?'aria-pressed="true"':''}></button>`).join('')}</div><h3>Furniture shop</h3><div class="grid">${furnitureTypes.filter(f=>!f.keepsake).map(f=>`<div class="item"><span class="emoji">${f.emoji}</span><strong>${f.name}</strong><small>🪙 ${f.cost}</small><button class="btn" data-act="buy" data-id="${f.id}">Choose</button></div>`).join('')}</div>${keepsakeShelf()}${littleAtelier.toolbar('player')}${state.placed.length?`<h3>Your placed furniture</h3>${state.placed.map((f,i)=>`<div class="card"><div><b>${furnitureTypes.find(t=>t.id===f.kind)?.emoji||'🪑'} ${furnitureTypes.find(t=>t.id===f.kind)?.name||'Furniture'}</b><small>${String(f.kind).startsWith('sp-')?'A keepsake from Sunspire':'Move, rotate or sell this item'}</small></div><div class="furniture-actions"><button data-act="move" data-id="${i}">Move</button><button data-act="at-store" data-id="${i}">Store</button><button data-act="sell" data-id="${i}">${String(f.kind).startsWith('sp-')?'Put away':'Sell'}</button></div></div>`).join('')}`:''}`)}
+// v5.9.3: things you made or were given in Sunspire, waiting to go in the cottage
+function keepsakeFree(kind){return !!skyport?.keepsakes?.().includes(kind)&&!state.placed.some(f=>f.kind===kind)&&!littleAtelier.storage('player').some(f=>f.kind===kind)}
+function keepsakeShelf(){const owned=skyport?.keepsakes?.()||[];if(!owned.length&&!(state.skyport?.stamps||[]).includes('sunspire'))return '';const free=owned.filter(keepsakeFree);
+ return `<h3>🌵 Travel keepsakes</h3>${free.length?`<div class="grid">${free.map(k=>{const f=furnitureTypes.find(t=>t.id===k);return f?`<div class="item"><span class="emoji">${f.emoji}</span><strong>${escapeHtml(f.name)}</strong><small>From Sunspire</small><button class="btn" data-act="keep-place" data-id="${f.id}">Place</button></div>`:''}).join('')}</div>`:`<p>${owned.length?'Every keepsake you have is already out in the cottage.':'Pots you throw at the Sun Kiln, Zahra’s weavings and festival keepsakes from Sunspire wait here, ready to place for free.'}</p>`}`}
 
 // ===== v3.1 hubs: every feature lives in exactly one place =====
 const HUB=window.HearthHubs;let hubReturn=null,aboutTaps=0;
@@ -3389,7 +3395,7 @@ function menu(){const visiting=scene==='residence';showModal('hub-menu',HUB.page
   {icon:'📤',label:'Export backup',note:'Download a copy of your save',act:'export'},
   {icon:'📥',label:'Import backup',note:'Load a saved copy',act:'import'},
   ...(oldSaveExists()?[{icon:'↩️',label:'Restore my old save',note:'The game from before the v4.0 fresh start',act:'old-save-restore'}]:[])])],
- bottom:`<p><strong>How to play</strong><br>Tap the ground to walk. Tap neighbors, homes, the café, stalls, the garden and the pond to interact. The little card above Poppy’s needs always suggests one next thing to do; tap Go to walk there. The bar at the bottom opens Home, People, Family, Collect and your Journal.</p><p>💚 No accounts, ads or purchases.</p>${showTester()&&window.HearthTester?window.HearthTester.panel(escapeHtml):''}<p class="hub-about" data-act="about-tap">Hearth & Harbor v5.9.2 · made with care</p>`}))}
+ bottom:`<p><strong>How to play</strong><br>Tap the ground to walk. Tap neighbors, homes, the café, stalls, the garden and the pond to interact. The little card above Poppy’s needs always suggests one next thing to do; tap Go to walk there. The bar at the bottom opens Home, People, Family, Collect and your Journal.</p><p>💚 No accounts, ads or purchases.</p>${showTester()&&window.HearthTester?window.HearthTester.panel(escapeHtml):''}<p class="hub-about" data-act="about-tap">Hearth & Harbor v5.9.3 · made with care</p>`}))}
 function openHub(kind){const map={'hub-home':()=>scene==='home'?ownDaybook():goScene('home'),'hub-household':householdHub,'hub-people':people,'hub-family':familyHub,'hub-album':albumHub,'hub-collect':collectHub,'hub-journal':journal,'hub-menu':menu};return (map[kind]||menu)()}
 function style(){const pendingName=$('nameInput')?.value;const outfit=['#f18bb0','#8cb2e5','#e8bc65','#83c5ad','#a29be2','#f2a577'],hair=['#453536','#895b47','#d3a76b','#393546','#b67360','#dba66a'],skin=['#f5dbb3','#eeb892','#c88d63','#8e5943','#5f4033'];
  showModal('style',`<h2>🎀 Make Your Own Villager</h2><p>A little pixel person with a style all their own.</p><label>Your name</label><input id="nameInput" class="input" maxlength="18" value="${escapeHtml(pendingName??state.name)}"/><h3>Outfit</h3><div class="swatches">${outfit.map(s=>`<button class="swatch" style="background:${s}" data-act="set-outfit" data-id="${s}"></button>`).join('')}</div><h3>Hair color</h3><div class="swatches">${hair.map(s=>`<button class="swatch" style="background:${s}" data-act="set-hair" data-id="${s}"></button>`).join('')}</div><h3>Haircut</h3><div class="haircuts">${['Bob','Side-part','Tousled','Ponytail','Buns'].map((n,i)=>`<button data-act="set-style" data-id="${i}" aria-pressed="${state.hairStyle===i}" class="haircut ${state.hairStyle===i?'selected':''}">${n}</button>`).join('')}</div><h3>Skin</h3><div class="swatches">${skin.map(s=>`<button class="swatch" style="background:${s}" data-act="set-skin" data-id="${s}"></button>`).join('')}</div>${btn('Save my look 🌷','save-look')}`)}
@@ -3520,9 +3526,10 @@ function handleAction(action,id){
  if(action==='seed'){if(state.coins<8)return notify('You need 8 coins!');coins(-8);state.inventory.push('flower-seed');save();notify('Seeds purchased! Use them in a garden plot for a richer harvest 🌻');return}
  if(action==='buy-plant')return handleAction('buy','plant');
  if(action==='wall'){state.homeStyle=Number(id)%4;save();notify('A fresh coat of cottage color! 🎨');return}
- if(action==='buy'){const f=furnitureTypes.find(f=>f.id===id);if(!f)return;if(state.coins<f.cost)return notify('Not enough coins yet!');beginPlacement({kind:f.id});return}
+ if(action==='keep-place'){if(scene!=='home'||!keepsakeFree(id))return;beginPlacement({kind:id});return}
+ if(action==='buy'){const f=furnitureTypes.find(f=>f.id===id);if(!f||f.keepsake)return;if(state.coins<f.cost)return notify('Not enough coins yet!');beginPlacement({kind:f.id});return}
  if(action==='move'){const i=Number(id);if(!Number.isInteger(i)||i<0||i>=state.placed.length)return;beginPlacement({moveIndex:i});return}
- if(action==='sell'){const i=Number(id);if(!Number.isInteger(i)||i<0||i>=state.placed.length)return;const before=littleAtelier.snapshot('player');const f=state.placed.splice(i,1)[0],item=furnitureTypes.find(t=>t.id===f.kind);coins(Math.floor((item?.cost||0)/2));littleAtelier.commit(before,'player');save();notify('Sold for half the original price ✨');return decorate()}
+ if(action==='sell'){const i=Number(id);if(!Number.isInteger(i)||i<0||i>=state.placed.length)return;const before=littleAtelier.snapshot('player');const f=state.placed.splice(i,1)[0],item=furnitureTypes.find(t=>t.id===f.kind);coins(Math.floor((item?.cost||0)/2));littleAtelier.commit(before,'player');save();notify(item?.keepsake?'Put away. It’s back with your travel keepsakes 🌵':'Sold for half the original price ✨');return decorate()}
 
  if(action==='plot'){const i=Number(id);if(!Number.isInteger(i)||i<0||i>=4)return;const v=state.garden[i]||0;
  if(v===0){state.garden[i]=1;if(state.inventory.includes('flower-seed')){state.inventory.splice(state.inventory.indexOf('flower-seed'),1);state.gardenBoost[i]=true;notify('Premium seeds planted! A richer harvest awaits 🌻')}else notify('Little sprouts planted! 🌱')}

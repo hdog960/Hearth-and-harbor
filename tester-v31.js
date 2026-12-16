@@ -37,7 +37,8 @@ function teenReady(){
 // v5.9: the Skyport. Skye has just landed; the Skyport is open; a Sunspire friend is ready to move to Maplewood.
 function skyLanded(){const s=settled();Object.assign(s,{day:110,season:3,minute:600,coins:2500,playMs:20*3600000+60000,skyport:{st:'arrived',arriveDay:110}});return s}
 function skyOpen(){const s=settled();Object.assign(s,{day:120,season:0,minute:600,coins:3000,playMs:26*3600000,skyport:{st:'open',arriveDay:100,openDay:112,founder:'Poppy'}});return s}
-function skyFriend(){const s=skyOpen();s.skyport.stamps=['sunspire'];s.skyport.hearts={marisol:62,teo:20,zahra:30};s.skyport.chapters={marisol:3,teo:1,zahra:1};return s}
+function sunFest(){const s=skyOpen();Object.assign(s,{day:124,season:1,minute:600});Object.assign(s.skyport,{stamps:['sunspire'],flights:15,visits:15,visitDay:123,grown:4,hearts:{marisol:40,teo:35,zahra:45},chapters:{marisol:1,teo:1,zahra:1},pots:['bowl-turquoise','vase-sunset','jug-cobalt'],woven:['rug','hanging'],keeps:['blossom']});return s}
+function skyFriend(){const s=skyOpen();s.skyport.stamps=['sunspire'];s.skyport.hearts={marisol:82,teo:20,zahra:30};s.skyport.chapters={marisol:3,teo:1,zahra:1};return s}
 const PRESETS=[
  {id:'fresh',icon:'🌱',title:'Brand-new game',note:'Day 1, as a new player sees it.',build:()=>({})},
  {id:'settled',icon:'🏡',title:'Settled in',note:'Day 12, summer, 1,800 coins, friendly with every neighbor.',build:settled},
@@ -45,7 +46,8 @@ const PRESETS=[
  {id:'teen',icon:'🌟',title:'Teen chapter ready',note:'Day 27, Pip and Wren history complete; the teen choice can be made at home.',build:teenReady},
  {id:'skye',icon:'🛩️',title:'Skye just landed',note:'Day 110, a red biplane in Clover Meadow, ready to start the Skyport.',build:skyLanded},
  {id:'skyport',icon:'✈️',title:'The Skyport is open',note:'Day 120, spring morning, 3,000 coins, ready to fly to Sunspire.',build:skyOpen},
- {id:'sunfriend',icon:'🌵',title:'A Sunspire friend',note:'Skyport open and Marisol is a close friend, ready to be asked to move.',build:skyFriend}
+ {id:'sunfriend',icon:'🌵',title:'A Sunspire friend',note:'Skyport open and Marisol is a close friend, ready to be asked to move.',build:skyFriend},
+ {id:'sunfest',icon:'🏮',title:'Lantern Night in Sunspire',note:'A summer festival day after fifteen visits, with pots, weavings and a wreath to put in the cottage.',build:sunFest}
 ];
 function hasBackup(){try{return localStorage.getItem(BACKUP)!==null}catch(e){return false}}
 function current(){try{return localStorage.getItem(FLAG)||''}catch(e){return ''}}
@@ -65,5 +67,5 @@ function panel(esc=s=>s){
   PRESETS.map(p=>'<button class="hub-card" data-act="tester-load" data-id="'+p.id+'"><span class="hub-icon">'+p.icon+'</span><span><b>'+esc(p.title)+(on===p.id?' · loaded':'')+'</b><small>'+esc(p.note)+'</small></span></button>').join('')+
   (hasBackup()?'<button class="btn" data-act="tester-restore">↩ Return to my own save</button>':'')+'</section>';
 }
-root.HearthTester={PRESETS,load,restore,hasBackup,current,panel,teenReady,pipAtHome,settled,skyLanded,skyOpen,skyFriend};
+root.HearthTester={PRESETS,load,restore,hasBackup,current,panel,teenReady,pipAtHome,settled,skyLanded,skyOpen,skyFriend,sunFest};
 })(window);

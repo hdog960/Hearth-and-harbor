@@ -8,7 +8,8 @@ const TYPES=['bed','sofa','plant','books','lamp','rug','chair','flowers'];
 const ROOM_TYPES=['plant','flowers','books','lamp','rug','chair'];
 const validObj=o=>o!==null&&typeof o==='object'&&!Array.isArray(o);
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
-const typesFor=h=>h==='player'?TYPES:ROOM_TYPES;
+const keepIds=()=>(root.HearthSkyport?.KEEPSAKES||[]).map(k=>k.id);// v5.9.3: Sunspire keepsakes can be stored too
+const typesFor=h=>h==='player'?[...TYPES,...keepIds()]:ROOM_TYPES;
 const cap=h=>h==='player'?40:12;
 function clean(raw){
  const obj=validObj(raw)?raw:{},out={};
@@ -101,8 +102,9 @@ function setup(api){
   const rows=storage(h);
   const labels={bed:'Cloud-soft bed',sofa:'Peach sofa',plant:'Fern in pot',
    books:'Storybook shelf',lamp:'Honey lamp',rug:'Patchwork rug',chair:'Wooden chair',flowers:'Flower vase'};
+  const keep=k=>(root.HearthSkyport?.KEEPSAKES||[]).find(x=>x.id===k)||{};
   const icons={bed:'🛏️',sofa:'🛋️',plant:'🪴',books:'📚',lamp:'💡',rug:'🧶',chair:'🪑',flowers:'💐'};
-  return '<section class="at-ui"><h3>🪡 Little Atelier</h3><p>Move, store and try again without losing an item. Undo and redo are available during this decorating session.</p><div class="at-toolbar"><button data-act="at-undo" '+(!u?'disabled':'')+'>↶ Undo</button><button data-act="at-redo" '+(!r?'disabled':'')+'>↷ Redo</button><span>'+u+' change'+(u===1?'':'s')+' to undo</span></div><h4>📦 Furniture storage · '+rows.length+'/'+cap(h)+'</h4><div class="at-storage">'+(rows.map((item,i)=>'<div><span>'+icons[item.kind]+'</span><b>'+labels[item.kind]+'</b><button data-act="at-place" data-id="'+i+'">Place</button></div>').join('')||'<p>Nothing stored yet. Store a placed item here to keep it without selling.</p>')+'</div></section>';
+  return '<section class="at-ui"><h3>🪡 Little Atelier</h3><p>Move, store and try again without losing an item. Undo and redo are available during this decorating session.</p><div class="at-toolbar"><button data-act="at-undo" '+(!u?'disabled':'')+'>↶ Undo</button><button data-act="at-redo" '+(!r?'disabled':'')+'>↷ Redo</button><span>'+u+' change'+(u===1?'':'s')+' to undo</span></div><h4>📦 Furniture storage · '+rows.length+'/'+cap(h)+'</h4><div class="at-storage">'+(rows.map((item,i)=>'<div><span>'+(icons[item.kind]||keep(item.kind).emoji||'🌵')+'</span><b>'+(labels[item.kind]||keep(item.kind).name||'Keepsake')+'</b><button data-act="at-place" data-id="'+i+'">Place</button></div>').join('')||'<p>Nothing stored yet. Store a placed item here to keep it without selling.</p>')+'</div></section>';
  }
  function handle(action,id){
   if(action==='at-undo')return direction('undo');

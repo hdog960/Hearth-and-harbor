@@ -125,7 +125,7 @@ const fail=[];const check=(ok,msg)=>{console.log((ok?'  ✓ ':'  ✗ ')+msg);if(
     document.getElementById('closeModal')?.click();try{D.handleAction(a,'')}catch(e){}await wait(30);
     const b=[...document.querySelectorAll('#modalContent [data-act]')].find(x=>x.dataset.act===act&&(x.dataset.id||'')===id);if(!b)continue;
     try{b.click();taps++}catch(e){bad.push(act+': '+e.message)}await wait(60)}}
-  document.getElementById('closeModal')?.click();return {label,taps,bad}},label);
+  document.getElementById('closeModal')?.click();return {label,taps,bad}},[label,list||null]);
  const c1=await crawl('no boat, morning');
  await page.evaluate(()=>{const h=HearthDebug.state.harbor;h.boat={built:3,paid:false,due:0,name:'Sweet Pea',sail:'sun'};h.tripDay=0;h.letters=11;h.bottleDay=0;HearthDebug.state.minute=1100});
  const c2=await crawl('own boat, sunset');
@@ -155,15 +155,15 @@ const fail=[];const check=(ok,msg)=>{console.log((ok?'  ✓ ':'  ✗ ')+msg);if(
  const t2=await realTap('skyport',120);
  check(t2.found&&(await page.evaluate(()=>HearthDebug.scene))==='shop-skyport','a real tap on the Skyport walks Poppy in ('+JSON.stringify(t2)+')');
  errors.length=0;sceneErrors.length=0;
- const skyCrawl=async label=>page.evaluate(async label=>{const D=HearthDebug,wait=ms=>new Promise(r=>setTimeout(r,ms)),seen=new Set(),bad=[];let taps=0;
-  const open=['sp-dep','sp-hangar','sp-album','sp-skye-port','sp-talk|marisol','sp-talk|teo','sp-talk|zahra','sp-pottery','sp-market','sp-song','sp-fly-home','sp-plaque'];
+ const skyCrawl=async(label,list)=>page.evaluate(async([label,list])=>{const D=HearthDebug,wait=ms=>new Promise(r=>setTimeout(r,ms)),seen=new Set(),bad=[];let taps=0;
+  const open=list||['sp-dep','sp-hangar','sp-album','sp-skye-port','sp-talk|marisol','sp-talk|teo','sp-talk|zahra','sp-pottery','sp-market','sp-song','sp-fly-home','sp-plaque'];
   for(const ao of open){const [a,aid]=ao.split('|');document.getElementById('closeModal')?.click();try{D.handleAction(a,aid||'')}catch(e){bad.push(a+': '+e.message)}await wait(60);
    const btns=[...document.querySelectorAll('#modalContent [data-act]')].filter(b=>!b.disabled).map(b=>[b.dataset.act,b.dataset.id||'']);
    for(const [act,id] of btns){if(seen.has(act+'|'+id)||/^(sp-fly|sp-land|sp-go-home|sp-invite-yes|sp-lot-yes)$/.test(act))continue;seen.add(act+'|'+id);
     document.getElementById('closeModal')?.click();try{D.handleAction(a,aid||'')}catch(e){}await wait(30);
     const b=[...document.querySelectorAll('#modalContent [data-act]')].find(x=>x.dataset.act===act&&(x.dataset.id||'')===id);if(!b)continue;
     try{b.click();taps++}catch(e){bad.push(act+': '+e.message)}await wait(60)}}
-  document.getElementById('closeModal')?.click();return {label,taps,bad}},label);
+  document.getElementById('closeModal')?.click();return {label,taps,bad}},[label,list||null]);
  for(const m of [420,1230]){await page.evaluate(m=>{HearthDebug.state.minute=m;HearthDebug.player.x=480;HearthDebug.player.y=760},m);await settle(500)}
  const s1=await skyCrawl('the Skyport');
  const fl=await page.evaluate(async()=>{const D=HearthDebug,wait=ms=>new Promise(r=>setTimeout(r,ms));D.state.minute=600;const c=D.state.coins;D.handleAction('sp-fly','sunspire');await wait(60);D.handleAction('sp-land','sunspire');await wait(300);
@@ -171,10 +171,18 @@ const fail=[];const check=(ok,msg)=>{console.log((ok?'  ✓ ':'  ✗ ')+msg);if(
  check(fl.scene==='city-sunspire'&&fl.paid===30&&fl.stamp,'a flight to Sunspire costs 30 coins and lands in Sunspire with a passport stamp ('+JSON.stringify(fl)+')');
  for(const [x,y] of [[660,905],[300,560],[800,700],[1060,560],[260,980]]){await page.evaluate(([x,y])=>{HearthDebug.player.x=x;HearthDebug.player.y=y;HearthDebug.player.target=null},[x,y]);await settle(400)}
  const s2=await skyCrawl('Sunspire by day');
- await page.evaluate(()=>{const s=HearthDebug.state.skyport;s.hearts.marisol=70;s.chapters.marisol=3;HearthDebug.state.minute=1110});await settle(400);
+ await page.evaluate(()=>{const s=HearthDebug.state.skyport;s.hearts.marisol=window.HearthSkyport.INVITE_AT+5;s.chapters.marisol=3;HearthDebug.state.minute=1110});await settle(400);
  const s3=await skyCrawl('Sunspire at dusk');
  await page.evaluate(()=>{HearthDebug.state.minute=1290});await settle(500);
  const s4=await skyCrawl('Sunspire at night');
+ // v5.9.3: walk into the Sun Kiln, the Loom House and the Handsome Lizard, tap everything there, and walk back out to the plaza.
+ const rooms=[];
+ for(const [id,sc,m,list] of [['kiln','city-sunspire-kiln',600,['sp-shelf','sp-pottery','sp-talk|marisol']],['loom','city-sunspire-loom',840,['sp-weavings','sp-loom','sp-tea','sp-talk|zahra']],['cantina','city-sunspire-cantina',1200,['sp-menu','sp-notices','sp-drink','sp-talk|teo','sp-talk|zahra']]]){
+  const inside=await page.evaluate(async([id,m])=>{const D=HearthDebug,wait=ms=>new Promise(r=>setTimeout(r,ms));document.getElementById('closeModal')?.click();D.goScene('city-sunspire');await wait(150);D.state.minute=m;D.handleAction('sp-room',id);await wait(300);return D.scene},[id,m]);
+  await settle(500);const c=await skyCrawl('inside '+id,list);
+  const out=await page.evaluate(async sc=>{const D=HearthDebug,wait=ms=>new Promise(r=>setTimeout(r,ms));document.getElementById('closeModal')?.click();D.goScene('city-sunspire');await wait(200);return D.scene},sc);
+  rooms.push({id,inside,out,taps:c.taps,bad:c.bad})}
+ check(rooms.every(r=>r.inside==='city-sunspire-'+r.id)&&rooms.every(r=>!r.bad.length&&r.out==='city-sunspire')&&sceneErrors.length===0,'Poppy can walk into the Sun Kiln, the Loom House and the Handsome Lizard and tap everything inside ('+JSON.stringify(rooms)+')');
  check(errors.length===0&&sceneErrors.length===0&&![s1,s2,s3,s4].some(c=>c.bad.length)&&s1.taps+s2.taps+s3.taps+s4.taps>=15,'every Skyport and Sunspire button can be tapped without an error ('+JSON.stringify([s1,s2,s3,s4])+(errors.length||sceneErrors.length?' '+[...errors,...sceneErrors].slice(0,3).join(' | '):'')+')');
  const mv=await page.evaluate(async()=>{const D=HearthDebug,wait=ms=>new Promise(r=>setTimeout(r,ms));D.state.minute=600;D.handleAction('sp-invite-yes','marisol');await wait(60);D.handleAction('sp-go-home','');await wait(200);D.goScene('town');await wait(300);
   const lo=D.objects.find(o=>o.type==='lot'&&!o.shore),lot=lo&&window.HearthTown.LOTS.find(l=>l.id===lo.id);if(!lot)return {lot:false};D.handleAction('sp-lot-yes',lot.id);await wait(200);const m=D.state.skyport.movers[0];D.state.day=m.due;D.skyport.tick();await wait(300);
