@@ -232,7 +232,7 @@ function setup(api){
  // ---------------------------------------------------------------- Sunspire's people
  // where each of them is through the day: the plaza, one of the rooms, or at home asleep
  function spot(id){if(away(id))return null;const m=minute(),wet=raining();
-  if(id==='marisol'){if(m>=720&&m<780)return {sc:CITY,x:556,y:800};if(m>=480&&m<1080)return {sc:KILN,x:480,y:520};if(m>=1080&&m<1260)return {sc:CANT,x:326,y:668};return null}
+  if(id==='marisol'){if(m>=720&&m<780)return {sc:CITY,x:556,y:800};if(m>=480&&m<1080)return {sc:KILN,x:480,y:502};if(m>=1080&&m<1260)return {sc:CANT,x:326,y:668};return null}
   if(id==='teo'){if(m>=600&&m<1140&&!wet)return {sc:CITY,x:792,y:652};if((m>=1140&&m<1320)||(wet&&m>=840))return {sc:CANT,x:176,y:424};return null}
   if(id==='zahra'){if(m>=780&&m<960)return {sc:LOOM,x:300,y:660};if(m>=420&&m<1140)return {sc:wet?CANT:CITY,...(wet?{x:640,y:650}:{x:922,y:480})};if(m>=1140&&m<1290)return {sc:CANT,x:640,y:650};return null}
   return null}
@@ -451,7 +451,7 @@ function setup(api){
    if(box(x,y,966,500,1266,780))return {kind:'cantina',ax:1119,ay:804};
    return null}
   if(ROOMS.includes(sc)){if(Math.abs(x-480)<80&&y>820)return {kind:'exit',ax:480,ay:840};const who=personAt(sc,x,y);if(who)return who;
-   if(sc===KILN){if(box(x,y,420,460,540,576))return {kind:'wheel',ax:480,ay:606};if(box(x,y,88,130,294,434))return {kind:'fire',ax:312,ay:452};if(box(x,y,350,50,610,330))return {kind:'shelf',ax:480,ay:402};
+   if(sc===KILN){if(box(x,y,420,460,540,576))return {kind:'wheel',ax:480,ay:606};if(box(x,y,88,130,294,434))return {kind:'fire',ax:312,ay:452};if(box(x,y,666,70,880,346))return {kind:'shelf',ax:772,ay:404};
     if(box(x,y,692,410,870,534))return {kind:'bins',ax:676,ay:498};if(box(x,y,668,590,870,706))return {kind:'table',ax:770,ay:734};if(box(x,y,148,640,264,722))return {kind:'cat',ax:290,ay:704};return null}
    if(sc===LOOM){if(box(x,y,164,380,436,612))return {kind:'loomwork',ax:452,ay:600};if(box(x,y,78,40,612,334))return {kind:'weavings',ax:340,ay:402};if(box(x,y,712,40,902,340))return {kind:'spices',ax:800,ay:420};
     if(box(x,y,692,500,870,616))return {kind:'blankets',ax:780,ay:642};if(box(x,y,490,650,630,736))return {kind:'tea',ax:560,ay:762};return null}
@@ -689,7 +689,7 @@ function setup(api){
   else if(shape==='jug'){a(P0().out,x+1,y-7,6,7);a(P0().out,x+2,y-9,3,2);a(col,x+2,y-6,4,5);a(col,x+3,y-8,1,2);a(P0().out,x+7,y-6,1,4);a(lo,x+5,y-6,1,5)}
   else{a(P0().out,x-1,y-2,10,2);a(col,x,y-2,8,1);a(lo,x+1,y-1,6,1)}}
  const shade=c=>{const n=parseInt(String(c).slice(1),16);if(!(n>=0))return c;const r=(n>>16)*.7|0,gg=((n>>8)&255)*.7|0,b=(n&255)*.7|0;return '#'+((1<<24)+(r<<16)+(gg<<8)+b).toString(16).slice(1)};
- function kilnGround(g,P,tick){adobeRoom(g,P,['#3fb6b0','#e8774a']);sunBeam(g,P,700,800);
+ function kilnGround(g,P,tick){adobeRoom(g,P,['#3fb6b0','#e8774a']);sunBeam(g,P,432,528);
   const R=RR;for(const [x,y] of [[560,470],[300,780],[760,790]])R(g,'#c9673f',x,y,24,6);// clay dust on the tiles
   return true}
  function kilnLayer(g,P,tick,front,py){const items=[],HP=root.HearthPixel,s=T(),hot=spot('marisol')?.sc===KILN;
@@ -704,12 +704,12 @@ function setup(api){
    a(P.out,8,58,48,3);a(AD[3],9,58,46,2);for(let k=0;k<4;k++){a(P.out,12+k*4,54,2,4);a(k<(hot?4:1)?'#f0c26e':'#e6c08c',12+k*4,55,1,3)}// the witness cones
    const L=A(g,290,366);for(let k=0;k<4;k++){L(P.out,0,k*5,22,5);L(P.w1,1,k*5+1,20,3);L(P.w2,2,k*5+1,3,3);L(P.w2,17,k*5+1,3,3)}}});// a stack of firewood
   // your shelf: a row for each shape, a slot for each glaze
-  items.push({y:330,d:()=>{const a=A(g,360,72);a(P.out,0,0,80,80);a(AD[1],1,1,78,78);a(AD[0],1,1,78,3);
-   for(let r=0;r<4;r++){const by=19+r*19;a(P.out,0,by,80,3);a(P.w1,1,by,78,2);a(P.w2,1,by,78,1);
-    for(let c=0;c<4;c++){const sh=SHAPES[r][0],gl=GLAZES[c],own=s.pots.includes(sh+'-'+gl[0]),x=6+c*19;if(own)potArt(a,sh,gl[2],x,by);else{a(AD[0],x+1,by-1,6,1);a(AD[0],x+3,by-3,2,1)}}}
-   a(P.out,34,-5,10,5);a('#c47a52',35,-4,8,3);a('#9a5a3a',36,-2,6,1);a(P.out,40,-6,2,1);// Marisol's first lopsided bowl
-   sign(g,'YOUR SHELF',480,318,{edge:P.out,bg:P.c3,fg:AD[0]})}});
-  items.push({y:300,d:()=>{archWin(g,P,700,90);const a=A(g,822,96);a(P.out,1,0,1,6);for(let k=0;k<9;k++){a(P.r1,0,6+k*3,3,3);a(P.r2,1,6+k*3,1,2)}a(P.l1,0,4,3,2)}});// window and a ristra
+  items.push({y:330,d:()=>{const a=A(g,676,96);a(P.out,0,0,64,76);a(AD[1],1,1,62,74);a(AD[0],1,1,62,3);
+   for(let r=0;r<4;r++){const by=18+r*18;a(P.out,0,by,64,3);a(P.w1,1,by,62,2);a(P.w2,1,by,62,1);
+    for(let c=0;c<4;c++){const sh=SHAPES[r][0],gl=GLAZES[c],own=s.pots.includes(sh+'-'+gl[0]),x=4+c*15;if(own){const ox=692+c*45,oy=96+by*3;potArt((col,px,pyy,w,h)=>{if(w<=0||h<=0)return;g.fillStyle=col;g.fillRect(ox+px*4,oy+pyy*4,w*4,h*4)},sh,gl[2],0,0)}else{a(AD[0],x+1,by-1,6,1);a(AD[0],x+3,by-3,2,1)}}}
+   a(P.out,27,-5,10,5);a('#c47a52',28,-4,8,3);a('#9a5a3a',29,-2,6,1);a(P.out,33,-6,2,1);// Marisol's first lopsided bowl
+   sign(g,'YOUR SHELF',772,334,{edge:P.out,bg:P.c3,fg:AD[0]})}});
+  items.push({y:300,d:()=>{archWin(g,P,429,96);const a=A(g,546,102);a(P.out,1,0,1,6);for(let k=0;k<9;k++){a(P.r1,0,6+k*3,3,3);a(P.r2,1,6+k*3,1,2)}a(P.l1,0,4,3,2)}});// window and a ristra
   for(const lx of [312,640])items.push({y:120,d:()=>hangLamp(g,P,lx,18,tick)});
   // the wheel
   items.push({y:572,d:()=>{const a=A(g,444,440);a(P.out,3,12,18,8);a(P.w1,4,13,16,6);a(P.w2,4,13,16,1);a(P.out,0,9,24,4);a(P.s2,1,10,22,2);a(P.s3,1,10,22,1);
@@ -726,7 +726,7 @@ function setup(api){
   items.push({y:718,d:()=>{const a=A(g,160,694);a(P.out,0,4,30,6);for(let k=0;k<6;k++)a(k%2?'#3fb6b0':'#e8774a',1,5+k%2,28,1);a('#f0c26e',1,7,28,1);a(P.out,1,9,28,1);
    const br=Math.sin(tick*2)>0?1:0;a(P.out,9,-1-br,14,6+br);a('#4a3b3a',10,-br,12,5+br);a(P.s3,12,0,3,1);a(P.out,20,-3-br,5,4);a('#4a3b3a',21,-2-br,3,2);a(P.out,21,-4-br,1,1);a(P.out,23,-4-br,1,1);a('#4a3b3a',7,3,4,2);a(P.out,6,3,1,2)}});
   for(const id of PERSON_IDS){const p=spot(id);if(p?.sc===KILN)items.push({y:p.y,d:()=>HP.drawCharacter(g,lookOf(id),p.x,p.y,'front',false,'happy',tick)})}
-  for(const it of items)if(front?it.y>py:it.y<=py)it.d();SH.exit(g,P,front,true)}
+  items.sort((p,q)=>p.y-q.y);for(const it of items)if(front?it.y>py:it.y<=py)it.d();SH.exit(g,P,front,true)}
  // ---------------- the Loom House
  const LOOM_COLS=[['#8bc07a','#e87aa0','#fbf2df'],['#3fb6b0','#f0c26e','#fbf2df'],['#e8774a','#a8323a','#f0c26e'],['#2f4a8a','#fbf2df','#7dc0bc']];
  function weaveArt(a,id,x,y,P){// one of Zahra's weavings hanging from the rail at (x,y), 24 art pixels wide
@@ -764,7 +764,7 @@ function setup(api){
   items.push({y:732,d:()=>{const a=A(g,500,690);a(P.out,2,8,36,6);a(P.gold,3,9,34,3);a(P.gold2||'#f6d27a',3,9,34,1);a(P.out,8,14,3,6);a(P.out,29,14,3,6);a(P.out,6,19,28,2);
    a(P.out,15,1,9,8);a('#c8ccd0',16,2,7,6);a('#e8ecee',17,2,2,4);a(P.out,24,3,3,2);a(P.out,18,-1,3,2);for(const x of [6,29]){a(P.out,x,4,4,5);a(zh?'#8fbf5a':'#e8ecee',x+1,5,2,3)}}});
   for(const id of PERSON_IDS){const p=spot(id);if(p?.sc===LOOM)items.push({y:p.y,d:()=>HP.drawCharacter(g,lookOf(id),p.x,p.y,'front',false,'happy',tick)})}
-  for(const it of items)if(front?it.y>py:it.y<=py)it.d();SH.exit(g,P,front,true)}
+  items.sort((p,q)=>p.y-q.y);for(const it of items)if(front?it.y>py:it.y<=py)it.d();SH.exit(g,P,front,true)}
  // ---------------- the Handsome Lizard
  function cantGround(g,P,tick){adobeRoom(g,P,['#3fb6b0','#c65f6e']);
   const f=fest(),cols=f?{blossom:['#f4a7c0','#fbf2df','#f0c26e','#e86f9a'],lantern:['#e8774a','#f0c26e','#c65f6e','#fbf2df'],roast:['#c0392b','#6a8f3a','#f0c26e','#fbf2df'],luminaria:['#fbf2df','#f0c26e','#d8c4a0','#3fb6b0']}[f.id]:['#e8774a','#3fb6b0','#f0c26e','#c65f6e','#7b4fa0','#7dc0bc'];
@@ -780,7 +780,7 @@ function setup(api){
    a(P.out,10,22,36,8);a('#6a8f3a',11,23,34,6);a('#8fbf5a',13,23,24,2);a(P.out,42,18,10,8);a('#6a8f3a',43,19,8,6);a(P.out,49,20,2,2);a('#f6f0d8',48,20,1,1);a(P.out,46,25,6,1);a('#c65f6e',51,25,3,1);// head, eye and a little tongue
    a(P.out,2,25,10,3);a('#6a8f3a',3,26,8,1);a(P.out,0,27,4,3);for(const [lx,ly] of [[14,30],[22,30],[32,30],[38,30],[14,20],[36,20]]){a(P.out,lx,ly,3,3);a('#6a8f3a',lx+1,ly+1,1,1)}
    for(let k=0;k<5;k++)a('#3b2b3a',16+k*5,24,2,2);a(P.out,30,10,6,4);a('#3b2b3a',31,11,4,2);a(P.out,29,13,8,1)}});// a bow tie, because he is handsome
-  items.push({y:458,d:()=>{const a=A(g,84,394);a(P.out,0,0,64,20);a(P.w1,1,1,62,18);a(P.w2,1,1,62,2);for(let k=0;k<6;k++)a(P.w0||'#6a4a3a',1+k*11,3,1,16);a(P.out,0,18,64,2);
+  items.push({y:400,d:()=>{const a=A(g,84,394);a(P.out,0,0,64,20);a(P.w1,1,1,62,18);a(P.w2,1,1,62,2);for(let k=0;k<6;k++)a(P.w0||'#6a4a3a',1+k*11,3,1,16);a(P.out,0,18,64,2);
    for(let k=0;k<8;k++){a(['#e8774a','#3fb6b0','#f0c26e','#c65f6e'][k%4],2+k*8,-2,5,4);a(P.out,4+k*8,-1,1,1)}// paper flowers along the edge
    a(P.out,50,-14,2,15);a(P.out,48,-16,6,3);a(P.s3,49,-15,4,1);// the microphone
    if(spot('teo')?.sc!==CANT){a(P.out,24,-8,10,9);a(P.w2,25,-7,8,7);a(P.out,26,-1,2,2);a(P.out,30,-1,2,2)}}});// an empty stool
@@ -805,7 +805,7 @@ function setup(api){
   items.push({y:820,d:()=>{for(const px of [360,600]){const a=A(g,px-12,764);a(P.out,4,24,16,10);a('#c4724a',5,25,14,8);a(P.out,8,8,8,17);a(P.l1,9,9,6,16);a(P.l2,10,9,2,15);a(P.out,4,12,4,6);a(P.l1,5,13,3,4);a(P.out,16,10,4,7);a(P.l1,16,11,3,5)}}});// potted cacti by the door
   for(const id of PERSON_IDS){const p=spot(id);if(p?.sc===CANT)items.push({y:p.y,d:()=>{HP.drawCharacter(g,lookOf(id),p.x,p.y,'front',false,'happy',tick);
    if(id==='teo'){const a=A(g,p.x-3,p.y-54);a(P.out,0,4,9,10);a(P.w2,1,5,7,8);a('#2b2c3c',3,8,3,3);a(P.out,7,-6,2,11);a(P.w1,7,-5,1,9);a(P.out,7,-8,4,3)}}})}
-  for(const it of items)if(front?it.y>py:it.y<=py)it.d();SH.exit(g,P,front,true)}
+  items.sort((p,q)=>p.y-q.y);for(const it of items)if(front?it.y>py:it.y<=py)it.d();SH.exit(g,P,front,true)}
  function roomLamps(sc){const hot=spot('marisol')?.sc===KILN;
   if(sc===KILN)return [{type:'glow',x:192,y:400,r:34,c:'255,150,80',a:hot?.55:.2,core:true},{type:'glow',x:312,y:112,r:12,c:'255,210,140',a:.45,core:true},{type:'glow',x:640,y:112,r:12,c:'255,210,140',a:.45,core:true},{type:'lamp',x:480,y:640}];
   if(sc===LOOM)return [{type:'glow',x:744,y:120,r:14,c:'255,200,120',a:.5,core:true},{type:'lamp',x:300,y:690},{type:'lamp',x:560,y:740}];
