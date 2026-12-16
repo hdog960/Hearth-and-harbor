@@ -807,9 +807,9 @@ function setup(api){
    if(id==='teo'){const a=A(g,p.x-3,p.y-54);a(P.out,0,4,9,10);a(P.w2,1,5,7,8);a('#2b2c3c',3,8,3,3);a(P.out,7,-6,2,11);a(P.w1,7,-5,1,9);a(P.out,7,-8,4,3)}}})}
   items.sort((p,q)=>p.y-q.y);for(const it of items)if(front?it.y>py:it.y<=py)it.d();SH.exit(g,P,front,true)}
  function roomLamps(sc){const hot=spot('marisol')?.sc===KILN;
-  if(sc===KILN)return [{type:'glow',x:192,y:400,r:34,c:'255,150,80',a:hot?.55:.2},{type:'glow',x:312,y:112,r:12,c:'255,210,140',a:.45,core:true},{type:'glow',x:640,y:112,r:12,c:'255,210,140',a:.45,core:true},{type:'glow',x:480,y:600,r:26,c:'255,200,130',a:.12}];
-  if(sc===LOOM)return [{type:'glow',x:744,y:120,r:14,c:'255,200,120',a:.5,core:true},{type:'glow',x:300,y:640,r:24,c:'255,200,130',a:.12},{type:'glow',x:560,y:700,r:24,c:'255,200,130',a:.12}];
-  return [{type:'glow',x:180,y:340,r:26,c:'255,210,140',a:spot('teo')?.sc===CANT?.5:.2,core:true},...CANT_TABLES.map(([x,y])=>({type:'glow',x,y:y-48,r:12,c:'255,200,110',a:.5,core:true})),{type:'glow',x:500,y:560,r:28,c:'255,200,120',a:.12},
+  if(sc===KILN)return [{type:'glow',x:192,y:410,r:12,c:'255,150,80',a:hot?.35:.12},{type:'glow',x:318,y:116,r:6,c:'255,210,140',a:.35,core:true},{type:'glow',x:646,y:116,r:6,c:'255,210,140',a:.35,core:true}];
+  if(sc===LOOM)return [{type:'glow',x:743,y:112,r:6,c:'255,200,120',a:.35,core:true}];
+  return [{type:'glow',x:180,y:300,r:9,c:'255,210,140',a:spot('teo')?.sc===CANT?.22:.08},...CANT_TABLES.map(([x,y])=>({type:'glow',x:x+72,y:y-42,r:4,c:'255,200,110',a:.35,core:true})),
    ...[0,1,2,3,4,5,6,7].map(k=>({type:'glow',x:110+k*104,y:84+Math.round(Math.sin(((110+k*104)/RW)*Math.PI)*12),r:5,c:'255,220,150',a:.4}))]}
  // ---------------------------------------------------------------- Sunspire over the year: festivals, weather, and the things that grow
  const FEST_COLS={blossom:['#f4a7c0','#fbf2df','#f0c26e','#e86f9a','#8fbf5a','#f4a7c0'],lantern:['#e8774a','#f0c26e','#c65f6e','#e8774a','#f0c26e','#7b4fa0'],roast:['#c0392b','#6a8f3a','#f0c26e','#c0392b','#e8774a','#6a8f3a'],luminaria:['#fbf2df','#f0c26e','#d8c4a0','#3fb6b0','#fbf2df','#f0c26e']};

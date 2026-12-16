@@ -23,8 +23,8 @@ const festDay=season=>({day:124,season});// day 124 is the fifth day of a season
 const plainDay=(w,season,kind)=>{w.s.season=season;for(let d=1;d<300;d++){w.s.day=d;if(!w.k.fest()&&w.k.weather()===kind)return d}throw new Error('no '+kind+' day')};
 
 test('v5.9.3 is wired in: scripts, cache and the cottage',()=>{
- assert.match(html,/skyport-v59\.js\?v=5\.9\.3\.3"/);assert.match(html,/game\.js\?v=5\.9\.3"/);assert.match(html,/atelier-v2513\.js\?v=5\.9\.3"/);
- assert.match(sw,/const CACHE='hearth-harbor-v5933-sunspire-counter'/);assert.ok(sw.includes("V593_CACHE='hearth-harbor-v593-sunspire-lived-in'"));assert.ok(sw.includes("V592_CACHE='hearth-harbor-v592-skylark'"));
+ assert.match(html,/skyport-v59\.js\?v=5\.9\.3\.4"/);assert.match(html,/game\.js\?v=5\.9\.3"/);assert.match(html,/atelier-v2513\.js\?v=5\.9\.3"/);
+ assert.match(sw,/const CACHE='hearth-harbor-v5934-sunspire-candles'/);assert.ok(sw.includes("V593_CACHE='hearth-harbor-v593-sunspire-lived-in'"));assert.ok(sw.includes("V592_CACHE='hearth-harbor-v592-skylark'"));
  assert.ok(game.includes("...(window.HearthSkyport?.KEEPSAKES||[]).map(k=>({...k}))"),'keepsakes are furniture kinds');
  assert.ok(game.includes("window.HearthSkyport?.drawKeepsake?.(g,kind,x,y)"),'the cottage draws them with the Skyport’s own art');
  assert.ok(game.includes("if(action==='keep-place'){if(scene!=='home'||!keepsakeFree(id))return;"),'placed only at home, once each');
