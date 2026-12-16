@@ -23,7 +23,7 @@ const festDay=season=>({day:124,season});// day 124 is the fifth day of a season
 const plainDay=(w,season,kind)=>{w.s.season=season;for(let d=1;d<300;d++){w.s.day=d;if(!w.k.fest()&&w.k.weather()===kind)return d}throw new Error('no '+kind+' day')};
 
 test('v5.9.3 is wired in: scripts, cache and the cottage',()=>{
- assert.match(html,/skyport-v59\.js\?v=6\.0\.0"/);assert.match(html,/game\.js\?v=6\.0\.0"/);assert.match(html,/atelier-v2513\.js\?v=5\.9\.3"/);
+ assert.match(html,/skyport-v59\.js\?v=6\.1\.0"/);assert.match(html,/game\.js\?v=6\.1\.0"/);assert.match(html,/atelier-v2513\.js\?v=5\.9\.3"/);
  assert.ok(sw.includes("'hearth-harbor-v5934-sunspire-candles'"));assert.ok(sw.includes("V593_CACHE='hearth-harbor-v593-sunspire-lived-in'"));assert.ok(sw.includes("V592_CACHE='hearth-harbor-v592-skylark'"));
  assert.ok(game.includes("...(window.HearthSkyport?.KEEPSAKES||[]).map(k=>({...k}))"),'keepsakes are furniture kinds');
  assert.ok(game.includes("window.HearthSkyport?.drawKeepsake?.(g,kind,x,y)"),'the cottage draws them with the Skyport’s own art');
@@ -32,7 +32,7 @@ test('v5.9.3 is wired in: scripts, cache and the cottage',()=>{
  assert.ok(game.includes("if(info.keepsake&&(placement.residence||!move&&!stored&&!keepsakeFree(item.kind)))"),'no copies, and not in the neighbours’ homes');
  assert.ok(game.includes("pl?.navSig?where+'|'+pl.navSig(where):where"),'walking routes refresh when a festival booth goes up');
  assert.ok(atelier.includes("const typesFor=h=>h==='player'?[...TYPES,...keepIds()]:ROOM_TYPES;"),'keepsakes can go into storage too');
- assert.ok(game.includes('v6.0 · made with care'));
+ assert.ok(game.includes('v6.1 · made with care'));
 });
 
 test('a friendship takes real visits: at most 8 💗 a day each, 12 on festival days, close friends at 80',()=>{

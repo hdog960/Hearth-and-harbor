@@ -22,8 +22,8 @@ function built(w){w.setPlay(20*HOUR);w.k.check();w.k.handle('sp-yes');for(let i=
 function friends(w,id){for(let i=0;i<3;i++){w.k.state().hearts[id]=w.H.CHAPTER_AT[i];w.k.handle('sp-story',id)}w.k.state().hearts[id]=w.H.INVITE_AT}
 
 test('the Skyport is wired into the game: script, cache, routing and save',()=>{
- assert.match(html,/<script defer src="skyport-v59\.js\?v=(?:5\.9|6\.0)[.\d]*"><\/script><script defer src="shops-v51\.js/,'loaded after the harbor and before game.js');
- assert.match(html,/game\.js\?v=(?:5\.9|6\.0)[.\d]*"/);assert.match(html,/town-space-v47\.js\?v=5\.9"/);assert.match(html,/charter-v51\.js\?v=5\.9"/);
+ assert.match(html,/<script defer src="skyport-v59\.js\?v=(?:5\.9|6\.0|6\.1)[.\d]*"><\/script><script defer src="shops-v51\.js/,'loaded after the harbor and before game.js');
+ assert.match(html,/game\.js\?v=(?:5\.9|6\.0|6\.1)[.\d]*"/);assert.match(html,/town-space-v47\.js\?v=5\.9"/);assert.match(html,/charter-v51\.js\?v=5\.9"/);
  assert.ok(sw.includes("'./skyport-v59.js'"));assert.match(sw,/CACHE='hearth-harbor-v590-the-skyport'/);assert.ok(sw.includes("V581_CACHE='hearth-harbor-v581-harbor-signs'"));
  assert.ok(game.includes("res.skyport=window.HearthSkyport?window.HearthSkyport.clean(raw.skyport"));
  assert.ok(game.includes("if(action.startsWith('sp-'))return skyport.handle(action,id);"));

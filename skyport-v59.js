@@ -265,6 +265,20 @@ function setup(api){
    ${canInvite(id)?`<div class="hh-actions"><button class="hh-primary" data-act="sp-invite" data-id="${id}">🏡 Ask ${esc(p.first)} to move to Maplewood</button></div>`:''}
    ${!m&&earned(id)>=capToday(id)?`<p class="hh-note">☀️ A lovely day together. Friendships grow a little with every visit, so come back soon.</p>`:''}
    <p class="hh-note">${m?`🏡 ${esc(PEOPLE[m.id].first)} has moved to Maplewood. ${id===m.id?'':`${esc(p.first)} says ${cityName(p.city)} is home, but is glad you visit.`}`:s.chapters[id]>=3?(heartsOf(id)>=INVITE_AT?'💛 Close friends.':`💗 Close friends at ${INVITE_AT}.`):`📖 ${s.chapters[id]}/3 stories heard. The next at 💗 ${CHAPTER_AT[s.chapters[id]]}.`}</p></div>`)}
+ // v6.1: friends from away, in the People panel at home
+ const SUN_DAY={marisol:'the Sun Kiln 8am to 6pm, lunch in the plaza at noon, and the Handsome Lizard in the evening',teo:'the plaza 10am to 7pm, and the Handsome Lizard in the evening or when it rains',zahra:'the plaza most of the day, the Loom House 1pm to 4pm, and the Handsome Lizard in the evening'};
+ const metFriend=id=>{const s=T();return (s.hearts[id]||0)>0||!!s.chat[id]||(s.chapters[id]||0)>0||!!mover(id)};
+ function nowLine(id){const m=mover(id);if(m)return m.st==='home'?'Lives in Maplewood now':'Packing up to move to Maplewood';const p=spot(id),c=cityName(PEOPLE[id].city);
+  if(!p)return `At home in ${c} for the night`;const n=S(p.sc).name;return p.sc===CITY||p.sc===mer?.CITY?`Out and about in ${c}`:`At ${n.replace(/^The /,'the ')} in ${c}`}
+ function friendsHtml(){const ids=PERSON_IDS.filter(metFriend);if(!ids.length)return '';
+  return `<div class="hub-people">${ids.map(id=>{const p=PEOPLE[id];return `<div class="hub-person"><span class="hub-face">${icon(id)}</span><div class="hub-who"><b>${esc(p.first)} <span class="hub-hearts">♥ ${heartsOf(id)}</span></b><small>${esc(cityName(p.city))}’s ${esc(p.role)} · 📖 ${T().chapters[id]||0}/3 stories<br>${esc(nowLine(id))}</small></div><button class="secondary" data-act="sp-friend" data-id="${id}">About</button></div>`}).join('')}</div>`}
+ function friendCard(id){const p=PEOPLE[id],s=T();if(!p||!metFriend(id))return;const h=heartsOf(id),c=s.chapters[id]||0,m=mover(id),dayLine=isMer(id)?mer?.schedule(id):SUN_DAY[id];
+  const next=m?'':c<3?`📖 ${c}/3 stories heard. The next one comes at 💗 ${CHAPTER_AT[c]}.`:h>=INVITE_AT?`💛 Close friends. ${cityMover(p.city)?'':'You can ask '+esc(p.first)+' to move to Maplewood next time you visit.'}`:`📖 All 3 stories heard. Close friends at 💗 ${INVITE_AT}.`;
+  api.showModal('sp-friend',`<div class="hh-panel"><header><span class="hh-ico">${icon(id)}</span><div><h2>${esc(p.name)}</h2><p>${cityName(p.city)}’s ${esc(p.role)} · 💗 ${h}/100</p></div></header>${bar(h)}
+   <div class="hh-list"><div class="hh-row"><span class="hh-emo">📍</span><div><b>${esc(nowLine(id))}</b><small>${m?esc(p.house||''):`A usual day: ${esc(dayLine||'')}`}</small></div></div>
+    <div class="hh-row"><span class="hh-emo">🎁</span><div><b>Loves ${esc(p.likeName)}</b><small>Bring one from your pantry when you fly over</small></div></div>
+    <div class="hh-row"><span class="hh-emo">✈️</span><div><b>${m?'Your neighbor now':'Fly from the Skyport to visit'}</b><small>${m?'Find them in the village like any neighbor':`Friendships grow by up to ${DAY_CAP} 💗 a visit, or ${FEST_CAP} on a festival day`}</small></div></div></div>
+   ${next?`<p class="hh-note">${next}</p>`:''}</div>`)}
  function chat(id){const p=PEOPLE[id],s=T();if(!p||!where(id)||s.chat[id]===day())return;s.chat[id]=day();heartsUp(id,3);api.changeNeed('social',10);api.save();
   said=p.lines[(day()*7+PERSON_IDS.indexOf(id)*3+1)%p.lines.length];talk(id)}
  function gift(id){const p=PEOPLE[id],s=T();if(!p||!where(id)||s.gift[id]===day()||api.pantry(p.likes)<1)return;api.takeIngredient(p.likes);s.gift[id]=day();heartsUp(id,5);api.save();
@@ -991,7 +1005,7 @@ function setup(api){
  function handle(action,id){if(mer&&typeof action==='string'&&action.startsWith('sp-mr-'))return mer.handle(action,id);const H={
   'sp-skye':skye,'sp-yes':begin,'sp-site':site,'sp-pay':pay,'sp-help':help,'sp-open-done':finishOpening,'sp-plaque':plaque,'sp-enter':enterPort,
   'sp-dep':departures,'sp-fly':()=>fly(id),'sp-land':()=>land(id),'sp-go-home':goHome,'sp-fly-home':flyHome,'sp-hangar':hangar,'sp-sight':sight,'sp-skye-port':skyePort,
-  'sp-talk':()=>talk(id),'sp-chat':()=>chat(id),'sp-gift':()=>gift(id),'sp-story':()=>story(id),'sp-invite':()=>invite(id),'sp-invite-yes':()=>inviteYes(id),
+  'sp-talk':()=>talk(id),'sp-friend':()=>friendCard(id),'sp-chat':()=>chat(id),'sp-gift':()=>gift(id),'sp-story':()=>story(id),'sp-invite':()=>invite(id),'sp-invite-yes':()=>inviteYes(id),
   'sp-pottery':()=>{pickShape='';pottery()},'sp-shape':()=>shape(id),'sp-glaze':()=>glaze(id),'sp-market':market,'sp-spice':spice,'sp-weave':()=>weave(id),'sp-song':song,
   'sp-send':()=>send(id),'sp-album':album,'sp-room':()=>enterRoom({kiln:KILN,loom:LOOM,cantina:CANT}[id]),'sp-weavings':weavings,'sp-eat':eat,'sp-drink':drink,'sp-menu':menu,
   'sp-notices':notices,'sp-fest':booth,'sp-fest-do':festDo,'sp-cart':cart,'sp-shelf':shelf,'sp-loom':loom,'sp-tea':tea,'sp-lot-yes':()=>chooseHomeLot(id),'sp-home':()=>home(id),'sp-home-chat':()=>homeChat(id),'sp-home-gift':()=>homeGift(id),'sp-back':()=>backFor(id)};
@@ -999,7 +1013,7 @@ function setup(api){
  // the keepsakes you own, by furniture kind, for the cottage
  const keepsakes=()=>{const s=T();return [...s.pots.map(k=>'sp-pot-'+k),...s.woven.map(k=>'sp-woven-'+k),...s.keeps.map(k=>'sp-fest-'+k),...(mer?mer.keepsakes():[])]};
  return {has,S,walkable,bounds,hit,approach,act,enter,drawGround,drawLayer,lamps,handle,exitTown:true,isOpen:()=>true,state:T,tick,check,apply,navSig,keepsakes,spot,fest,weather,heartsToday:earned,meridian:()=>mer,
-  townObjects,drawTown,label,boardHtml,lotOffer,lotTaken,person,heartsUp:(id,n)=>heartsUp(fromId(id)||id,n,true),opened:isOpen,done}
+  townObjects,drawTown,label,boardHtml,friendsHtml,lotOffer,lotTaken,person,heartsUp:(id,n)=>heartsUp(fromId(id)||id,n,true),opened:isOpen,done}
 }
 // ---------------------------------------------------------------- keepsakes in your cottage (x,y is where it stands on the floor)
 function drawKeepsake(g,kind,x,y){if(typeof kind==='string'&&kind.startsWith('sp-mr-'))return MER?MER.drawKeepsake(g,kind,x,y):false;const HP=root.HearthPixel,P=HP?.P;if(!P||typeof kind!=='string'||!kind.startsWith('sp-'))return false;

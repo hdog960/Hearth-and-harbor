@@ -20,6 +20,14 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v6.1: a busier Meridian
+
+- **People everywhere.** Walkers fill the pavement (with umbrellas in the rain), taxis and a little red bus drive along the street, people stop by the newsstand and the fountain, and pigeons peck for pretzel crumbs. It's busiest in the day and quiet late at night, with extra people at festivals.
+- **Full rooms.** Customers sit at the Corner Cup's tables and wait at the counter in the busy hours, readers browse the shelves at Second Chapter Books, and the Starlight fills up for the 7pm show.
+- **A cast for Felix.** Two actors run lines with Felix at rehearsal, and each of the six shows has its own costumed cast: tap dancers under umbrellas in real stage rain, pirates in tricorn hats with a seagull on a string, a robot with a blinking aerial, and more. Felix runs the show from the wings, except in The Snow Queen, where he plays the grumpy snowman in a top hat.
+- **Winter lawns.** Snow lies in soft drifts with footprints, a snow angel and a snowman with a red scarf. On cold days without snow the grass turns frosty.
+- **Friends from away.** The People panel now lists your Sunspire and Meridian friends, with their hearts, where they are right now, their usual day and what they love.
+
 ## What's new in v6.0: Meridian
 
 - **A second city.** After three visits to Sunspire, Meridian lights up on the departures board. Skye lands the Skylark at Pier 9, next to Juniper Square, with its brick buildings, the Meridian Tower, a subway stop and a newsstand.

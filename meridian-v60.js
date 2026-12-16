@@ -49,6 +49,9 @@ const PEOPLE={
   gift:['A secondhand book she picked out just for you','A bookmark woven from green ribbon','A note from Biscuit, signed with a paw print'],
   house:'A little brownstone with a bay window full of books, and a doorstep just wide enough for a bulldog.'}};
 const PERSON_IDS=Object.keys(PEOPLE);
+// v6.1: each Meridian friend's usual day, for the notice board and the People panel at home
+const SCHED=[['☕','iris','Iris','the Corner Cup 7am to 7pm, lunch on the square 3pm to 4pm, and the theatre most evenings'],['🎭','felix','Felix','the square 10am to 1pm, rehearsals at the Starlight 1pm to 5pm, a coffee at 5, then the 7pm show from the wings'],
+ ['📚','nadia','Nadia','Second Chapter Books 9am to 9pm, a walk round the fountain at noon']];
 // the Corner Cup: a latte with a picture in the foam, on a mug you take home
 const MUG_ART=[['heart','💗','Heart'],['leaf','🌿','Leaf'],['swan','🦢','Swan'],['star','⭐','Star']];
 const MUG_COLS=[['cream','Cream','#f2e6cf'],['sky','Sky blue','#7fb4e0'],['cherry','Cherry red','#d8505a'],['mint','Mint green','#8ed1b0']];
@@ -141,7 +144,7 @@ function setup(api,kit){
  // ---------------------------------------------------------------- where everybody is
  function spot(id){if(away(id))return null;const m=minute(),wet=raining();
   if(id==='iris'){if(m>=900&&m<960&&!wet)return {sc:CITY,x:536,y:652};if(m>=420&&m<1140)return {sc:CAFE,x:480,y:452};if(m>=1170&&m<1320)return {sc:STAGE,x:330,y:632};return null}
-  if(id==='felix'){if(m>=600&&m<780)return wet?{sc:CAFE,x:230,y:690}:{sc:CITY,x:770,y:508};if(m>=780&&m<1020)return {sc:STAGE,x:480,y:420};if(m>=1020&&m<1110)return {sc:CAFE,x:230,y:690};if(m>=1140&&m<1320)return {sc:STAGE,x:480,y:420};return null}
+  if(id==='felix'){if(m>=600&&m<780)return wet?{sc:CAFE,x:230,y:690}:{sc:CITY,x:770,y:508};if(m>=780&&m<1020)return {sc:STAGE,x:480,y:420};if(m>=1020&&m<1110)return {sc:CAFE,x:230,y:690};if(m>=1140&&m<1320)return {sc:STAGE,...felixSpot()};return null}
   if(id==='nadia'){if(m>=720&&m<780&&!wet)return {sc:CITY,x:560,y:806};if(m>=540&&m<1260)return {sc:BOOKS,x:770,y:468};return null}
   return null}
  const here=(id,sc)=>spot(id)?.sc===sc;
@@ -184,8 +187,7 @@ function setup(api,kit){
  function cafeWindow(){const v=['Commuters with umbrellas, a cyclist with a baguette, and a pigeon walking like it owns the place.','Somebody is busking on the corner with a cello. People keep stopping, then hurrying on, then stopping again.',
   'A small dog in a raincoat drags its person past the window towards the park. It is clearly the boss.','A delivery truck, a street sweeper, and a couple holding hands who walk past three times.'];api.notify('🪟 You watch the street go by. '+v[(day()+minute()/60|0)%v.length])}
  function notices(){const s=M(),x=nextFest(),g=grownTo(),nxt=GROW[g];
-  const sched=[['☕','iris','Iris','the Corner Cup 7am to 7pm, lunch on the square 3pm to 4pm, and the theatre most evenings'],['🎭','felix','Felix','the square 10am to 1pm, rehearsals at the Starlight 1pm to 5pm, a coffee at 5, the show at 7pm'],
-   ['📚','nadia','Nadia','Second Chapter Books 9am to 9pm, a walk round the fountain at noon']];
+  const sched=SCHED;
   api.showModal('sp-mr-notices',`<div class="hh-panel"><header><span class="hh-ico">📌</span><div><h2>The notice board</h2><p>By the Corner Cup’s door, under a lot of lost-cat posters</p></div></header>
    <p class="hh-body">${esc(todayLine())}</p>
    <p class="hh-section">Festivals · days 2 and 3 of every season</p><div class="hh-list">${FESTS.map(f=>`<div class="hh-row"><span class="hh-emo">${f.icon}</span><div><b>${esc(f.name[0].toUpperCase()+f.name.slice(1))} · ${f.when}</b><small>${x.f.id===f.id?(x.n===0?'On now!':x.n===1?'Tomorrow':`In ${x.n} days`):esc(f.about.split(',')[0])}${s.keeps.includes(f.id)?' · ✓ keepsake':''}</small></div></div>`).join('')}</div>
@@ -318,7 +320,7 @@ function setup(api,kit){
  const bounds=sc=>sc===CITY?{minx:50,maxx:1270,miny:440,maxy:1050}:{minx:90,maxx:870,miny:366,maxy:858};
  // where you stand to talk to somebody
  const standAt=(sc,id,p)=>sc===CITY?{ax:p.x+(p.x<660?48:-48),ay:p.y+16}:sc===CAFE?(id==='iris'?{ax:480,ay:584}:{ax:p.x+60,ay:p.y+40})
-  :sc===STAGE?(id==='felix'?{ax:480,ay:470}:{ax:480,ay:p.y+70}):{ax:770,ay:530};
+  :sc===STAGE?(id==='felix'?{ax:Math.max(300,p.x),ay:470}:{ax:480,ay:p.y+70}):{ax:770,ay:530};
  const personAt=(sc,x,y)=>{for(const id of PERSON_IDS){const p=spot(id);if(p&&p.sc===sc&&Math.abs(x-p.x)<30&&y>p.y-95&&y<p.y+10)return {kind:'person',id,...standAt(sc,id,p)}}return null};
  function hit(sc,x,y){
   if(sc===CITY){const who=personAt(sc,x,y);if(who)return who;
@@ -402,8 +404,11 @@ function setup(api,kit){
   R(g,'#8a847e',-300,584,CW+600,9);R(g,'#b8b2aa',-300,584,CW+600,3);
   // Juniper Square: warm stone paving, and lawns round the trees
   R(g,'#b8a888',-300,593,CW+600,280);for(let y=596;y<872;y+=24)for(let x=-300;x<CW+300;x+=48){const o=((y/24)|0)%2?24:0;R(g,((x+o+y)/24|0)%3?'#dccfb4':'#d2c4a8',x+o+3,y+3,42,18)}
-  const lawn=season()===3&&weather()==='snow'?['#e8eef2','#f4f6fb']:season()===2?['#8a9a4a','#a4b05a']:['#5f9a4a','#74b05a'];
-  for(const lx of [258,908]){R(g,'#8a7a5a',lx-3,606,162,256);R(g,lawn[0],lx,609,156,250);for(let i=0;i<40;i++)R(g,lawn[1],lx+((i*37)%150),612+((i*53)%240),6,3);if(season()===2)for(let i=0;i<14;i++)R(g,['#d8822f','#c8642a','#e8a83a'][i%3],lx+((i*67)%146),616+((i*41)%236),6,6)}
+  const snowy=season()===3&&weather()==='snow',lawn=snowy?['#e6edf3','#f6f9fc']:season()===3?['#73845a','#8c9c70']:season()===2?['#8a9a4a','#a4b05a']:['#5f9a4a','#74b05a'];
+  for(const lx of [258,908]){R(g,'#8a7a5a',lx-3,606,162,256);R(g,lawn[0],lx,609,156,250);
+   if(snowy)snowLawn(g,lx,tick);// v6.1: a proper blanket of snow, not a white block
+   else{for(let i=0;i<40;i++)R(g,lawn[1],lx+((i*37)%150),612+((i*53)%240),6,3);if(season()===3)for(let i=0;i<30;i++)R(g,i%3?'#e4ecf0':'#ffffff',lx+((i*41)%150),612+((i*29)%242),3,3);// frost on a cold, clear day
+    if(season()===2)for(let i=0;i<14;i++)R(g,['#d8822f','#c8642a','#e8a83a'][i%3],lx+((i*67)%146),616+((i*41)%236),6,6)}}
   if(fest()?.id==='block')for(let i=0;i<16;i++){const x=470+((i*97)%380),y=610+((i*61)%240);if(Math.hypot(x-FOUNT.x,(y-FOUNT.y)*1.7)<120)continue;const c=['#f4a7c0','#8fd0e8','#f6e08a','#a8e0a0','#d8b0f0'][i%5];
    for(let k=0;k<5;k++)R(g,c,x+k*9,y+Math.round(Math.sin(k+i)*6),9,3);if(i%3===0){R(g,c,x,y-12,24,3);R(g,c,x,y-12,3,18);R(g,c,x+21,y-12,3,18);R(g,c,x,y+3,24,3)}}// chalk drawings
   if(raining()||afterRain()){const sky=skyBands();for(const [x,y,w] of [[470,640,60],[560,800,84],[800,630,54],[760,820,66],[150,500,72],[1050,490,48],[640,550,60],[380,840,48]]){R(g,'#7a7466',x-3,y-3,w+6,15);R(g,sky[1],x,y,w,9);R(g,sky[3],x+6,y+3,w/3|0,3)}}
@@ -417,6 +422,17 @@ function setup(api,kit){
   R(g,P.out,177,877,966,174);for(let y=880;y<1050;y+=15){R(g,'#9a6e48',180,y,960,15);R(g,'#b8885a',180,y,960,3);for(let x=180+((y/15|0)%3)*60;x<1140;x+=180)R(g,'#6e4a30',x,y,3,15)}
   for(const px of [180,1134])for(let y=880;y<1050;y+=48){R(g,P.out,px-3,y,12,18);R(g,'#6e4a30',px,y+3,6,12)}
   return true}
+ // v6.1: snow on the lawns: soft drifts with blue shadows, grass poking through at the edges, footprints, a snow angel, and a sparkle here and there
+ function snowLawn(g,lx,tick){const R=RR,right=lx>600;R(g,'#eef3f8',lx-3,606,162,4);R(g,'#d6e1ec',lx-3,606,3,256);R(g,'#d6e1ec',lx+156,606,3,256);// snow on the kerb too
+  for(let k=0;k<6;k++){const cy=630+k*40+((k*13)%17),cx=lx+20+((k*53)%100),w=40+((k*29)%50);for(let r=-3;r<=3;r++){const ww=Math.round(w*Math.sqrt(1-(r/3.5)**2));R(g,'#d6e1ec',cx-ww/2|0,cy+r*3,ww,3)}R(g,'#ffffff',cx-(w/3|0),cy-9,w/2|0,3)}// drifts
+  for(let x=lx;x<lx+156;x+=6){if(hash(x*1.7+lx)>.55)R(g,'#cbd8e4',x,855,6,3);if(hash(x*2.3)>.7){R(g,'#5f7f4a',x,856-((x/6|0)%2)*3,3,3)}}// a bluish edge, and tufts of grass
+  for(let k=0;k<10;k++){const y=612+((k*37)%240);if(hash(k*5.1+lx)>.5)R(g,'#5f7f4a',lx+3+((k*71)%150),y,3,6)}
+  if(!right)for(let k=0;k<9;k++){const fx=lx+150-k*15,fy=840-k*24+(k%2)*6;R(g,'#a9bccf',fx,fy,6,6);R(g,'#c4d2df',fx,fy+6,6,3)}// footprints across the left lawn
+  else{const ax=lx+60,ay=690;for(let r=0;r<10;r++){const w=[6,9,12,12,24,30,18,12,15,18][r];R(g,'#cfdae6',ax+18-w/2|0,ay+r*3,w,3)}R(g,'#cfdae6',ax+3,ay+30,9,6);R(g,'#cfdae6',ax+24,ay+30,9,6)}// a snow angel
+  for(let k=0;k<5;k++)if(Math.sin(tick*2.2+k*1.9+lx)>.6)R(g,'#ffffff',lx+((k*61+7)%146),616+((k*47)%230),3,3)}
+ function snowman(g,P,tick){const a=A(g,348,700),t=Math.floor(tick)%4===0?1:0;a(P.out,2,10,15,12);a('#f6f9fc',3,11,13,10);a('#d6e1ec',3,18,13,3);a(P.out,4,2,11,9);a('#f6f9fc',5,3,9,7);a('#d6e1ec',5,8,9,2);
+  a(P.out,7,5,1,1);a(P.out,11,5,1,1);a('#e8742a',9,6,3,1);a('#c0392b',4,9,11,2);a('#c0392b',12,10,2,4);a(P.out,5,0,9,3);a('#3a3a44',6,0,7,2);a(P.out,3,2,13,1);// coal eyes, a carrot, a red scarf and a little top hat
+  a('#6e4a30',-1,12-t,5,1);a('#6e4a30',15,11+t,5,1);a(P.out,9,13,1,1);a(P.out,9,16,1,1)}// twig arms, one waving
  const bricks=(a,col,x,y,w,h)=>{for(let r=0;r<h;r+=3)for(let c=((r/3)%2?2:0);c<w;c+=6)a(col,x+c,y+r,1,1)};
  function sashWin(a,P,x,y,w,h,lit,box){a(P.out,x,y,w,h);a(lit?'#f6d890':'#a8c8dc',x+1,y+1,w-2,h-2);if(!lit){a('#c8e0ec',x+1,y+1,w-2,2);a('rgba(255,255,255,.4)',x+2,y+3,2,h-6)}a(P.out,x+(w>>1),y+1,1,h-2);a(P.out,x+1,y+(h>>1),w-2,1);a(P.out,x-1,y+h,w+2,2);a(ST[4],x,y+h,w,1);
   if(box){const s=season(),fl=s===3?null:[[ '#f4a7c0','#f6e08a'],['#e8574a','#f6e08a'],['#e8a03a','#c8642a']][s];a(P.out,x,y+h+2,w,3);a('#6e4a30',x+1,y+h+2,w-2,2);if(fl)for(let k=0;k<w-2;k+=3){a('#5f9a4a',x+1+k,y+h+1,2,1);a(fl[(k/3)%2],x+1+k,y+h,2,1)}else a('#f4f6fb',x,y+h+1,w,1)}}
@@ -537,6 +553,70 @@ function setup(api,kit){
    for(let k=1;k<10;k++){const t=k/10,x=(1-t)*(1-t)*x0+2*(1-t)*t*(x0+x1)/2+t*t*x1,y=(1-t)*(1-t)*y0+2*(1-t)*t*(Math.max(y0,y1)+40)+t*t*y1,a=A(g,Math.round(x/3)*3-6,Math.round(y/3)*3);a(P.out,0,0,5,5);a(flags[k%6],1,0,3,4);a(flags[k%6],2,4,1,1)}}}
  function skaters(g,P,tick){if(fest()?.id!=='rink')return [];const HP=HP0(),out=[];
   for(let k=0;k<2;k++){const t=tick*.35+k*Math.PI,x=FOUNT.x+Math.cos(t)*96,y=FOUNT.y+Math.sin(t)*52+30;out.push({y,d:()=>HP.drawCharacter(g,k?{name:'Skater',skin:'#c8906a',hair:'#2a1d18',outfit:'#d8453f',kind:'sweater',style:2}:{name:'Skater',skin:'#f0c8a4',hair:'#e0b050',outfit:'#4a8fd0',kind:'dress',style:1},x,y,'front',false,'happy',tick)})}return out}
+ // v6.1: the people of Meridian. Nobody to talk to, just a busy city going about its day
+ const FOLK_SKIN=['#f0c8a4','#e0b090','#c8906a','#a8704a','#8a5636','#f6d6bc','#d8a888'],FOLK_HAIR=['#2a1d18','#54382d','#8a5a30','#e0b050','#c8643a','#e8e2dc','#3a2a24','#1b1416'];
+ const FOLK_COAT=['#3f6a8a','#8a3a4a','#4a7a5a','#c89a3a','#5a4a7a','#d8775a','#2f3f6a','#7a5a3a','#c0392b','#4a8fd0','#e8a0b0','#6a6a74'],FOLK_KIND=['sweater','dress','overalls','sweater','dress','apron'];
+ const folk=(i,tag)=>({name:'Meridian '+(tag||'walker')+' '+i,skin:FOLK_SKIN[(i*5+1)%FOLK_SKIN.length],hair:FOLK_HAIR[(i*3+2)%FOLK_HAIR.length],outfit:FOLK_COAT[(i*7+3)%FOLK_COAT.length],kind:FOLK_KIND[(i*5)%FOLK_KIND.length],style:i%5});
+ // a figure drawn at x without telling the pixel drawer it moved, so it faces whichever way we say
+ function figure(g,HP,o,x,y,dir,moving,tick,left){const sx=Math.round(x/3)*3;g.save();g.translate(sx,0);if(left)g.scale(-1,1);HP.drawCharacter(g,o,0,y,dir,moving,'happy',tick);g.restore()}
+ function umbrella(g,P,x,y,c){const a=A(g,Math.round(x/3)*3-27,y-138);a(P.out,2,3,15,2);a(P.out,0,5,19,2);a(c,3,4,13,1);a(c,1,5,17,1);a(P.out,4,1,11,3);a(c,5,2,9,2);a('rgba(255,255,255,.35)',6,2,3,1);a(P.out,9,0,1,1);a(P.out,9,7,1,9);a(P.out,9,15,2,1)}
+ function sitting(g,HP,o,x,seatY,tick,left){g.save();g.beginPath();g.rect(x-60,seatY-140,120,140);g.clip();figure(g,HP,o,x,seatY+30,'side',false,tick,left);g.restore()}
+ // how many people are out: busy in the day, quieter in the evening, nearly nobody at night
+ const busy=()=>{const m=minute();return m<360||m>=1320?1:m<480?3:m<1140?(raining()?4:7):4};
+ function cityCrowd(g,P,tick){const HP=HP0(),out=[],n=busy(),wet=raining(),m=minute();
+  for(let i=0;i<n;i++){const left=i%2===0,lane=left?474:508,sp=38+((i*17)%22),span=CW+400,o=(i*389)%span;
+   const x=left?span-200-((tick*sp+o)%span):((tick*sp+o)%span)-200,look=folk(i);
+   out.push({y:lane,d:()=>{figure(g,HP,look,x,lane,'side',true,tick,left);if(wet)umbrella(g,P,x,lane,FOLK_COAT[(i*3+5)%FOLK_COAT.length])}})}
+  if(!wet&&m>=480&&m<1200){// a few people stopping in the square
+   const stand=[[1112,756,0,'front'],[748,812,1,'back'],[782,814,2,'back']];if(fest())stand.push([432,694,3,'front'],[880,704,4,'front'],[630,850,5,'back'],[680,852,6,'back']);
+   for(const [x,y,k,dir] of stand)out.push({y,d:()=>HP.drawCharacter(g,folk(k,'stroller'),x,y,dir,false,'happy',tick)});
+   for(let k=0;k<4;k++){const px=772+k*30+((k*13)%9),py=842+(k%2)*12,peck=Math.sin(tick*3+k*2)>.4;out.push({y:py,d:()=>{const a=A(g,px,py-12);a(P.out,1,1,6,4);a('#8a8a96',2,1,4,3);a('#6a6a78',1,peck?3:0,3,3);a(peck?'#6a6a78':'#4a7a6a',2,peck?4:1,1,1);a('#e8a050',peck?0:0,peck?5:1,1,1);a('#d88050',3,5,1,1);a('#d88050',5,5,1,1)}})}}// pigeons, pecking for pretzel crumbs
+  return out}
+ // taxis and a little red bus along the cobbled street
+ function cars(g,P,tick){const out=[],m=minute(),dark=night(),list=m<330?[[0,'#f0c23a',90,1]]:[[0,'#f0c23a',110,1],[1,'#d8453f',70,-1],[2,'#f0c23a',95,-1]];
+  for(const [i,col,sp,dir] of list){const span=CW+1400,t=(tick*sp+i*700)%span,x=dir>0?t-500:CW+500-t,y=dir>0?582:560,bus=col==='#d8453f';
+   out.push({y,d:()=>{const w=bus?44:30,a=A(g,Math.round(x/3)*3-w*3/2,y-(bus?54:36)),R=(c,xx,yy,ww,hh)=>a(c,dir>0?xx:w-xx-ww,yy,ww,hh);
+    if(bus){R(P.out,0,1,44,15);R(col,1,2,42,12);R('#f07a62',1,2,42,2);for(let k=0;k<6;k++){R(P.out,4+k*6,4,5,5);R(dark?'#f6d890':'#bcd8ea',5+k*6,5,3,3)}R('#f4f1ea',1,11,42,1);R(P.out,40,4,3,8);R('#bcd8ea',41,5,1,6)}
+    else{R(P.out,4,0,20,6);R(col,5,1,18,5);R(dark?'#f6d890':'#bcd8ea',8,1,5,4);R(dark?'#f6d890':'#bcd8ea',15,1,6,4);R(P.out,12,-2,6,3);R('#f4f1ea',13,-1,4,1);R(P.out,0,5,30,7);R(col,1,6,28,5);R(P.out,1,8,28,1);for(let k=0;k<4;k++)R(k%2?P.out:'#f4f1ea',9+k*3,9,3,1)}
+    R(P.out,(bus?6:4),(bus?14:10),7,5);R('#3b3b44',(bus?7:5),(bus?15:11),5,3);R(P.out,(bus?32:20),(bus?14:10),7,5);R('#3b3b44',(bus?33:21),(bus?15:11),5,3);
+    R(dark?'#fff1b8':'#f6e08a',w-2,(bus?10:7),2,2);R('#d8453f',0,(bus?10:7),1,2)}})}
+  return out}
+ // a few customers at the Corner Cup, people browsing the shelves, and a full house at the Starlight
+ function cafeCrowd(g,P,tick){const HP=HP0(),out=[],m=minute();if(!roomOpen(CAFE))return out;const felix=here('felix',CAFE),rush=m<600||m>=900||raining();
+  const chairs=[[0,0],[0,1],[1,0],[1,1]].filter(([t,c])=>!(felix&&t===0)&&(rush||(t+c+day())%2===0));
+  for(const [t,c] of chairs){const [tx,ty]=TABLES[t],x=tx-51+(c?22:0)*3+18,k=t*2+c+day();out.push({y:ty+10,d:()=>sitting(g,HP,folk(k,'café'),x+(c?6:-6),ty-6,tick,!!c)})}
+  if(rush)out.push({y:612,d:()=>HP.drawCharacter(g,folk(day()+5,'queue'),372,612,'back',false,'happy',tick)});return out}
+ function booksCrowd(g,P,tick){const HP=HP0(),out=[];if(!roomOpen(BOOKS))return out;const n=minute()>=1020?1:2;
+  for(const [k,x,y] of [[0,312,398],[1,600,404]].slice(0,n))out.push({y,d:()=>HP.drawCharacter(g,folk(day()+k+9,'reader'),x,y,'back',false,'happy',tick)});return out}
+ function audience(g,P,tick){const HP=HP0(),out=[],m=minute(),show=showNow(),early=m>=1110&&m<1140;if(!show&&!early)return out;
+  SEATS.forEach(([a0,b0,y],r)=>{const n=Math.floor((b0-a0)/30);for(let k=0;k<n;k++){const i=r*7+k,fill=hash(i*3.7+day())<(show?.52:.18);if(!fill)continue;const x=a0+k*30+15;out.push({y:y-4,d:()=>HP.drawCharacter(g,folk(i,'fan'),x,y-4,'back',false,'happy',tick)})}});return out}
+ // the cast: actors in their everyday clothes at rehearsal, and in costume for the show
+ const CAST={ferry:[{skin:'#e0b090',hair:'#2a1d18',outfit:'#2f3f6a',kind:'sweater',style:2},{skin:'#f0c8a4',hair:'#c8643a',outfit:'#f0c26e',kind:'dress',style:1}],
+  baker:[{skin:'#c8ccd4',hair:'#8a8a90',outfit:'#b8b8c0',kind:'overalls',style:0},{skin:'#d8a888',hair:'#54382d',outfit:'#f4ead6',kind:'apron',style:4}],
+  umbrella:[{skin:'#f0c8a4',hair:'#e0b050',outfit:'#f6e08a',kind:'dress',style:3},{skin:'#a8704a',hair:'#1b1416',outfit:'#f6e08a',kind:'overalls',style:1},{skin:'#e0b090',hair:'#8a5a30',outfit:'#f6e08a',kind:'dress',style:0}],
+  snow:[{skin:'#f6e6e0',hair:'#f4f6fb',outfit:'#bcd8ea',kind:'dress',style:2},{skin:'#c8906a',hair:'#2a1d18',outfit:'#7a4a8a',kind:'sweater',style:3}],
+  pirates:[{skin:'#e0b090',hair:'#1b1416',outfit:'#c0392b',kind:'overalls',style:2},{skin:'#8a5636',hair:'#2a1d18',outfit:'#2e6c5a',kind:'sweater',style:4}],
+  starlight:[{skin:'#f0c8a4',hair:'#8a5a30',outfit:'#e9b84f',kind:'dress',style:1},{skin:'#a8704a',hair:'#1b1416',outfit:'#7a2633',kind:'sweater',style:2},{skin:'#e0b090',hair:'#e8e2dc',outfit:'#f7dd8e',kind:'dress',style:4}]};
+ const felixSpot=()=>{const m=minute();return showNow()&&show()[0]!=='snow'?{x:282,y:420}:{x:480,y:420}};// in the wings for the show, unless he is the snowman
+ function cast(g,P,tick){const HP=HP0(),out=[],m=minute(),sh=show();if(!here('felix',STAGE))return out;
+  if(!showNow()){// rehearsal: two actors running lines in their own clothes
+   for(const [k,x] of [[0,388],[1,576]])out.push({y:412,d:()=>HP.drawCharacter(g,folk(k+20,'actor'),x,412,'front',false,'happy',tick)});return out}
+  const c=CAST[sh[0]]||[],xs=c.length===3?[396,480,564]:sh[0]==='snow'?[396,580]:[420,540],dance=sh[0]==='umbrella'||sh[0]==='starlight';
+  c.forEach((o,k)=>{const x=xs[k],y=k===1&&c.length===3?404:414;out.push({y,d:()=>{HP.drawCharacter(g,{name:'Starlight cast '+sh[0]+k,...o},x,y,'front',dance,'happy',tick);props(g,P,sh[0],x,y,k,tick)}})});
+  if(sh[0]==='umbrella')for(let i=0;i<40;i++){const x=190+((i*71)%580),y=70+((i*53+tick*300)%350);RR(g,'rgba(200,220,240,.6)',Math.round(x/3)*3,Math.round(y/3)*3,3,12)}// real rain, on stage
+  if(sh[0]==='pirates'){const t=tick*1.5,gx=480+Math.cos(t)*140,gy=150+Math.sin(t*2)*20,f=Math.floor(tick*6)%2,a=A(g,Math.round(gx/3)*3,Math.round(gy/3)*3);a(P.out,0,f?0:2,5,2);a(P.out,9,f?0:2,5,2);a(P.out,4,2,6,4);a('#f4f1ea',5,3,4,2);a('#e8a050',10,3,2,1)}// a seagull on a string
+  return out}
+ function props(g,P,id,x,y,k,tick){const a=A(g,Math.round(x/3)*3-24,y-120);
+  if(id==='umbrella'){const c=['#d8453f','#4a8fd0','#7aa85a'][k];a(P.out,2,3,15,2);a(P.out,0,5,19,2);a(c,3,4,13,1);a(c,1,5,17,1);a(P.out,4,1,11,3);a(c,5,2,9,2);a(P.out,9,0,1,1);a(P.out,9,7,1,6)}
+  else if(id==='pirates'){a(P.out,1,3,15,3);a('#2a2a30',2,4,13,1);a(P.out,4,0,9,4);a('#2a2a30',5,1,7,2);a('#f4f1ea',8,1,1,1)}// tricorn hats
+  else if(id==='baker'&&k===1){a(P.out,4,-1,9,6);a('#ffffff',5,0,7,4);a(P.out,5,4,7,2);a('#f4f1ea',6,4,5,1)}// a baker's hat
+  else if(id==='baker'&&k===0){a(P.out,8,-2,1,4);a(Math.floor(tick*3)%2?'#e8574a':'#7a2a2a',7,-3,3,2)}// the robot's blinking aerial
+  else if(id==='snow'&&k===0){for(let i=0;i<5;i++){a(P.out,3+i*3,1-(i%2)*2,3,4);a('#bcd8ea',4+i*3,2-(i%2)*2,1,2)}}// an ice crown
+  else if(id==='ferry'&&k===0){a(P.out,3,2,12,3);a('#2f3f6a',4,3,10,1);a(P.out,5,0,8,3);a('#f4f1ea',6,1,6,1)}// a captain's cap
+  else if(id==='starlight'){if(Math.sin(tick*3+k)>0){a('#fff1b8',18,-4,2,2);a('#fff1b8',20,-7,1,1)}}}// a note, sung to the ceiling
+ function snowmanFelix(g,P,x,y,tick){const HP=HP0();HP.drawCharacter(g,{name:'Felix the snowman',skin:'#e9bf9c',hair:'#d0a24c',outfit:'#f4f6fb',kind:'sweater',style:1},x,y,'front',false,'neutral',tick);
+  const a=A(g,Math.round(x/3)*3-24,y-120);a(P.out,4,-3,10,6);a('#2a2a30',5,-2,8,5);a('#c0392b',5,1,8,1);a(P.out,2,3,14,2);a('#2a2a30',3,3,12,1);// his top hat
+  const b=A(g,Math.round(x/3)*3-24,y-72);b(P.out,3,0,12,3);b('#c0392b',4,0,10,2);b('#c0392b',11,2,2,4);for(const yy of [6,10])b(P.out,8,yy,2,2)}// a red scarf and coal buttons
  function cityLayer(g,P,tick,front,py){const items=[],HP=HP0();
   items.push({y:440,d:()=>cafeFront(g,P,tick)},{y:441,d:()=>theatreFront(g,P,tick)},{y:442,d:()=>towerLobby(g,P,tick)},{y:440,d:()=>booksFront(g,P,tick)});
   if(fest()&&fest().id!=='rink')items.push({y:520,d:()=>bunting(g,P)});
@@ -548,6 +628,8 @@ function setup(api,kit){
   if(fest())items.push({y:BOOTH.y,d:()=>boothArt(g,P,tick)});
   if(grew('cart')){items.push({y:CART.y,d:()=>cartArt(g,P,tick)});const m=minute();if(m>=480&&m<1200)items.push({y:CART.y-2,d:()=>HP.drawCharacter(g,GUS,CART.x+66,CART.y-2,'front',false,'happy',tick)})}
   if(grew('maple'))items.push({y:MAPLE.y,d:()=>mapleArt(g,P,tick)});
+  if(season()===3&&weather()==='snow')items.push({y:766,d:()=>snowman(g,P,tick)});
+  items.push(...cityCrowd(g,P,tick),...cars(g,P,tick));
   for(const id of PERSON_IDS){const p=spot(id);if(!p||p.sc!==CITY)continue;items.push({y:p.y,d:()=>HP.drawCharacter(g,look(id),p.x,p.y,'front',false,'happy',tick)})}
   items.push({y:1033,d:()=>drawPlane(g,P,580,908,tick,{big:true})});
   items.push({y:1012,d:()=>HP.drawCharacter(g,{name:'Skye',...SKYE},894,1012,'front',false,'happy',tick)});
@@ -610,6 +692,7 @@ function setup(api,kit){
   else if(!away('iris')||true){const m=minute();if(m>=420&&m<1140&&!here('iris',CAFE))items.push({y:452,d:()=>HP.drawCharacter(g,DANNY,480,452,'front',false,'happy',tick)})}
   items.push({y:548,d:()=>counterArt(g,P,tick)});
   for(const [i,[tx,ty]] of TABLES.entries())items.push({y:ty+8,d:()=>cafeTable(g,P,tx,ty,i)});
+  items.push(...cafeCrowd(g,P,tick));
   for(const id of PERSON_IDS){if(id==='iris')continue;const p=spot(id);if(p?.sc===CAFE)items.push({y:p.y,d:()=>HP.drawCharacter(g,look(id),p.x,p.y,'front',false,'happy',tick)})}
   items.push({y:820,d:()=>{for(const px of [360,600]){const a=A(g,px-12,770);a(P.out,4,20,16,10);a('#c8783a',5,21,14,8);a(P.out,6,4,12,17);a('#4f9a4a',7,5,10,15);a('#7cc06a',8,5,3,6)}}});
   items.sort((p,q)=>p.y-q.y);for(const it of items)if(front?it.y>py:it.y<=py)it.d();SH.exit(g,P,front,true)}
@@ -635,7 +718,8 @@ function setup(api,kit){
  function seatRow(g,P,a0,b0,y){const a=A(g,a0,y-42),n=Math.floor((b0-a0)/30);for(let k=0;k<n;k++){a(P.out,k*10,2,10,12);a('#9a2633',1+k*10,3,8,7);a('#b83a48',1+k*10,3,8,2);a('#7a1f2a',1+k*10,10,8,3);a(P.out,k*10,13,10,1);a('#c89a3a',k*10,13,1,1)}}
  function stageLayer(g,P,tick,front,py){const items=[],HP=HP0(),s=M();
   items.push({y:300,d:()=>{for(const [px,py0] of [[72,80],[72,200],[828,80],[828,200]]){const i=(px>500?2:0)+(py0>100?1:0),sh=SHOWS[i+((i>1)?2:0)]||SHOWS[i];const a=A(g,px,py0);a(P.out,0,0,22,34);a(P.gold,1,1,20,32);a(sh[4],2,2,18,30);a(sh[5],4,5,14,4);a(sh[5],7,13,8,8);a(sh[5],4,26,14,1);if(s.posters.includes(sh[0]))a('#fff1b8',17,2,3,3)}}});// posters on the walls
-  for(const id of PERSON_IDS){const p=spot(id);if(p?.sc===STAGE)items.push({y:p.y,d:()=>HP.drawCharacter(g,look(id),p.x,p.y,'front',false,'happy',tick)})}
+  for(const id of PERSON_IDS){const p=spot(id);if(p?.sc!==STAGE)continue;if(id==='felix'&&showNow()&&show()[0]==='snow')items.push({y:p.y,d:()=>snowmanFelix(g,P,p.x,p.y,tick)});else items.push({y:p.y,d:()=>HP.drawCharacter(g,look(id),p.x,p.y,'front',false,'happy',tick)})}
+  items.push(...cast(g,P,tick),...audience(g,P,tick));
   for(const [a0,b0,y] of SEATS)items.push({y:y+6,d:()=>seatRow(g,P,a0,b0,y)});
   items.push({y:528,d:()=>{const a=A(g,104,458);a(P.out,0,4,40,20);a('#6e4a30',1,5,38,19);a('#8a6040',1,5,38,2);for(const bx of [4,34])a('#3b2a1c',bx,5,2,19);a(P.gold,18,12,4,4);a(P.out,0,0,40,5);a('#5a3a26',1,1,38,3);
    a('#d8453f',4,-2,8,3);a('#f6e08a',14,-4,5,5);a(P.out,15,-3,3,1);a('#7a4a8a',24,-2,12,3);a(P.out,26,-9,8,7);a('#2a2a30',27,-8,6,5);a(P.out,25,-3,10,1);a('#f4f1ea',6,-6,2,4)}});// the costume trunk, spilling over with a top hat and a feather boa
@@ -661,6 +745,7 @@ function setup(api,kit){
   items.push({y:500,d:()=>{const a=A(g,676,420);a(P.out,0,10,64,17);a('#5a3a26',1,11,62,16);a('#8a5e3a',1,11,62,2);a(P.out,-2,8,68,3);a('#a87a52',-1,9,66,1);
    a(P.out,40,0,16,9);a('#3b3b44',41,1,14,8);a('#e9b84f',42,2,12,2);for(let k=0;k<3;k++){a(P.out,6+k*9,1,7,8);a(SPINES[k+2],7+k*9,2,5,7)}}});// the counter
   if(nadia)items.push({y:468,d:()=>HP.drawCharacter(g,look('nadia'),770,468,'front',false,'happy',tick)});
+  items.push(...booksCrowd(g,P,tick));
   items.push({y:620,d:()=>{const a=A(g,376,560);a(P.out,0,6,70,15);a('#6e4a30',1,7,68,14);a('#8a6040',1,7,68,2);a(P.out,4,20,4,2);a(P.out,62,20,4,2);
    for(let st=0;st<5;st++){const n=2+((st*3+day())%3);for(let k=0;k<n;k++){const own=s.books.includes(BOOKS_LIST[(st*2+k)%BOOKS_LIST.length][0]);a(P.out,4+st*13,4-k*3,11,3);a(BOOKS_LIST[(st*2+k)%BOOKS_LIST.length][2],5+st*13,4-k*3,9,2);if(own)a('#fff1b8',12+st*13,4-k*3,1,1)}}}});
   items.push({y:724,d:()=>{const a=A(g,104,630);a(P.out,4,6,44,26);a('#3f7a5a',5,7,42,24);a('#5f9a74',5,7,42,3);a(P.out,0,12,10,20);a('#3f7a5a',1,13,8,18);a(P.out,42,12,10,20);a('#3f7a5a',43,13,8,18);a(P.out,10,20,32,8);a('#5f9a74',11,21,30,6);
@@ -685,7 +770,7 @@ function setup(api,kit){
  const unlocked=()=>M().told||T().visits>=AFTER;
  function tick(){const s=M();if(!s.told&&T().visits>=AFTER&&T().st==='open'){s.told=true;api.save();
   api.notify('🗺️ Skye has mapped the way to Meridian, a big city on a river! Meridian is on the departures board at the Skyport now.')}}
- return {has,S,walkable,bounds,hit,approach,act,enter,drawGround,drawLayer,lamps,navSig,handle,spot,fest,weather,albumHtml,keepsakes,todayLine,unlocked,tick,CITY,M}}
+ return {has,S,walkable,bounds,hit,approach,act,enter,drawGround,drawLayer,lamps,navSig,handle,spot,fest,weather,albumHtml,keepsakes,todayLine,unlocked,tick,CITY,M,schedule:id=>SCHED.find(r=>r[1]===id)?.[3]||''}}
 // ---------------------------------------------------------------- keepsakes in the cottage
 function drawKeepsake(g,kind,x,y){const HP=root.HearthPixel,P=HP?.P;if(!P||typeof kind!=='string'||!kind.startsWith('sp-mr-'))return false;
  const a=(c,ax,ay,w,h)=>{if(w<=0||h<=0)return;g.fillStyle=c;g.fillRect(x+ax*3,y+ay*3,w*3,h*3)};
