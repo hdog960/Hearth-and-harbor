@@ -655,7 +655,7 @@ function setup(api,kit){
    if(s===0){a('#5f9a4a',x,8-h,1,h);a('#9fd27a',x-1,7-h,3,1)}
    else if(s===1){a('#3f7a3a',x,8-h,2,h);a(P.out,x-1,6-h,4,3);a(k?'#f0c23a':'#d8453f',x,7-h,2,1);if(k===0&&x%10===3){a(P.out,x+1,4-h,3,3);a('#d8453f',x+2,5-h,1,1)}}// sunflowers in one bed, tomatoes in the other
    else{a('#6a7a3a',x,8-h,1,h);if(x%10===3){a(P.out,x-2,4,6,5);a('#e8742a',x-1,5,4,3);a('#5f8a3a',x,3,1,2)}}}// pumpkins
-  if(k===0){a(P.out,49,-4,2,14);a(P.out,38,-15,24,12);a(TRIM,39,-14,22,10);g.fillStyle='#3f5a4a';g.font='bold 8px monospace';g.textAlign='center';g.fillText('LARKSPUR',bx-60+50*3,by-60-9*3);g.fillText('GARDEN',bx-60+50*3,by-60-5*3);g.textAlign='left'}}
+  if(k===0){a(P.out,49,-4,2,14);a(P.out,35,-15,30,12);a(TRIM,36,-14,28,10);a('#6aa04a',36,-14,28,1);g.fillStyle='#3f5a4a';g.font='bold 10px monospace';g.textAlign='center';g.fillText('GARDEN',bx-60+50*3,by-60-6*3);g.textAlign='left'}}
  function lampPost(g,P,x,y){const a=A(g,x-9,y-102);a(P.out,2,8,3,25);a(GN[2],3,9,1,23);a(P.out,0,32,7,3);a(GN[1],1,32,5,2);a(P.out,-1,6,9,3);a(GN[2],0,7,7,1);
   a(P.out,0,0,7,7);a(night()||raining()?'#fff1b8':'#e8eef0',1,1,5,5);a('#ffffff',2,2,1,2);a(P.out,1,-2,5,2);a(GN[2],2,-1,3,1);if(season()===3)a('#f4f6fb',1,-2,5,1);
   if(fest()?.id==='block'||fest()?.id==='parade'){a(P.out,4,12,6,8);a(fest().id==='block'?'#f4a7c0':'#f6e08a',5,13,4,6)}}// a little banner
@@ -703,7 +703,7 @@ function setup(api,kit){
   a(P.out,15,13,10,8);a(P.c3,16,14,8,6);a(c[2],18,15,4,4)}
  function cartArt(g,P,tick){const a=A(g,CART.x-45,CART.y-90),open=minute()>=480&&minute()<1200;
   a(P.out,2,16,2,14);a(P.out,26,16,2,14);for(let i=0;i<8;i++){a(P.out,-1+i*4,10,5,7);a(i%2?'#fbf2df':'#c0392b',i*4,11,3,5)}a(P.out,0,10,30,1);
-  a(P.out,0,24,30,10);a('#c0392b',1,25,28,8);a('#e8574a',1,25,28,2);g.fillStyle='#f6e8cc';g.font='bold 9px monospace';g.textAlign='center';g.fillText('PRETZELS',CART.x,CART.y-90+31*3);g.textAlign='left';
+  a(P.out,-3,24,36,10);a('#c0392b',-2,25,34,8);a('#e8574a',-2,25,34,2);g.fillStyle='#f6e8cc';g.font='bold 9px monospace';g.textAlign='center';g.fillText('PRETZELS',CART.x,CART.y-90+31*3);g.textAlign='left';
   if(open)for(let k=0;k<3;k++){a(P.out,4+k*8,18,7,6);a('#b8783a',5+k*8,19,5,4);a('#f4f1ea',6+k*8,20,1,1);a('#f4f1ea',8+k*8,21,1,1)}else{a(P.out,1,18,28,6);a('#8a8a7a',2,19,26,4)}
   a(P.out,3,32,7,7);a(ST[2],4,33,5,5);a(P.out,21,32,7,7);a(ST[2],22,33,5,5);a(P.out,29,26,6,2)}
  function mapleArt(g,P,tick){const a=A(g,MAPLE.x-30,MAPLE.y-120),s=season(),leaf=[['#9fd27a','#c8e8a0'],['#4f9a4a','#7cc06a'],['#d8452f','#f0a03a'],null][s];
