@@ -20,6 +20,23 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v6.4: Bramblefield
+
+- **A fourth city, farm country.** After three visits to Coralita, Bramblefield lights up on the departures board. Skye sets the Skylark down in a meadow of wildflowers beside Main Street: the Feed & Seed, the Sweet Clover Bakery, the Grange Hall and the Red Barn, with a gazebo on the green, sheep, beehives, apple trees and wheat to the sky.
+- **Seven residents, and nobody else.** Every person in town is someone you can befriend, give gifts to, hear three stories from and ask to move to Maplewood, and each one has something to do with you:
+  - **Ada Bellweather**, the dairy farmer. Milk Clover with her in the barn, and churn butter.
+  - **Toby Finch**, the wheat farmer. Ride Rosie the tractor out to the wheat field and spot the critters in the rows.
+  - **Marigold Oyelaran**, the baker. Bake a pie with her, fruit and crust, and try every bread.
+  - **Silas Kettering**, the beekeeper. Visit the hives and taste every honey.
+  - **Rosa Delgado**, the vet. Feed the lambs with her at the pen.
+  - **Gus Abernathy**, who keeps the Feed & Seed. Play checkers with him, and collect his seed packets in a tin.
+  - **Clem Halloway**, the fiddler and Grange keeper. Ask for a reel, and dance at the hoedown on the green at night.
+- **Places to go:** the Feed & Seed, the bakery, the Grange (supper together at 7, a quilt to stitch a day at a time), the Red Barn with Clover, Buttercup and the kittens, the hayloft up the ladder, and the wheat field.
+- **Four festivals:** May Day with a maypole in the meadow, the County Fair with a Ferris wheel, a pie stall, a honey stall and a hayride, the Harvest Moon, and the Sleigh Bell Social.
+- **Keepsakes:** twelve pressed flowers, a ribbon, a rosette, a pumpkin lantern, a sleigh bell and the finished quilt, all placeable at home.
+- **The town grows** the more you visit: a tire swing on the oak, a barn quilt, lanterns down Main Street and a MAPLEWOOD arm on the signpost.
+- **Tester saves:** Bramblefield just opened, the County Fair, and a Bramblefield friend.
+
 ## What's new in v6.3.2: Coralita, fixed seven ways
 
 - **Festival stalls.** On festival days Kai runs a REEF TRIPS stall on the sand, Lulu wheels her pink cart down to the beach, Maud sets up her telescope as a lookout, and Oscar judges with a clipboard and a rosette. The shops behind them close for the day and say where everybody went.

@@ -225,6 +225,28 @@ const fail=[];const check=(ok,msg)=>{console.log((ok?'  ✓ ':'  ✗ ')+msg);if(
  check(deep.reef==='city-coralita-reef'&&deep.top==='city-coralita-lamproom'&&deep.back==='city-coralita'&&errors.length===0&&sceneErrors.length===0,'snorkelling takes Poppy down to the reef, and the lamp climb up to the lamp room ('+JSON.stringify(deep)+')');
  const cwant={dive:'city-coralita-dive',cone:'city-coralita-cone',lamp:'city-coralita-lighthouse',inn:'city-coralita-inn'};
  check(cc.every(c=>!c.bad.length)&&cc.filter(c=>cwant[c.label]).every(c=>c.inside===cwant[c.label]&&c.out==='city-coralita')&&errors.length===0&&sceneErrors.length===0&&cc.reduce((n,c)=>n+c.taps,0)>=15,'Poppy can walk Coralita, the dive shop, the Conch & Cone, the lighthouse and the inn, and tap everything without an error ('+JSON.stringify(cc)+(errors.length||sceneErrors.length?' '+[...errors,...sceneErrors].slice(0,3).join(' | '):'')+')');
+ // v6.4: Bramblefield opens after three Coralita visits; fly there, walk Main Street, the Feed & Seed, the bakery, the Grange and the barn, ride with Toby, and tap everything.
+ const bf=await page.evaluate(async()=>{const D=HearthDebug,wait=ms=>new Promise(r=>setTimeout(r,ms));document.getElementById('closeModal')?.click();const sk=D.state.skyport;sk.cor=sk.cor||{};sk.cor.visits=Math.max(3,sk.cor.visits||0);D.skyport.tick();await wait(60);
+  document.getElementById('closeModal')?.click();D.goScene('shop-skyport');await wait(200);D.state.minute=600;D.handleAction('sp-fly','bramblefield');await wait(60);D.handleAction('sp-land','bramblefield');await wait(300);
+  return {scene:D.scene,stamp:sk.stamps.includes('bramblefield')}});
+ check(bf.scene==='city-bramblefield'&&bf.stamp,'after three Coralita visits a flight to Bramblefield lands in the meadow with a passport stamp ('+JSON.stringify(bf)+')');
+ for(const [x,y] of [[300,1000],[700,700],[1100,760],[900,960]]){await page.evaluate(([x,y])=>{HearthDebug.player.x=x;HearthDebug.player.y=y;HearthDebug.player.target=null},[x,y]);await settle(300)}
+ const bc=[];
+ const bList=['sp-dep','sp-album','sp-talk|ada','sp-talk|toby','sp-talk|marigold','sp-talk|silas','sp-talk|rosa','sp-talk|gus','sp-talk|clem','sp-bf-hives','sp-bf-lambs','sp-bf-reel','sp-bf-dance','sp-bf-booth','sp-fly-home'];
+ // an ordinary day, not a festival: on festival days the shops close and their owners run stalls on the green
+ await page.evaluate(()=>{const s=HearthDebug.state,d=s.day;s.day=d+((4-((d-1)%7))%7+7)%7});
+ for(const m of [450,700,1250]){await page.evaluate(m=>{HearthDebug.state.minute=m},m);await settle(300);bc.push(await skyCrawl('Bramblefield at '+m,bList))}
+ for(const [id,m,list] of [['store',600,['sp-bf-store','sp-bf-seed','sp-bf-candy','sp-talk|gus']],['bakery',800,['sp-bf-bakery','sp-bf-bread','sp-bf-pie','sp-talk|marigold']],['grange',1000,['sp-bf-board','sp-bf-roll','sp-bf-sign','sp-bf-supper']],['barn',600,['sp-bf-milk','sp-bf-churn','sp-talk|ada']]]){
+  const inside=await page.evaluate(async([id,m])=>{const D=HearthDebug,wait=ms=>new Promise(r=>setTimeout(r,ms));document.getElementById('closeModal')?.click();D.goScene('city-bramblefield');await wait(150);D.state.minute=m;D.handleAction('sp-bf-room',id);await wait(300);return D.scene},[id,m]);
+  await settle(400);const c=await skyCrawl('inside '+id,list);
+  const out=await page.evaluate(async()=>{const D=HearthDebug,wait=ms=>new Promise(r=>setTimeout(r,ms));document.getElementById('closeModal')?.click();D.goScene('city-bramblefield');await wait(200);return D.scene});
+  bc.push({label:id,inside,out,taps:c.taps,bad:c.bad})}
+ const ride=await page.evaluate(async()=>{const D=HearthDebug,wait=ms=>new Promise(r=>setTimeout(r,ms)),out={};document.getElementById('closeModal')?.click();const b=D.state.skyport?.bf;if(b)b.rideDay=0;
+  D.goScene('city-bramblefield');await wait(150);D.state.minute=600;D.handleAction('sp-bf-ride');await wait(400);out.field=D.scene;
+  document.getElementById('closeModal')?.click();D.goScene('city-bramblefield');await wait(200);out.back=D.scene;return out});
+ check(ride.back==='city-bramblefield'&&errors.length===0&&sceneErrors.length===0,'a tractor ride with Toby goes out to the wheat and back ('+JSON.stringify(ride)+')');
+ const bwant={store:'city-bramblefield-store',bakery:'city-bramblefield-bakery',grange:'city-bramblefield-grange',barn:'city-bramblefield-barn'};
+ check(bc.every(c=>!c.bad.length)&&bc.filter(c=>bwant[c.label]).every(c=>c.inside===bwant[c.label]&&c.out==='city-bramblefield')&&errors.length===0&&sceneErrors.length===0&&bc.reduce((n,c)=>n+c.taps,0)>=15,'Poppy can walk Bramblefield, the Feed & Seed, the Sweet Clover, the Grange and the Red Barn, and tap everything without an error ('+JSON.stringify(bc)+(errors.length||sceneErrors.length?' '+[...errors,...sceneErrors].slice(0,3).join(' | '):'')+')');
  const mv=await page.evaluate(async()=>{const D=HearthDebug,wait=ms=>new Promise(r=>setTimeout(r,ms));D.state.minute=600;D.handleAction('sp-invite-yes','marisol');await wait(60);D.handleAction('sp-go-home','');await wait(200);D.goScene('town');await wait(300);
   const lo=D.objects.find(o=>o.type==='lot'&&!o.shore),lot=lo&&window.HearthTown.LOTS.find(l=>l.id===lo.id);if(!lot)return {lot:false};D.handleAction('sp-lot-yes',lot.id);await wait(200);const m=D.state.skyport.movers[0];D.state.day=m.due;D.skyport.tick();await wait(300);
   const home=D.objects.find(o=>o.type==='cityhome');return {lot:lot.id,st:m.st,home:!!home&&home.built,tap:!!home&&D.townObjectAt(home.x,home.y-60)?.type==='cityhome',walk:!!home&&D.findPath({x:D.player.x,y:D.player.y},D.approachObject(home),'town').length>0}});

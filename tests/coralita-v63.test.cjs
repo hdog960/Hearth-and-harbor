@@ -23,10 +23,10 @@ function city(over={}){
 const plainDay=(w,season,kind)=>{w.s.season=season;for(let d=1;d<300;d++){w.s.day=d;if(!w.c.fest()&&w.c.weather()===kind)return d}throw new Error('no '+kind+' day')};
 
 test('v6.3 is wired in: the island loads before the Skyport, the cache is new, and keepsakes say where they came from',()=>{
- assert.match(html,/<script defer src="meridian-v60\.js\?v=6\.3\.\d+"><\/script><script defer src="coralita-v63\.js\?v=6\.3\.\d+"><\/script><script defer src="skyport-v59\.js\?v=6\.3\.\d+"><\/script>/);
- assert.match(sw,/const CACHE='hearth-harbor-v63[0-9]-coralita[a-z-]*'/);assert.ok(sw.includes("'./coralita-v63.js'"));assert.ok(sw.includes("V622_CACHE='hearth-harbor-v622-meridian-one-man-show'"));
+ assert.match(html,/<script defer src="meridian-v60\.js\?v=6\.3\.\d+"><\/script><script defer src="coralita-v63\.js\?v=6\.3\.\d+"><\/script>(?:<script defer src="bramblefield-v64\.js\?v=6\.4\.\d+"><\/script>)?<script defer src="skyport-v59\.js\?v=6\.[34]\.\d+"><\/script>/);
+ assert.match(sw,/const CACHE='hearth-harbor-v6(?:3[0-9]-coralita|4[0-9]-bramblefield)[a-z-]*'/);assert.ok(sw.includes("'./coralita-v63.js'"));assert.ok(sw.includes("V622_CACHE='hearth-harbor-v622-meridian-one-man-show'"));
  assert.ok(game.includes("startsWith('sp-co-')?'Coralita'"),'a Coralita keepsake says it came from Coralita');assert.ok(game.includes("'🏝️'"));
- const w=city();assert.equal(w.H.CORALITA,w.CO);assert.deepEqual(w.H.CITY_MODS.map(m=>m.ID),['meridian','coralita']);
+ const w=city();assert.equal(w.H.CORALITA,w.CO);assert.deepEqual(w.H.CITY_MODS.map(m=>m.ID),['meridian','coralita','bramblefield'].slice(0,w.H.CITY_MODS.length));
  for(const id of IDS)assert.equal(w.H.PEOPLE[id].city,'coralita');
 });
 

@@ -24,9 +24,9 @@ const hearts=(w,id)=>w.k.state().hearts?.[id]||0;
 
 test('v6.2 is wired in: versions, cache and the footer',()=>{
  const html=read('index.html'),sw=read('sw.js'),game=read('game.js');
- for(const f of ['meridian-v60','skyport-v59','game'])assert.match(html,new RegExp(f+'\\.js\\?v=6\\.[23]\\.\\d+"'),f);
- assert.match(sw,/const CACHE='hearth-harbor-v6(?:2[0-9]-meridian|3[0-9]-coralita)[a-z-]*'/);assert.ok(sw.includes("V610_CACHE='hearth-harbor-v610-meridian-crowds'"));
- assert.ok(/v6\.[23] · made with care/.test(game));
+ for(const f of ['meridian-v60','skyport-v59','game'])assert.match(html,new RegExp(f+'\\.js\\?v=6\\.[234]\\.\\d+"'),f);
+ assert.match(sw,/const CACHE='hearth-harbor-v6(?:2[0-9]-meridian|3[0-9]-coralita|4[0-9]-bramblefield)[a-z-]*'/);assert.ok(sw.includes("V610_CACHE='hearth-harbor-v610-meridian-crowds'"));
+ assert.ok(/v6\.[234] · made with care/.test(game));
 });
 
 test('four new residents with the same depth as everyone else, all living at the Larkspur',()=>{

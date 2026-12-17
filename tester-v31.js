@@ -46,6 +46,10 @@ function corOpen(){const s=merFest();Object.assign(s,{day:130,season:1,minute:60
 function corFest(){const s=corOpen();Object.assign(s,{day:121,season:1,minute:660});Object.assign(s.skyport,{stamps:['sunspire','meridian','coralita'],flights:24,lastCity:'coralita',cor:{visits:10,visitDay:120,grown:3,told:true,reef:['turtle','clown','puffer'],shells:['scallop','cowrie','starfish'],scoops:['coconut','ube'],shaves:['mango-snow','coco-mochi'],castles:['tower'],keeps:['kite']}});
  Object.assign(s.skyport.hearts,{maud:40,kai:50,lulu:45,oscar:30,pearl:35,remy:25,june:40});Object.assign(s.skyport.chapters,{kai:1,lulu:1,maud:1});return s}
 function corFriend(){const s=corFest();Object.assign(s,{day:126,minute:600});s.skyport.hearts.kai=82;s.skyport.chapters.kai=3;return s}
+function bfOpen(){const s=corFest();Object.assign(s,{day:130,season:1,minute:600});s.skyport.cor.visits=3;s.skyport.lastCity='coralita';return s}
+function bfFest(){const s=bfOpen();Object.assign(s,{day:121,season:1,minute:660});Object.assign(s.skyport,{stamps:['sunspire','meridian','coralita','bramblefield'],flights:34,lastCity:'bramblefield',bf:{visits:10,visitDay:120,grown:3,told:true,breads:['sourdough','cinnamon'],pies:['apple-lattice','cherry-stars'],seeds:['sunflower','zinnia'],jars:['clover','wildflower'],flowers:['poppy','cornflower','daisy','buttercup'],critters:['hare','ladybird'],sights:['balloon','owl'],quilt:4,keeps:['maypole']}});
+ Object.assign(s.skyport.hearts,{ada:40,toby:50,marigold:45,silas:30,rosa:35,gus:40,clem:25});Object.assign(s.skyport.chapters,{toby:1,marigold:1,ada:1});return s}
+function bfFriend(){const s=bfFest();Object.assign(s,{day:126,minute:600});s.skyport.hearts.marigold=82;s.skyport.chapters.marigold=3;return s}
 const PRESETS=[
  {id:'fresh',icon:'🌱',title:'Brand-new game',note:'Day 1, as a new player sees it.',build:()=>({})},
  {id:'settled',icon:'🏡',title:'Settled in',note:'Day 12, summer, 1,800 coins, friendly with every neighbor.',build:settled},
@@ -60,7 +64,10 @@ const PRESETS=[
  {id:'merfriend',icon:'☕',title:'A Meridian friend',note:'Iris from the corner café is a close friend, ready to be asked to move.',build:merFriend},
  {id:'coropen',icon:'🏝️',title:'Coralita just opened',note:'Three Meridian visits done, so the island is on the departures board. Summer morning.',build:corOpen},
  {id:'corfest',icon:'🏰',title:'Sandcastle Day in Coralita',note:'A summer festival day after ten island visits, with shells, a reef log and a shave ice or two.',build:corFest},
- {id:'corfriend',icon:'🤿',title:'A Coralita friend',note:'Kai from the dive shop is a close friend, ready to be asked to move.',build:corFriend}
+ {id:'corfriend',icon:'🤿',title:'A Coralita friend',note:'Kai from the dive shop is a close friend, ready to be asked to move.',build:corFriend},
+ {id:'bfopen',icon:'🌾',title:'Bramblefield just opened',note:'Three Coralita visits done, so the farm town is on the departures board. Summer morning.',build:bfOpen},
+ {id:'bffest',icon:'🎡',title:'The County Fair in Bramblefield',note:'A summer fair day after ten farm visits, with pressed flowers, honey, pies and a quilt nearly finished.',build:bfFest},
+ {id:'bffriend',icon:'🥧',title:'A Bramblefield friend',note:'Marigold from the bakery is a close friend, ready to be asked to move.',build:bfFriend}
 ];
 function hasBackup(){try{return localStorage.getItem(BACKUP)!==null}catch(e){return false}}
 function current(){try{return localStorage.getItem(FLAG)||''}catch(e){return ''}}
@@ -80,5 +87,5 @@ function panel(esc=s=>s){
   PRESETS.map(p=>'<button class="hub-card" data-act="tester-load" data-id="'+p.id+'"><span class="hub-icon">'+p.icon+'</span><span><b>'+esc(p.title)+(on===p.id?' · loaded':'')+'</b><small>'+esc(p.note)+'</small></span></button>').join('')+
   (hasBackup()?'<button class="btn" data-act="tester-restore">↩ Return to my own save</button>':'')+'</section>';
 }
-root.HearthTester={PRESETS,load,restore,hasBackup,current,panel,teenReady,pipAtHome,settled,skyLanded,skyOpen,skyFriend,sunFest,merOpen,merFest,merFriend,corOpen,corFest,corFriend};
+root.HearthTester={PRESETS,load,restore,hasBackup,current,panel,teenReady,pipAtHome,settled,skyLanded,skyOpen,skyFriend,sunFest,merOpen,merFest,merFriend,corOpen,corFest,corFriend,bfOpen,bfFest,bfFriend};
 })(window);
