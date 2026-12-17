@@ -1,6 +1,6 @@
 /* Hearth & Harbor v6.2 — neighbours at the Larkspur: four new Meridian residents with full friendships, an apartment
  * building with a lobby to visit, and no more faceless crowd. Every person you see in Meridian is someone you can talk to
- * (or a named helper like Mabel at the box office, Danny at the café or the Starlight's costumed cast on stage). */
+ * (or a named helper like Mabel at the box office, Danny at the café). */
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
@@ -42,7 +42,7 @@ test('four new residents with the same depth as everyone else, all living at the
 test('nobody faceless: every person drawn in Meridian is a resident or a named helper',()=>{
  const w=city(),P=w.root.HearthMeridian.PEOPLE,ok=new Set([...Object.values(P).flatMap(p=>[p.name,p.name.split(' ')[0]]),'Gus','Mabel','Danny','Skye','Skye Marlow','Felix the snowman']);
  for(let d=1;d<80;d+=3)for(let m=360;m<1440;m+=45)for(const sc of ALL){w.s.day=d;w.s.season=d%4;w.s.minute=m;
-  for(const f of w.frame(sc))assert.ok(ok.has(f.name)||f.name.startsWith('Starlight cast'),`${sc} day ${d} ${m}: ${f.name}`)}
+  for(const f of w.frame(sc))assert.ok(ok.has(f.name),`${sc} day ${d} ${m}: ${f.name}`)}
  const src=read('meridian-v60.js');for(const gone of ['function cityCrowd','function cafeCrowd','function booksCrowd','function folk('])assert.ok(!src.includes(gone),gone+' is gone');
 });
 

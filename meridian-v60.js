@@ -115,7 +115,7 @@ const SHOWS=[['ferry','🌙','The Last Ferry Home','a musical about two stranger
  ['umbrella','☂️','Umbrellas Up!','a tap-dancing show where it rains on stage, real rain, and the front row gets damp','#3f8ab0','#f6e08a'],
  ['snow','❄️','The Snow Queen of Juniper Street','a winter fairy tale. Felix plays a very grumpy snowman','#9fc4dc','#f4f6fb'],
  ['pirates','⚓','The Pirates of Pier Nine','a swashbuckler about pirates who are mostly scared of seagulls','#2e6c5a','#e8b84f'],
- ['starlight','⭐','Starlight','the theatre’s very first play. They put it on once a year, and the whole cast sings to the ceiling','#7a2633','#f7dd8e']];
+ ['starlight','⭐','Starlight','the theatre’s very first play. They put it on once a year, and Felix sings every part to the ceiling','#7a2633','#f7dd8e']];
 const SHOW_FEE=12,POSTER_FEE=20;
 // Second Chapter Books
 const BOOKS_LIST=[['atlas','The Atlas of Small Towns','#3f7f6a',18],['kettle','A Kettle for Two','#d8775a',15],['owl','The Night Owl Detective','#2f3f6a',16],['moon','Gardening by Moonlight','#7aa85a',18],
@@ -271,7 +271,7 @@ function setup(api,kit){
   for(const id of PERSON_IDS)if(here(id,STAGE))heartsUp(id,2);api.save();api.updateUI();api.closeModal();
   const bits={ferry:'The last song is so lovely that the man next to you blows his nose like a trumpet.',baker:'The robot’s loaf comes out perfect at the end, and the whole audience cheers for bread.',
    umbrella:'It really does rain on the stage. Somebody in the front row puts up an umbrella and gets a round of applause.',snow:'Felix’s grumpy snowman melts at the end and everybody boos, very affectionately.',
-   pirates:'A seagull puppet swoops over the audience and three grown adults scream.',starlight:'At the end the whole cast sings up to the painted stars on the ceiling, and so does the audience.'};
+   pirates:'A seagull puppet swoops over the audience and three grown adults scream.',starlight:'At the end Felix sings up to the painted stars on the ceiling, and so does the audience.'};
   api.notify(`🎭 ${sh[2]}: ${bits[sh[0]]}${fresh?` You keep the playbill (${s.shows.length}/${SHOWS.length}), and the poster is yours to buy on the wall.`:''}`)}
  function rehearse(){const s=M();if(s.rehDay===day()||!here('felix',STAGE)||minute()>=1020)return;s.rehDay=day();heartsUp('felix',2);api.changeNeed('fun',10);api.changeNeed('energy',-8);api.save();api.closeModal();
   api.notify(['📋 You hold the script while Felix whispers everybody’s lines from the wings. He doesn’t need the script once.','📋 You push a painted cardboard ferry across the stage on wheels. It squeaks. Felix decides the squeak is now part of the show.',
@@ -341,7 +341,7 @@ function setup(api,kit){
  function signpost(){api.notify('🪧 A green city signpost: PIER 9 ↓ · JUNIPER SQUARE ↑ · MERIDIAN TOWER ↑ · GRAND TERMINAL → (4 stops). Somebody has added a little hand-painted arrow: MAPLEWOOD ←, a long way.')}
  // ---------------------------------------------------------------- the residents' own buttons
  function showTalk(){const f=spot('felix');if(away('felix'))return;api.closeModal();
-  if(f?.sc===STAGE)return box();api.notify(`🎭 “Tonight it’s ${show()[2]}!” says Felix. “${show()[3][0].toUpperCase()+show()[3].slice(1)}. Curtain up at seven. I will be in the wings, panicking.”`)}
+  if(f?.sc===STAGE)return box();api.notify(`🎭 “Tonight it’s ${show()[2]}!” says Felix. “${show()[3][0].toUpperCase()+show()[3].slice(1)}. Curtain up at seven. I’m playing every part myself, so wish me luck.”`)}
  function booksTalk(){if(away('nadia'))return;api.closeModal();if(roomOpen(BOOKS)&&spot('nadia')?.sc===BOOKS)return bookTable();api.notify('📚 “Come by the shop,” says Nadia. “I’ve put a book aside for you. Don’t ask which. You’ll know it when you see it.”')}
  function latteTalk(){api.closeModal();if(spot('iris')?.sc===CAFE)return latte();api.notify('☕ “Come and see me at the counter,” says Iris. “Bring your steadiest hand.”')}
  // ---------------------------------------------------------------- the Travel Album, Meridian's pages
@@ -759,26 +759,17 @@ function setup(api,kit){
     R(P.out,(bus?6:4),(bus?14:10),7,5);R('#3b3b44',(bus?7:5),(bus?15:11),5,3);R(P.out,(bus?32:20),(bus?14:10),7,5);R('#3b3b44',(bus?33:21),(bus?15:11),5,3);
     R(dark?'#fff1b8':'#f6e08a',w-2,(bus?10:7),2,2);R('#d8453f',0,(bus?10:7),1,2)}})}
   return out}
- // the cast, in costume for the show. At rehearsal Felix runs the lines on his own
- const CAST={ferry:[{skin:'#e0b090',hair:'#2a1d18',outfit:'#2f3f6a',kind:'sweater',style:2},{skin:'#f0c8a4',hair:'#c8643a',outfit:'#f0c26e',kind:'dress',style:1}],
-  baker:[{skin:'#c8ccd4',hair:'#8a8a90',outfit:'#b8b8c0',kind:'overalls',style:0},{skin:'#d8a888',hair:'#54382d',outfit:'#f4ead6',kind:'apron',style:4}],
-  umbrella:[{skin:'#f0c8a4',hair:'#e0b050',outfit:'#f6e08a',kind:'dress',style:3},{skin:'#a8704a',hair:'#1b1416',outfit:'#f6e08a',kind:'overalls',style:1},{skin:'#e0b090',hair:'#8a5a30',outfit:'#f6e08a',kind:'dress',style:0}],
-  snow:[{skin:'#f6e6e0',hair:'#f4f6fb',outfit:'#bcd8ea',kind:'dress',style:2},{skin:'#c8906a',hair:'#2a1d18',outfit:'#7a4a8a',kind:'sweater',style:3}],
-  pirates:[{skin:'#e0b090',hair:'#1b1416',outfit:'#c0392b',kind:'overalls',style:2},{skin:'#8a5636',hair:'#2a1d18',outfit:'#2e6c5a',kind:'sweater',style:4}],
-  starlight:[{skin:'#f0c8a4',hair:'#8a5a30',outfit:'#e9b84f',kind:'dress',style:1},{skin:'#a8704a',hair:'#1b1416',outfit:'#7a2633',kind:'sweater',style:2},{skin:'#e0b090',hair:'#e8e2dc',outfit:'#f7dd8e',kind:'dress',style:4}]};
- const felixSpot=()=>{const m=minute();return showNow()&&show()[0]!=='snow'?{x:282,y:420}:{x:480,y:420}};// in the wings for the show, unless he is the snowman
- function cast(g,P,tick){const HP=HP0(),out=[],m=minute(),sh=show();if(!here('felix',STAGE))return out;
-  if(!showNow())return out;
-  const c=CAST[sh[0]]||[],xs=c.length===3?[396,480,564]:sh[0]==='snow'?[396,580]:[420,540],dance=sh[0]==='umbrella'||sh[0]==='starlight';
-  c.forEach((o,k)=>{const x=xs[k],y=k===1&&c.length===3?404:414;out.push({y,d:()=>{HP.drawCharacter(g,{name:'Starlight cast '+sh[0]+k,...o},x,y,'front',dance,'happy',tick);props(g,P,sh[0],x,y,k,tick)}})});
+ // no cast: Felix plays every part himself, centre stage, in the show's costume
+ const felixSpot=()=>({x:480,y:420});
+ function stageFx(g,P,tick){const out=[],sh=show();if(!here('felix',STAGE)||!showNow())return out;
   if(sh[0]==='umbrella')for(let i=0;i<40;i++){const x=190+((i*71)%580),y=70+((i*53+tick*300)%350);RR(g,'rgba(200,220,240,.6)',Math.round(x/3)*3,Math.round(y/3)*3,3,12)}// real rain, on stage
   if(sh[0]==='pirates'){const t=tick*1.5,gx=480+Math.cos(t)*140,gy=150+Math.sin(t*2)*20,f=Math.floor(tick*6)%2,a=A(g,Math.round(gx/3)*3,Math.round(gy/3)*3);a(P.out,0,f?0:2,5,2);a(P.out,9,f?0:2,5,2);a(P.out,4,2,6,4);a('#f4f1ea',5,3,4,2);a('#e8a050',10,3,2,1)}// a seagull on a string
   return out}
  function props(g,P,id,x,y,k,tick){const a=A(g,Math.round(x/3)*3-24,y-120);
-  if(id==='umbrella'){const c=['#d8453f','#4a8fd0','#7aa85a'][k];a(P.out,2,3,15,2);a(P.out,0,5,19,2);a(c,3,4,13,1);a(c,1,5,17,1);a(P.out,4,1,11,3);a(c,5,2,9,2);a(P.out,9,0,1,1);a(P.out,9,7,1,6)}
+  if(id==='umbrella'){const c=['#d8453f','#4a8fd0','#7aa85a'][k];a(P.out,2,3,15,2);a(P.out,0,5,19,2);a(c,3,4,13,1);a(c,1,5,17,1);a(P.out,4,1,11,3);a(c,5,2,9,2);a(P.out,9,0,1,1)}
   else if(id==='pirates'){a(P.out,1,3,15,3);a('#2a2a30',2,4,13,1);a(P.out,4,0,9,4);a('#2a2a30',5,1,7,2);a('#f4f1ea',8,1,1,1)}// tricorn hats
   else if(id==='baker'&&k===1){a(P.out,4,-1,9,6);a('#ffffff',5,0,7,4);a(P.out,5,4,7,2);a('#f4f1ea',6,4,5,1)}// a baker's hat
-  else if(id==='baker'&&k===0){a(P.out,8,-2,1,4);a(Math.floor(tick*3)%2?'#e8574a':'#7a2a2a',7,-3,3,2)}// the robot's blinking aerial
+  else if(id==='baker'&&k===0){a(P.out,8,-2,1,7);a(Math.floor(tick*3)%2?'#e8574a':'#7a2a2a',7,-3,3,2)}// the robot's blinking aerial
   else if(id==='snow'&&k===0){for(let i=0;i<5;i++){a(P.out,3+i*3,1-(i%2)*2,3,4);a('#bcd8ea',4+i*3,2-(i%2)*2,1,2)}}// an ice crown
   else if(id==='ferry'&&k===0){a(P.out,3,2,12,3);a('#2f3f6a',4,3,10,1);a(P.out,5,0,8,3);a('#f4f1ea',6,1,6,1)}// a captain's cap
   else if(id==='starlight'){if(Math.sin(tick*3+k)>0){a('#fff1b8',18,-4,2,2);a('#fff1b8',20,-7,1,1)}}}// a note, sung to the ceiling
@@ -886,8 +877,8 @@ function setup(api,kit){
  function seatRow(g,P,a0,b0,y){const a=A(g,a0,y-42),n=Math.floor((b0-a0)/30);for(let k=0;k<n;k++){a(P.out,k*10,2,10,12);a('#9a2633',1+k*10,3,8,7);a('#b83a48',1+k*10,3,8,2);a('#7a1f2a',1+k*10,10,8,3);a(P.out,k*10,13,10,1);a('#c89a3a',k*10,13,1,1)}}
  function stageLayer(g,P,tick,front,py){const items=[],HP=HP0(),s=M();
   items.push({y:300,d:()=>{for(const [px,py0] of [[72,80],[72,200],[828,80],[828,200]]){const i=(px>500?2:0)+(py0>100?1:0),sh=SHOWS[i+((i>1)?2:0)]||SHOWS[i];const a=A(g,px,py0);a(P.out,0,0,22,34);a(P.gold,1,1,20,32);a(sh[4],2,2,18,30);a(sh[5],4,5,14,4);a(sh[5],7,13,8,8);a(sh[5],4,26,14,1);if(s.posters.includes(sh[0]))a('#fff1b8',17,2,3,3)}}});// posters on the walls
-  for(const id of PERSON_IDS){const p=spot(id);if(p?.sc!==STAGE)continue;if(id==='felix'&&showNow()&&show()[0]==='snow')items.push({y:p.y,d:()=>snowmanFelix(g,P,p.x,p.y,tick)});else items.push({y:p.y,d:()=>drawWho(g,P,id,p,tick)})}
-  items.push(...cast(g,P,tick));
+  for(const id of PERSON_IDS){const p=spot(id);if(p?.sc!==STAGE)continue;if(id==='felix'&&showNow()&&show()[0]==='snow')items.push({y:p.y,d:()=>snowmanFelix(g,P,p.x,p.y,tick)});else items.push({y:p.y,d:()=>{drawWho(g,P,id,p,tick);if(id==='felix'&&showNow())props(g,P,show()[0],p.x,p.y+6,0,tick)}})}
+  items.push({y:0,d:()=>stageFx(g,P,tick)});
   for(const [a0,b0,y] of SEATS)items.push({y:y+6,d:()=>seatRow(g,P,a0,b0,y)});
   items.push({y:528,d:()=>{const a=A(g,104,458);a(P.out,0,4,40,20);a('#6e4a30',1,5,38,19);a('#8a6040',1,5,38,2);for(const bx of [4,34])a('#3b2a1c',bx,5,2,19);a(P.gold,18,12,4,4);a(P.out,0,0,40,5);a('#5a3a26',1,1,38,3);
    a('#d8453f',4,-2,8,3);a('#f6e08a',14,-4,5,5);a(P.out,15,-3,3,1);a('#7a4a8a',24,-2,12,3);a(P.out,26,-9,8,7);a('#2a2a30',27,-8,6,5);a(P.out,25,-3,10,1);a('#f4f1ea',6,-6,2,4)}});// the costume trunk, spilling over with a top hat and a feather boa

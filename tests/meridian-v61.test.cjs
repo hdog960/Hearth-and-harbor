@@ -27,14 +27,13 @@ test('v6.1 is wired in: versions, cache and the footer',()=>{
 });
 
 // v6.2 replaced the v6.1 crowd with real residents; tests/meridian-v62.test.cjs checks that nobody faceless is left
-test('Felix has a cast: a costumed cast for each show, and Felix in the wings unless he is the snowman',()=>{
- const w=city();const casts=new Set();
- w.s.minute=840;dayWhere(w,0,clear(w));const reh=w.frame(STAGE);assert.equal(reh.filter(d=>/^(Meridian|Starlight cast)/.test(d.name)).length,0,'Felix rehearses on his own');assert.equal(w.m.spot('felix').x,480);
- for(let i=0;i<6;i++){dayWhere(w,0,()=>clear(w)()&&(w.s.day+w.s.season)%6===i);w.s.minute=1200;const f=w.frame(STAGE),cast=f.filter(d=>d.name.startsWith('Starlight cast'));
-  assert.ok(cast.length>=2,'a cast for show '+i);for(const c of cast)casts.add(c.o.outfit);
-  const fx=w.m.spot('felix');if(i===3){assert.equal(fx.x,480,'Felix plays the snowman');assert.ok(f.some(d=>d.name==='Felix the snowman'&&d.o.outfit==='#f4f6fb'))}
-  else{assert.ok(fx.x<300,'Felix runs the show from the wings');assert.equal(w.k.hit(STAGE,fx.x,fx.y-30)?.id,'felix')}}
- assert.ok(casts.size>=8,'each show has its own costumes');
+test('no cast on stage: Felix plays every part himself, centre stage, in the show’s costume',()=>{
+ const w=city();const src=read('meridian-v60.js');assert.ok(!src.includes('Starlight cast')&&!/const CAST=/.test(src),'the costumed cast is gone');
+ w.s.minute=840;dayWhere(w,0,clear(w));assert.equal(w.m.spot('felix').x,480,'Felix rehearses centre stage');
+ for(let i=0;i<6;i++){dayWhere(w,0,()=>clear(w)()&&(w.s.day+w.s.season)%6===i);w.s.minute=1200;const f=w.frame(STAGE);
+  assert.equal(f.filter(d=>/cast/i.test(d.name||'')).length,0,'no cast for show '+i);
+  const fx=w.m.spot('felix');assert.equal(fx.x,480,'Felix is centre stage for show '+i);assert.equal(w.k.hit(STAGE,fx.x,fx.y-30)?.id,'felix');
+  if(i===3)assert.ok(f.some(d=>d.name==='Felix the snowman'&&d.o.outfit==='#f4f6fb'),'Felix plays the snowman')}
 });
 
 test('winter lawns: snow drifts and a snowman when it snows, frost on clear days',()=>{

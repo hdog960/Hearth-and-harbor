@@ -22,7 +22,7 @@ Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with
 
 ## What's new in v6.2: neighbours at the Larkspur
 
-- **No more faceless crowd.** Meridian is a city, so it should be full of people you know. The anonymous walkers, café customers, readers, theatre audience and skaters are gone. Every person you see is someone you can talk to, apart from a few named helpers (Mabel at the box office, Danny behind the café counter, Gus and the festival stall-keepers) and Felix's costumed cast on stage.
+- **No more faceless crowd.** Meridian is a city, so it should be full of people you know. The anonymous walkers, café customers, readers, theatre audience and skaters are gone. Every person you see is someone you can talk to, apart from a few named helpers (Mabel at the box office, Danny behind the café counter, Gus and the festival stall-keepers). Felix now plays every part in his shows himself, so there is no cast of strangers on stage either.
 - **The Larkspur.** A violet-brick apartment building with a water tower and fire escape stands at the east end of Juniper Square, with a community garden out front. Step inside the lobby: brass mailboxes, a cage lift that rides to the roof, a desk bell, a tenants' notice board, a dog bed and a chess table that never gets put away.
 - **Four new neighbours**, each with chats, gifts they love, three story chapters, a home to visit in Maplewood if they move, and something to do together:
   - **Walt Duffy**, the building super. Fishes off Pier 9 at dawn, fixes things on the steps, feeds the pigeons, tends the garden. Lend him a hand once a day.
@@ -35,7 +35,7 @@ Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with
 
 - **People everywhere.** Walkers fill the pavement (with umbrellas in the rain), taxis and a little red bus drive along the street, people stop by the newsstand and the fountain, and pigeons peck for pretzel crumbs. It's busiest in the day and quiet late at night, with extra people at festivals.
 - **Full rooms.** Customers sit at the Corner Cup's tables and wait at the counter in the busy hours, readers browse the shelves at Second Chapter Books, and the Starlight fills up for the 7pm show.
-- **A cast for Felix.** Two actors run lines with Felix at rehearsal, and each of the six shows has its own costumed cast: tap dancers under umbrellas in real stage rain, pirates in tricorn hats with a seagull on a string, a robot with a blinking aerial, and more. Felix runs the show from the wings, except in The Snow Queen, where he plays the grumpy snowman in a top hat.
+- **A cast for Felix.** Two actors run lines with Felix at rehearsal, and each of the six shows has its own costumed cast: tap dancers under umbrellas in real stage rain, pirates in tricorn hats with a seagull on a string, a robot with a blinking aerial, and more. Felix runs the show from the wings, except in The Snow Queen, where he plays the grumpy snowman in a top hat. (Since v6.2.2 the cast is gone: Felix plays every part himself, centre stage, in each show's costume, with the stage rain and the seagull still there.)
 - **Winter lawns.** Snow lies in soft drifts with footprints, a snow angel and a snowman with a red scarf. On cold days without snow the grass turns frosty.
 - **Friends from away.** The People panel now lists your Sunspire and Meridian friends, with their hearts, where they are right now, their usual day and what they love.
 
