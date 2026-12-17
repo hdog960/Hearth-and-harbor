@@ -21,9 +21,9 @@ const clear=w=>()=>!w.m.fest()&&w.m.weather()==='clear';
 
 test('v6.1 is wired in: versions, cache and the footer',()=>{
  const html=read('index.html'),sw=read('sw.js'),game=read('game.js');
- assert.match(html,/meridian-v60\.js\?v=6\.[12]\.\d+"/);assert.match(html,/game\.js\?v=6\.[12]\.\d+"/);
- assert.match(sw,/const CACHE='hearth-harbor-v6[12][0-9]-meridian[a-z-]*'/);assert.ok(sw.includes("V603_CACHE='hearth-harbor-v603-meridian-ghost-light'"));
- assert.ok(/v6\.[12] · made with care/.test(game));assert.ok(game.includes("HUB.section('Friends from away'"));
+ assert.match(html,/meridian-v60\.js\?v=6\.[123]\.\d+"/);assert.match(html,/game\.js\?v=6\.[123]\.\d+"/);
+ assert.match(sw,/const CACHE='hearth-harbor-v6(?:[12][0-9]-meridian|3[0-9]-coralita)[a-z-]*'/);assert.ok(sw.includes("V603_CACHE='hearth-harbor-v603-meridian-ghost-light'"));
+ assert.ok(/v6\.[123] · made with care/.test(game));assert.ok(game.includes("HUB.section('Friends from away'"));
 });
 
 // v6.2 replaced the v6.1 crowd with real residents; tests/meridian-v62.test.cjs checks that nobody faceless is left

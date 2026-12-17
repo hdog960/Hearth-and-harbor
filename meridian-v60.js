@@ -1013,5 +1013,5 @@ function drawHome(g,P,o,tick,{A,night}){const a=A(g,o.x-99,o.y-189),id=o.id,p=PE
  if(id==='felix'){a(P.out,42,47,14,11);a('#2a2a30',43,48,12,10);for(let k=0;k<4;k++)a('#f6d890',44+k*3,49,1,1);a('#e9b84f',47,44,4,4);a(P.out,48,45,2,2)}// a little marquee sign
  if(id==='nadia'){a(P.out,12,47,14,11);a('#5a3a26',13,48,12,10);for(let k=0;k<5;k++)a(['#c8643a','#3f7f6a','#e0b04a','#4a3a7a','#d8775a'][k],14+k*2,49,2,6);a(P.out,47,52,9,6);a('#c8a070',48,53,7,5);a(P.out,53,50,4,4);a('#c8a070',54,51,2,2)}// books in the window, and Biscuit on the step
  return true}
-root.HearthMeridian={PEOPLE,KEEPSAKES,FESTS,GROW,SHOWS,MUG_ART,MUG_COLS,BOOKS:BOOKS_LIST,STATIONS,LIGHTS,PASTRIES,AFTER,clean,setup,drawKeepsake,drawHome};
+root.HearthMeridian={ID:'meridian',PREFIX:'sp-mr-',KEY:'mer',PEOPLE,KEEPSAKES,FESTS,GROW,SHOWS,MUG_ART,MUG_COLS,BOOKS:BOOKS_LIST,STATIONS,LIGHTS,PASTRIES,AFTER,clean,setup,drawKeepsake,drawHome};
 })(typeof window!=='undefined'?window:globalThis);

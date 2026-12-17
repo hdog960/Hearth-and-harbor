@@ -200,6 +200,22 @@ const fail=[];const check=(ok,msg)=>{console.log((ok?'  ✓ ':'  ✗ ')+msg);if(
   mc.push({label:id,inside,out,taps:c.taps,bad:c.bad})}
  const want={cafe:'city-meridian-cafe',theatre:'city-meridian-theatre',books:'city-meridian-books',flats:'city-meridian-flats'};
  check(mc.every(c=>!c.bad.length)&&mc.filter(c=>want[c.label]).every(c=>c.inside===want[c.label]&&c.out==='city-meridian')&&errors.length===0&&sceneErrors.length===0&&mc.reduce((n,c)=>n+c.taps,0)>=15,'Poppy can walk Meridian, its café, theatre, bookshop and the Larkspur lobby, and tap everything without an error ('+JSON.stringify(mc)+(errors.length||sceneErrors.length?' '+[...errors,...sceneErrors].slice(0,3).join(' | '):'')+')');
+ // v6.3: Coralita opens after three Meridian visits; fly there, walk the beach, the dive shop, the shave-ice parlour, the lighthouse and the inn, and tap everything.
+ const cf=await page.evaluate(async()=>{const D=HearthDebug,wait=ms=>new Promise(r=>setTimeout(r,ms));document.getElementById('closeModal')?.click();const sk=D.state.skyport;sk.mer=sk.mer||{};sk.mer.visits=Math.max(3,sk.mer.visits||0);D.skyport.tick();await wait(60);
+  document.getElementById('closeModal')?.click();D.goScene('shop-skyport');await wait(200);D.state.minute=600;D.handleAction('sp-fly','coralita');await wait(60);D.handleAction('sp-land','coralita');await wait(300);
+  return {scene:D.scene,stamp:sk.stamps.includes('coralita')}});
+ check(cf.scene==='city-coralita'&&cf.stamp,'after three Meridian visits a flight to Coralita lands on the island with a passport stamp ('+JSON.stringify(cf)+')');
+ for(const [x,y] of [[210,900],[700,700],[1100,700],[900,860]]){await page.evaluate(([x,y])=>{HearthDebug.player.x=x;HearthDebug.player.y=y;HearthDebug.player.target=null},[x,y]);await settle(300)}
+ const cc=[];
+ const cList=['sp-dep','sp-album','sp-talk|maud','sp-talk|kai','sp-talk|lulu','sp-talk|oscar','sp-talk|pearl','sp-talk|remy','sp-talk|june','sp-co-snorkel','sp-co-ice','sp-co-scoop','sp-co-board','sp-co-castle','sp-co-fish','sp-co-swim','sp-co-uke','sp-co-lamp','sp-co-booth','sp-fly-home'];
+ for(const m of [450,700,1290]){await page.evaluate(m=>{HearthDebug.state.minute=m},m);await settle(300);cc.push(await skyCrawl('Coralita at '+m,cList))}
+ for(const [id,m,list] of [['dive',600,['sp-co-snorkel','sp-co-chart','sp-talk|kai']],['cone',800,['sp-co-ice','sp-co-scoop','sp-talk|lulu']],['lamp',700,['sp-co-lamp','sp-co-log','sp-talk|maud']],['inn',480,['sp-co-breakfast','sp-co-sign','sp-co-board','sp-talk|june']]]){
+  const inside=await page.evaluate(async([id,m])=>{const D=HearthDebug,wait=ms=>new Promise(r=>setTimeout(r,ms));document.getElementById('closeModal')?.click();D.goScene('city-coralita');await wait(150);D.state.minute=m;D.handleAction('sp-co-room',id);await wait(300);return D.scene},[id,m]);
+  await settle(400);const c=await skyCrawl('inside '+id,list);
+  const out=await page.evaluate(async()=>{const D=HearthDebug,wait=ms=>new Promise(r=>setTimeout(r,ms));document.getElementById('closeModal')?.click();D.goScene('city-coralita');await wait(200);return D.scene});
+  cc.push({label:id,inside,out,taps:c.taps,bad:c.bad})}
+ const cwant={dive:'city-coralita-dive',cone:'city-coralita-cone',lamp:'city-coralita-lighthouse',inn:'city-coralita-inn'};
+ check(cc.every(c=>!c.bad.length)&&cc.filter(c=>cwant[c.label]).every(c=>c.inside===cwant[c.label]&&c.out==='city-coralita')&&errors.length===0&&sceneErrors.length===0&&cc.reduce((n,c)=>n+c.taps,0)>=15,'Poppy can walk Coralita, the dive shop, the Conch & Cone, the lighthouse and the inn, and tap everything without an error ('+JSON.stringify(cc)+(errors.length||sceneErrors.length?' '+[...errors,...sceneErrors].slice(0,3).join(' | '):'')+')');
  const mv=await page.evaluate(async()=>{const D=HearthDebug,wait=ms=>new Promise(r=>setTimeout(r,ms));D.state.minute=600;D.handleAction('sp-invite-yes','marisol');await wait(60);D.handleAction('sp-go-home','');await wait(200);D.goScene('town');await wait(300);
   const lo=D.objects.find(o=>o.type==='lot'&&!o.shore),lot=lo&&window.HearthTown.LOTS.find(l=>l.id===lo.id);if(!lot)return {lot:false};D.handleAction('sp-lot-yes',lot.id);await wait(200);const m=D.state.skyport.movers[0];D.state.day=m.due;D.skyport.tick();await wait(300);
   const home=D.objects.find(o=>o.type==='cityhome');return {lot:lot.id,st:m.st,home:!!home&&home.built,tap:!!home&&D.townObjectAt(home.x,home.y-60)?.type==='cityhome',walk:!!home&&D.findPath({x:D.player.x,y:D.player.y},D.approachObject(home),'town').length>0}});

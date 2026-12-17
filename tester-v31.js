@@ -42,6 +42,10 @@ function skyFriend(){const s=skyOpen();s.skyport.stamps=['sunspire'];s.skyport.h
 function merOpen(){const s=skyOpen();Object.assign(s.skyport,{stamps:['sunspire'],flights:3,visits:3,visitDay:119,hearts:{marisol:12,teo:10,zahra:12}});return s}
 function merFest(){const s=merOpen();Object.assign(s,{day:121,season:0,minute:660});Object.assign(s.skyport,{stamps:['sunspire','meridian'],flights:14,visits:4,lastCity:'meridian',hearts:{marisol:12,teo:10,zahra:12,iris:50,felix:40,nadia:45,walt:20,priya:14,marco:16,ruby:12},chapters:{iris:1,felix:1,nadia:1},mer:{visits:10,visitDay:120,grown:3,told:true,mugs:['heart-cream','swan-sky'],posters:['ferry'],books:['atlas','kettle'],shows:['ferry']}});return s}
 function merFriend(){const s=merFest();Object.assign(s,{day:126,minute:600});s.skyport.hearts.iris=82;s.skyport.chapters.iris=3;return s}
+function corOpen(){const s=merFest();Object.assign(s,{day:130,season:1,minute:600});s.skyport.stamps=['sunspire','meridian'];s.skyport.mer.visits=3;s.skyport.lastCity='meridian';return s}
+function corFest(){const s=corOpen();Object.assign(s,{day:121,season:1,minute:660});Object.assign(s.skyport,{stamps:['sunspire','meridian','coralita'],flights:24,lastCity:'coralita',cor:{visits:10,visitDay:120,grown:3,told:true,reef:['turtle','clown','puffer'],shells:['scallop','cowrie','starfish'],scoops:['coconut','ube'],shaves:['mango-snow','coco-mochi'],castles:['tower'],keeps:['kite']}});
+ Object.assign(s.skyport.hearts,{maud:40,kai:50,lulu:45,oscar:30,pearl:35,remy:25,june:40});Object.assign(s.skyport.chapters,{kai:1,lulu:1,maud:1});return s}
+function corFriend(){const s=corFest();Object.assign(s,{day:126,minute:600});s.skyport.hearts.kai=82;s.skyport.chapters.kai=3;return s}
 const PRESETS=[
  {id:'fresh',icon:'🌱',title:'Brand-new game',note:'Day 1, as a new player sees it.',build:()=>({})},
  {id:'settled',icon:'🏡',title:'Settled in',note:'Day 12, summer, 1,800 coins, friendly with every neighbor.',build:settled},
@@ -53,7 +57,10 @@ const PRESETS=[
  {id:'sunfest',icon:'🏮',title:'Lantern Night in Sunspire',note:'A summer festival day after fifteen visits, with pots, weavings and a wreath to put in the cottage.',build:sunFest},
  {id:'meropen',icon:'🏙️',title:'Meridian just opened',note:'Three Sunspire visits done, so Meridian is on the departures board.',build:merOpen},
  {id:'merfest',icon:'🌸',title:'Cherry Blossom Day in Meridian',note:'A spring festival day after ten Meridian visits, with mugs, a poster and books to place at home.',build:merFest},
- {id:'merfriend',icon:'☕',title:'A Meridian friend',note:'Iris from the corner café is a close friend, ready to be asked to move.',build:merFriend}
+ {id:'merfriend',icon:'☕',title:'A Meridian friend',note:'Iris from the corner café is a close friend, ready to be asked to move.',build:merFriend},
+ {id:'coropen',icon:'🏝️',title:'Coralita just opened',note:'Three Meridian visits done, so the island is on the departures board. Summer morning.',build:corOpen},
+ {id:'corfest',icon:'🏰',title:'Sandcastle Day in Coralita',note:'A summer festival day after ten island visits, with shells, a reef log and a shave ice or two.',build:corFest},
+ {id:'corfriend',icon:'🤿',title:'A Coralita friend',note:'Kai from the dive shop is a close friend, ready to be asked to move.',build:corFriend}
 ];
 function hasBackup(){try{return localStorage.getItem(BACKUP)!==null}catch(e){return false}}
 function current(){try{return localStorage.getItem(FLAG)||''}catch(e){return ''}}
@@ -73,5 +80,5 @@ function panel(esc=s=>s){
   PRESETS.map(p=>'<button class="hub-card" data-act="tester-load" data-id="'+p.id+'"><span class="hub-icon">'+p.icon+'</span><span><b>'+esc(p.title)+(on===p.id?' · loaded':'')+'</b><small>'+esc(p.note)+'</small></span></button>').join('')+
   (hasBackup()?'<button class="btn" data-act="tester-restore">↩ Return to my own save</button>':'')+'</section>';
 }
-root.HearthTester={PRESETS,load,restore,hasBackup,current,panel,teenReady,pipAtHome,settled,skyLanded,skyOpen,skyFriend,sunFest,merOpen,merFest,merFriend};
+root.HearthTester={PRESETS,load,restore,hasBackup,current,panel,teenReady,pipAtHome,settled,skyLanded,skyOpen,skyFriend,sunFest,merOpen,merFest,merFriend,corOpen,corFest,corFriend};
 })(window);

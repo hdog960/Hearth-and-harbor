@@ -53,8 +53,9 @@ const PEOPLE={
   invite:'Zahra looks at her loom for a long moment. “A village with orchards and wool and a market hall waiting to be built?” Her eyes go bright. “I could weave with apple bark dye. And mornings with no customers at all.” She laughs. “Yes. Find me somewhere with good light for the loom.”',
   home:['“I dyed wool with your apple bark. It came out the colour of a sunset. I cried a little.”','“The children here ask me to tell them stories about camels. I have met one camel. It was very rude.”','“I wove a little rug with your village on it. The lake took a whole week.”','“Morning light in Maplewood is soft, like milk. Perfect for weaving.”'],
   gift:['A tin of saffron from her aunt','A woven coaster with a sun on it','A bundle of cinnamon sticks tied with red thread']}};
-// Meridian (meridian-v60.js) adds its people here, so hearts, stories and moving work the same for every city
-const MER=root.HearthMeridian;if(MER)Object.assign(PEOPLE,MER.PEOPLE);
+// The big cities (meridian-v60.js, coralita-v63.js) add their people here, so hearts, stories and moving work the same everywhere
+const MER=root.HearthMeridian,CITY_MODS=[MER,root.HearthCoralita].filter(Boolean).map(M=>Object.assign(M,{ID:M.ID||'meridian',PREFIX:M.PREFIX||'sp-mr-',KEY:M.KEY||'mer'}));
+for(const M of CITY_MODS)Object.assign(PEOPLE,M.PEOPLE);
 const PERSON_IDS=Object.keys(PEOPLE),MOVER_PREFIX='sky-';
 const CHAPTER_AT=[20,45,70],INVITE_AT=80;
 // Sunspire's things to do
@@ -96,7 +97,7 @@ const GROW=[[3,'cart','Sami, Zahra’s nephew, has set up an agua fresca cart on
  [10,'lights','Strings of lights now cross the plaza, and the old bell is rung again at noon.'],[15,'maple','There is a little maple tree in the plaza now, planted “for our friends in Maplewood”.']];
 // Things from Sunspire you can place in your cottage.
 const KEEPSAKES=[...SHAPES.flatMap(x=>GLAZES.map(g=>({id:`sp-pot-${x[0]}-${g[0]}`,name:`${g[1]} ${x[2].toLowerCase()}`,emoji:x[1],cost:0,keepsake:true}))),
- ...WOVEN.map(w=>({id:'sp-woven-'+w[0],name:w[2],emoji:w[1],cost:0,keepsake:true})),...FESTS.map(f=>({id:'sp-fest-'+f.id,name:f.keep,emoji:f.icon,cost:0,keepsake:true})),...(MER?MER.KEEPSAKES:[])];
+ ...WOVEN.map(w=>({id:'sp-woven-'+w[0],name:w[2],emoji:w[1],cost:0,keepsake:true})),...FESTS.map(f=>({id:'sp-fest-'+f.id,name:f.keep,emoji:f.icon,cost:0,keepsake:true})),...CITY_MODS.flatMap(M=>M.KEEPSAKES)];
 // ---------------------------------------------------------------- saving
 const STATES=['arrived','building','ready','open'],MOVER_STATES=['lot','building','home'];
 function clean(raw,lotIds){const r=obj(raw)?raw:{},st=STATES.includes(r.st)?r.st:'';
@@ -111,7 +112,7 @@ function clean(raw,lotIds){const r=obj(raw)?raw:{},st=STATES.includes(r.st)?r.st
   earn:{},earnDay:num(r.earnDay,0,99999),visits:num(r.visits??r.flights,0,99999),visitDay:num(r.visitDay,0,99999),grown:num(r.grown,0,GROW.length),
   dishes:ids(r.dishes,x=>DISHES.some(d=>d[0]===x)),dishDay:num(r.dishDay,0,99999),drinkDay:num(r.drinkDay,0,99999),cartDay:num(r.cartDay,0,99999),
   catDay:num(r.catDay,0,99999),loomDay:num(r.loomDay,0,99999),teaDay:num(r.teaDay,0,99999),festDay:num(r.festDay,0,99999),keeps:ids(r.keeps,x=>FESTS.some(f=>f.id===x))};
- if(MER)out.mer=MER.clean(r.mer);
+ for(const M of CITY_MODS)out[M.KEY]=M.clean(r[M.KEY]);
  if(st!=='building'){out.stage=0;out.paid=false;out.due=0}
  const h=obj(r.hearts)?r.hearts:{},c=obj(r.chat)?r.chat:{},g=obj(r.gift)?r.gift:{},ch=obj(r.chapters)?r.chapters:{};
  const e=obj(r.earn)?r.earn:{};
@@ -128,7 +129,7 @@ function setup(api){
  const T=()=>{const s=api.getState();if(!s.skyport||!obj(s.skyport.hearts)||!obj(s.skyport.earn))s.skyport=clean(s.skyport);return s.skyport};
  const st=()=>api.getState(),day=()=>st().day,season=()=>((st().season%4)+4)%4,minute=()=>((st().minute%1440)+1440)%1440,year=d=>Math.floor((Math.max(1,d)-1)/28)+1;
  const PORT='shop-skyport',CITY='city-sunspire',KILN='city-sunspire-kiln',LOOM='city-sunspire-loom',CANT='city-sunspire-cantina',ROOMS=[KILN,LOOM,CANT];
- const has=sc=>sc===PORT||sc===CITY||ROOMS.includes(sc)||!!mer?.has(sc),isOpen=()=>T().st==='open',inSunspire=sc=>sc===CITY||ROOMS.includes(sc);
+ const has=sc=>sc===PORT||sc===CITY||ROOMS.includes(sc)||!!modOf(sc),isOpen=()=>T().st==='open',inSunspire=sc=>sc===CITY||ROOMS.includes(sc);
  // the hours each room is open, and where you come back out in the plaza
  const ROOM={[KILN]:{name:'The Sun Kiln',open:480,close:1080,door:{x:265,y:470},shut:'🏺 The Sun Kiln is locked up. Marisol works from 8am until 6pm.'},
   [LOOM]:{name:'The Loom House',open:420,close:1140,door:{x:1047,y:472},shut:'🧶 The Loom House is shut for the night. Zahra opens at 7am.'},
@@ -136,8 +137,8 @@ function setup(api){
  const roomOpen=sc=>{const m=minute(),r=ROOM[sc];return !!r&&m>=r.open&&m<r.close};
  const coinsNow=()=>Math.floor(st().coins),night=()=>{const m=minute();return m>=1140||m<330};
  const skyeHere=()=>minute()>=420&&minute()<1140;
- let mer=null;const isMer=id=>PEOPLE[id]?.city==='meridian',cityName=c=>CITIES.find(x=>x.id===c)?.name||'Sunspire';
- const ready=c=>!!c&&(c.ready||(c.id==='meridian'&&!!mer?.unlocked()));// 7am to 7pm at the Skyport
+ let mer=null,mods=[];const modOf=sc=>mods.find(m=>m.has(sc)),modFor=c=>mods.find(m=>m.ID===c),isMer=id=>!!PEOPLE[id]&&PEOPLE[id].city!=='sunspire',cityMod=id=>modFor(PEOPLE[id]?.city),cityName=c=>CITIES.find(x=>x.id===c)?.name||'Sunspire';
+ const ready=c=>!!c&&(c.ready||!!modFor(c.id)?.unlocked());// 7am to 7pm at the Skyport
  const lotOf=id=>HT.LOTS.find(l=>l.id===id);
  const mover=id=>T().movers.find(m=>m.id===id),cityMover=city=>T().movers.find(m=>PEOPLE[m.id].city===city);
  const away=id=>!!mover(id);// once someone has said yes to Maplewood, they are not in their city any more
@@ -152,7 +153,7 @@ function setup(api){
    else api.notify(`🏗️ The builders finished “${STAGES[s.stage-1][0].toLowerCase()}” at the Skyport. Next: ${STAGES[s.stage][0].toLowerCase()}.`);api.save();api.refresh()}
   for(const m of s.movers)if(m.st==='building'&&d>=m.due){m.st='home';m.day=d;api.save();api.refresh();
    api.notify(`🏡 ${PEOPLE[m.id].first} has moved into a new house on ${lotOf(m.lot)?.name||'a lot in the village'}! Go and say hello.`)}
-  mer?.tick();check()}
+  for(const m of mods)m.tick();check()}
  // open Skyfield on load if the Skyport has been begun (call before the village is built)
  function apply(){return ['building','ready','open'].includes(T().st)?HT.openSkyfield():false}
  // ---------------------------------------------------------------- Skye, and building the Skyport
@@ -201,15 +202,19 @@ function setup(api){
  function fly(id){const c=CITIES.find(x=>x.id===id);if(!ready(c)||!canFly())return;if(st().coins<FARE)return api.notify(`The fare is 🪙 ${FARE}.`);
   const s=T();api.coins(-FARE);s.flights++;st().minute+=FLIGHT;api.changeNeed('fun',10);api.save();api.updateUI();
   api.showModal('sp-flying',`<div class="hh-panel hh-letter"><header><span class="hh-ico">✈️</span><div><h2>Up and away</h2><p>The Skylark, bound for ${esc(c.name)}</p></div></header>
-   <p class="hh-body">The Skylark rattles down the runway and lifts, and Maplewood shrinks to a toy village below you: the lake, the orchard, your own roof. ${c.id==='meridian'?'Then farms in neat squares, then a highway, then more and more roofs, until there is nothing below but city.':'Then hills, then more hills going gold, then red rock, and a long straight road through the desert.'}</p>
-   <p class="hh-body">${c.id==='meridian'?'Skye banks over a wide grey river and points. “Meridian!” Towers glitter in the sun, a train rattles over an iron bridge, and right in the middle there is a little green square with a fountain. Skye brings the Skylark down on the water beside Pier 9, as neat as a duck.':'Skye shouts over the engine, “There it is!” A little town of rose-coloured walls sits at the foot of a mesa, with a bell tower in the middle like a candle on a cake.'}</p>
+   <p class="hh-body">The Skylark rattles down the runway and lifts, and Maplewood shrinks to a toy village below you: the lake, the orchard, your own roof. ${(FLYTXT[c.id]||FLYTXT.sunspire).out}</p>
+   <p class="hh-body">${(FLYTXT[c.id]||FLYTXT.sunspire).land}</p>
    <button class="hh-primary" data-act="sp-land" data-id="${c.id}">🛬 Land in ${esc(c.name)}</button></div>`)}
+ const FLYTXT={
+  sunspire:{out:'Then hills, then more hills going gold, then red rock, and a long straight road through the desert.',land:'Skye shouts over the engine, “There it is!” A little town of rose-coloured walls sits at the foot of a mesa, with a bell tower in the middle like a candle on a cake.',wait:'Skye is sitting on the wing, eating a prickly pear',home:'🛬 Home again. Maplewood smells of grass and rain after the desert.'},
+  meridian:{out:'Then farms in neat squares, then a highway, then more and more roofs, until there is nothing below but city.',land:'Skye banks over a wide grey river and points. “Meridian!” Towers glitter in the sun, a train rattles over an iron bridge, and right in the middle there is a little green square with a fountain. Skye brings the Skylark down on the water beside Pier 9, as neat as a duck.',wait:'Skye is sitting on the pier, sharing a pretzel with a pigeon',home:'🛬 Home again. After the city, Maplewood is so quiet you can hear the bees.'},
+  coralita:{out:'Then the coast, then nothing below but sea: blue, bluer and bluest, with little white boats like grains of rice.',land:'Skye points at a curl of green in all that blue. “Coralita!” A white lighthouse, a boardwalk of striped awnings, palm trees and a beach the colour of shortbread. Skye sets the Skylark down on the water and taxis up to the end of the old pier.',wait:'Skye is sitting at the end of the pier, boots off, toes in the water',home:'🛬 Home again. There is still sand in your shoes, and Maplewood smells of pine instead of salt.'}};
  let lastCity='sunspire';
- function land(id){lastCity=id==='meridian'&&mer?'meridian':'sunspire';api.closeModal();api.go(lastCity==='meridian'?mer.CITY:CITY)}
- function flyHome(){if(mer?.has(api.scene?.()))lastCity='meridian';api.showModal('sp-home-fly',`<div class="hh-panel"><header><span class="hh-ico">🛩️</span><div><h2>Fly home?</h2><p>${lastCity==='meridian'?'Skye is sitting on the pier, sharing a pretzel with a pigeon':'Skye is sitting on the wing, eating a prickly pear'}</p></div></header>
+ function land(id){const m=modFor(id);lastCity=m?id:'sunspire';api.closeModal();api.go(m?m.CITY:CITY)}
+ function flyHome(){const here=modOf(api.scene?.());if(here)lastCity=here.ID;else if(inSunspire(api.scene?.()))lastCity='sunspire';api.showModal('sp-home-fly',`<div class="hh-panel"><header><span class="hh-ico">🛩️</span><div><h2>Fly home?</h2><p>${(FLYTXT[lastCity]||FLYTXT.sunspire).wait}</p></div></header>
    <p class="hh-body">“Ready when you are! It’s about an hour and a half back to Maplewood.”</p>
    <div class="hh-actions"><button class="hh-primary" data-act="sp-go-home">🛫 Fly home to Maplewood</button><button class="hh-link" data-act="ch-close">Stay a little longer</button></div></div>`)}
- function goHome(){st().minute+=FLIGHT;api.closeModal();landing=true;api.go(PORT);landing=false;api.save();api.notify(lastCity==='meridian'?'🛬 Home again. After the city, Maplewood is so quiet you can hear the bees.':'🛬 Home again. Maplewood smells of grass and rain after the desert.')}
+ function goHome(){st().minute+=FLIGHT;api.closeModal();landing=true;api.go(PORT);landing=false;api.save();api.notify((FLYTXT[lastCity]||FLYTXT.sunspire).home)}
  function hangar(){const s=T(),done=s.sightDay===day();
   api.showModal('sp-hangar',`<div class="hh-panel"><header><span class="hh-ico">🛠️</span><div><h2>The hangar</h2><p>Smells of engine oil and fresh paint</p></div></header>
    <p class="hh-body">The little yellow Buttercup sits inside with her cowling off. “She’s my sightseeing plane,” says Skye. “Twenty minutes over Maplewood, and you’ll see your whole life from above.”</p>
@@ -237,13 +242,13 @@ function setup(api){
   const x=nextFest(),name=x.f.name[0].toUpperCase()+x.f.name.slice(1);return `🌵 The air smells of warm stone and cinnamon. ${name} is ${x.n===1?'tomorrow':`in ${x.n} days`}.`}
  // ---------------------------------------------------------------- Sunspire's people
  // where each of them is through the day: the plaza, one of the rooms, or at home asleep
- function spot(id){if(isMer(id))return mer?mer.spot(id):null;if(away(id))return null;const m=minute(),wet=raining();
+ function spot(id){if(isMer(id)){const m=cityMod(id);return m?m.spot(id):null}if(away(id))return null;const m=minute(),wet=raining();
   if(id==='marisol'){if(m>=720&&m<780)return {sc:CITY,x:556,y:800};if(m>=480&&m<1080)return {sc:KILN,x:480,y:502};if(m>=1080&&m<1260)return {sc:CANT,x:326,y:668};return null}
   if(id==='teo'){if(m>=600&&m<1140&&!wet)return {sc:CITY,x:792,y:652};if((m>=1140&&m<1320)||(wet&&m>=840))return {sc:CANT,x:176,y:424};return null}
   if(id==='zahra'){if(m>=780&&m<960)return {sc:LOOM,x:300,y:660};if(m>=420&&m<1140)return {sc:wet?CANT:CITY,...(wet?{x:640,y:650}:{x:922,y:480})};if(m>=1140&&m<1290)return {sc:CANT,x:640,y:650};return null}
   return null}
  const where=spot;
- const heartsOf=id=>T().hearts[id]||0,capToday=id=>(isMer(id)?mer?.fest():fest())?FEST_CAP:DAY_CAP;
+ const heartsOf=id=>T().hearts[id]||0,capToday=id=>(isMer(id)?cityMod(id)?.fest():fest())?FEST_CAP:DAY_CAP;
  const earned=id=>{const s=T();return s.earnDay===day()?s.earn[id]||0:0};
  // a friendship grows by at most DAY_CAP 💗 a day, so it takes real visits; 'free' is for things outside Sunspire's day
  function heartsUp(id,n,free){const s=T();if(!PEOPLE[id])return 0;if(s.earnDay!==day()){s.earnDay=day();for(const k of PERSON_IDS)s.earn[k]=0}
@@ -269,10 +274,10 @@ function setup(api){
  const SUN_DAY={marisol:'the Sun Kiln 8am to 6pm, lunch in the plaza at noon, and the Handsome Lizard in the evening',teo:'the plaza 10am to 7pm, and the Handsome Lizard in the evening or when it rains',zahra:'the plaza most of the day, the Loom House 1pm to 4pm, and the Handsome Lizard in the evening'};
  const metFriend=id=>{const s=T();return (s.hearts[id]||0)>0||!!s.chat[id]||(s.chapters[id]||0)>0||!!mover(id)};
  function nowLine(id){const m=mover(id);if(m)return m.st==='home'?'Lives in Maplewood now':'Packing up to move to Maplewood';const p=spot(id),c=cityName(PEOPLE[id].city);
-  if(!p)return `At home in ${c} for the night`;const n=S(p.sc).name;return p.sc===CITY||p.sc===mer?.CITY?`Out and about in ${c}`:`At ${n.replace(/^The /,'the ')} in ${c}`}
+  if(!p)return `At home in ${c} for the night`;const n=S(p.sc).name;return p.sc===CITY||mods.some(m=>p.sc===m.CITY)?`Out and about in ${c}`:`At ${n.replace(/^The /,'the ')} in ${c}`}
  function friendsHtml(){const ids=PERSON_IDS.filter(metFriend);if(!ids.length)return '';
   return `<div class="hub-people">${ids.map(id=>{const p=PEOPLE[id];return `<div class="hub-person"><span class="hub-face">${icon(id)}</span><div class="hub-who"><b>${esc(p.first)} <span class="hub-hearts">♥ ${heartsOf(id)}</span></b><small>${esc(cityName(p.city))}’s ${esc(p.role)} · 📖 ${T().chapters[id]||0}/3 stories<br>${esc(nowLine(id))}</small></div><button class="secondary" data-act="sp-friend" data-id="${id}">About</button></div>`}).join('')}</div>`}
- function friendCard(id){const p=PEOPLE[id],s=T();if(!p||!metFriend(id))return;const h=heartsOf(id),c=s.chapters[id]||0,m=mover(id),dayLine=isMer(id)?mer?.schedule(id):SUN_DAY[id];
+ function friendCard(id){const p=PEOPLE[id],s=T();if(!p||!metFriend(id))return;const h=heartsOf(id),c=s.chapters[id]||0,m=mover(id),dayLine=isMer(id)?cityMod(id)?.schedule(id):SUN_DAY[id];
   const next=m?'':c<3?`📖 ${c}/3 stories heard. The next one comes at 💗 ${CHAPTER_AT[c]}.`:h>=INVITE_AT?`💛 Close friends. ${cityMover(p.city)?'':'You can ask '+esc(p.first)+' to move to Maplewood next time you visit.'}`:`📖 All 3 stories heard. Close friends at 💗 ${INVITE_AT}.`;
   api.showModal('sp-friend',`<div class="hh-panel"><header><span class="hh-ico">${icon(id)}</span><div><h2>${esc(p.name)}</h2><p>${cityName(p.city)}’s ${esc(p.role)} · 💗 ${h}/100</p></div></header>${bar(h)}
    <div class="hh-list"><div class="hh-row"><span class="hh-emo">📍</span><div><b>${esc(nowLine(id))}</b><small>${m?esc(p.house||''):`A usual day: ${esc(dayLine||'')}`}</small></div></div>
@@ -415,9 +420,9 @@ function setup(api){
   api.notify(`${f.icon} ${f.did}${fresh?` You take home ${f.keep.toLowerCase()}: tap 🪑 Arrange the cottage at home to put it out.`:''}`)}
  // ---------------------------------------------------------------- the Travel Album
  function album(){const s=T(),chips=(list,have)=>list.map(x=>`<span title="${have(x)?esc(x[2]||x[3]||''):'Not yet'}">${have(x)?x[1]:'❔'}</span>`).join('');
-  api.showModal('sp-album',`<div class="hh-panel"><header><span class="hh-ico">📔</span><div><h2>Travel Album</h2><p>${s.flights} flight${s.flights===1?'':'s'} with Skye${s.visits?` · ${s.visits} day${s.visits===1?'':'s'} in Sunspire`:''}${mer?.M().visits?` · ${mer.M().visits} in Meridian`:''}${s.postcards?` · ${s.postcards} postcard${s.postcards===1?'':'s'} home`:''}</p></div></header>
+  api.showModal('sp-album',`<div class="hh-panel"><header><span class="hh-ico">📔</span><div><h2>Travel Album</h2><p>${s.flights} flight${s.flights===1?'':'s'} with Skye${s.visits?` · ${s.visits} day${s.visits===1?'':'s'} in Sunspire`:''}${mods.map(m=>m.M().visits?` · ${m.M().visits} in ${cityName(m.ID)}`:'').join('')}${s.postcards?` · ${s.postcards} postcard${s.postcards===1?'':'s'} home`:''}</p></div></header>
    <p class="hh-section">Passport stamps</p><div class="hh-chips">${CITIES.map(c=>`<span title="${esc(c.name)}">${s.stamps.includes(c.id)?c.icon:'❔'}</span>`).join('')}</div>
-   <p class="hh-section">Friends far away</p><div class="hh-list">${PERSON_IDS.filter(id=>!isMer(id)||s.stamps.includes('meridian')).map(id=>{const p=PEOPLE[id],m=mover(id);return `<div class="hh-row"><span class="hh-emo">${icon(id)}</span><div><b>${esc(p.name)}</b><small>${m?(m.st==='home'?'Lives in Maplewood now':'Moving to Maplewood'):cityName(p.city)} · 💗 ${heartsOf(id)}/100 · 📖 ${s.chapters[id]}/3</small></div></div>`}).join('')}</div>
+   <p class="hh-section">Friends far away</p><div class="hh-list">${PERSON_IDS.filter(id=>!isMer(id)||(s.stamps.includes(PEOPLE[id].city)&&!!cityMod(id))).map(id=>{const p=PEOPLE[id],m=mover(id);return `<div class="hh-row"><span class="hh-emo">${icon(id)}</span><div><b>${esc(p.name)}</b><small>${m?(m.st==='home'?'Lives in Maplewood now':'Moving to Maplewood'):cityName(p.city)} · 💗 ${heartsOf(id)}/100 · 📖 ${s.chapters[id]}/3</small></div></div>`}).join('')}</div>
    <p class="hh-section">Pottery · ${s.pots.length}/16</p><div class="hh-chips">${SHAPES.flatMap(x=>GLAZES.map(g=>`<span style="${s.pots.includes(x[0]+'-'+g[0])?`color:${g[2]}`:''}">${s.pots.includes(x[0]+'-'+g[0])?x[1]:'❔'}</span>`)).join('')}</div>
    <p class="hh-section">Woven treasures · ${s.woven.length}/${WOVEN.length}</p><div class="hh-chips">${chips(WOVEN,x=>s.woven.includes(x[0]))}</div>
    <p class="hh-section">Desert blooms · ${s.blooms.length}/${BLOOMS.length}</p><div class="hh-chips">${BLOOMS.map(b=>`<span title="${s.blooms.includes(b[1])?esc(b[3]):SEASONS[b[0]]}">${s.blooms.includes(b[1])?b[2]:'❔'}</span>`).join('')}</div>
@@ -426,25 +431,25 @@ function setup(api){
     <div class="hh-row"><span class="hh-emo">🦎</span><div><b>Lupe’s dishes</b><small>${s.dishes.length}/${DISHES.length}${s.dishes.length?': '+DISHES.filter(x=>s.dishes.includes(x[0])).map(x=>esc(x[2])).join(' · '):' at the Handsome Lizard'}</small></div></div>
     <div class="hh-row"><span class="hh-emo">🎉</span><div><b>Festival keepsakes</b><small>${s.keeps.length}/${FESTS.length}${s.keeps.length?': '+FESTS.filter(f=>s.keeps.includes(f.id)).map(f=>esc(f.keep)).join(' · '):' · one festival each season, days 5 and 6'}</small></div></div>
     <div class="hh-row"><span class="hh-emo">🌤️</span><div><b>Maplewood from the air</b><small>${SEASONS.filter((x,i)=>s.sights.includes(String(i))).join(' · ')||'Take a sightseeing flight from the hangar'} (${s.sights.length}/4)</small></div></div></div>
-   ${mer?.albumHtml()||''}
-   <p class="hh-note">🏡 Pots, weavings, ${mer&&s.stamps.includes('meridian')?'mugs, posters, books ':''}and festival keepsakes can all go in your cottage: tap 🪑 Arrange the cottage at home.</p>
+   ${mods.map(m=>m.albumHtml()||'').join('')}
+   <p class="hh-note">🏡 Pots, weavings, ${mer&&s.stamps.includes('meridian')?'mugs, posters, books, ':''}${modFor('coralita')&&s.stamps.includes('coralita')?'shells, a jigsaw ':''}and festival keepsakes can all go in your cottage: tap 🪑 Arrange the cottage at home.</p>
    ${isOpen()?'<button class="hh-link" data-act="sp-plaque">🪧 Who founded the Skyport</button>':''}</div>`)}
  // ---------------------------------------------------------------- Skye at the Skyport
  const SKYE_AT={x:578,y:430};
  function skyePort(){const s=T();if(!skyeHere())return api.notify('🌙 Skye has gone home for the night. She flies again at 7am.');
-  const lines=['“Morning! The Skylark’s fuelled and fussy, which means she’s happy.”','“I’ve flown over a lot of towns. Maplewood is the only one that waves back.”','“Sunspire is my favourite hop. Bring a hat, and bring an appetite.”',mer?.unlocked()?'“Meridian is the noisiest place I land, and I love every honk of it. Try Iris’s lattes.”':'“I’m mapping the way to a big city next. Lots of tall buildings to not bump into.”','“See this goggle-shaped tan line? Fifteen years of flying. I’m very proud of it.”'];
+  const lines=['“Morning! The Skylark’s fuelled and fussy, which means she’s happy.”','“I’ve flown over a lot of towns. Maplewood is the only one that waves back.”','“Sunspire is my favourite hop. Bring a hat, and bring an appetite.”',mer?.unlocked()?'“Meridian is the noisiest place I land, and I love every honk of it. Try Iris’s lattes.”':'“I’m mapping the way to a big city next. Lots of tall buildings to not bump into.”',modFor('coralita')?.unlocked()?'“Coralita is the only place I land where I take my boots off. Ask Lulu for a shaved ice.”':'“Next I want to find an island. Somewhere with a lighthouse, and nobody in a hurry.”','“See this goggle-shaped tan line? Fifteen years of flying. I’m very proud of it.”'];
   api.showModal('sp-skye',`<div class="hh-panel"><header><span class="hh-ico">🛩️</span><div><h2>Skye Marlow</h2><p>Pilot of the Skylark</p></div></header><p class="hh-body">${esc(lines[(day()+s.flights)%lines.length])}</p>
    <div class="hh-seg hh-wrap"><button data-act="sp-dep">🛫 Departures</button><button data-act="sp-hangar">🌤️ Sightseeing</button><button data-act="sp-album">📔 Travel Album</button></div></div>`)}
  // ---------------------------------------------------------------- the two scenes
  const PW=960,PH=900,CW=1320,CH=1080,RW=960,RH=900;
  const CANT_AT={x:966,y:572},RACK={x:940,y:772},BOOTH={x:540,y:702},CART={x:520,y:530},MAPLE={x:800,y:528},DRUM={x:660,y:792};
  const ROOM_PROMPT={[KILN]:'THE WHEEL · THE KILN · YOUR SHELF · THE KILN CAT · ↓ OUT',[LOOM]:'THE BIG LOOM · THE WEAVINGS · THE SPICE JARS · MINT TEA · ↓ OUT',[CANT]:'THE COUNTER · THE STAGE · THE NOTICE BOARD · ↓ OUT'};
- const S=sc=>mer?.has(sc)?mer.S(sc):sc===CITY?{name:'Sunspire',title:'✦ SUNSPIRE ✦',prompt:'THE SUN KILN · THE BELL TOWER · THE LOOM HOUSE · THE HANDSOME LIZARD · THE SKYLARK HOME',W:CW,H:CH,spawn:backAt||{x:660,y:905}}
+ const S=sc=>modOf(sc)?modOf(sc).S(sc):sc===CITY?{name:'Sunspire',title:'✦ SUNSPIRE ✦',prompt:'THE SUN KILN · THE BELL TOWER · THE LOOM HOUSE · THE HANDSOME LIZARD · THE SKYLARK HOME',W:CW,H:CH,spawn:backAt||{x:660,y:905}}
   :ROOMS.includes(sc)?{name:ROOM[sc].name,title:`✦ ${ROOM[sc].name.toUpperCase()} ✦`,prompt:ROOM_PROMPT[sc],W:RW,H:RH,spawn:{x:480,y:806}}
   :{name:'Maplewood Skyport',title:'✦ MAPLEWOOD SKYPORT ✦',prompt:'THE DEPARTURES BOARD · THE SKYLARK · THE HANGAR · THE TRAVEL ALBUM',W:PW,H:PH,spawn:landing?{x:604,y:452}:{x:480,y:820}};
  const box=(x,y,a,b,c,d)=>x>a&&x<c&&y>b&&y<d;
  const CITY_TREES=[[120,975],[60,862],[1230,1000]],CITY_BENCH=[[490,770],[830,770]],CANT_TABLES=[[230,640],[480,734],[740,624]];
- function walkable(sc,x,y){if(mer?.has(sc))return mer.walkable(sc,x,y);
+ function walkable(sc,x,y){if(modOf(sc))return modOf(sc).walkable(sc,x,y);
   if(sc===CITY){if(x<50||x>1270||y<440||y>1050)return false;if(box(x,y,75,528,377,808))return false;if(Math.hypot(x-660,(y-622)*1.6)<64)return false;
    if(box(x,y,575,948,852,1034)||box(x,y,962,694,1272,778)||box(x,y,RACK.x-24,RACK.y-34,RACK.x+24,RACK.y+4))return false;for(const [tx,ty] of CITY_TREES)if(Math.hypot(x-tx,(y-ty)*2)<26)return false;for(const [bx,by] of CITY_BENCH)if(box(x,y,bx-42,by-20,bx+42,by+2))return false;
    if(fest()&&box(x,y,BOOTH.x-62,BOOTH.y-30,BOOTH.x+62,BOOTH.y+4))return false;if(grew('cart')&&box(x,y,CART.x-48,CART.y-24,CART.x+48,CART.y+4))return false;if(grew('maple')&&Math.hypot(x-MAPLE.x,(y-MAPLE.y)*2)<24)return false;if(fest()?.id==='roast'&&box(x,y,DRUM.x-54,DRUM.y-30,DRUM.x+54,DRUM.y+4))return false;return true}
@@ -454,9 +459,9 @@ function setup(api){
    if(box(x,y,292,356,708,488)||box(x,y,84,340,278,458))return false;for(const [tx,ty] of CANT_TABLES)if(box(x,y,tx-58,ty-30,tx+58,ty+8))return false;return true}
   if(x<60||x>900||y<215||y>860)return false;if(y>466&&y<642&&(x<335||(x>395&&x<765)))return false;if(box(x,y,258,332,526,394))return false;
   if(Math.hypot(x-860,(y-400)*2)<22||box(x,y,116,698,224,770)||box(x,y,812,742,900,782))return false;for(const bx of [330,640])if(box(x,y,bx-42,786,bx+42,808))return false;return true}
- const bounds=sc=>mer?.has(sc)?mer.bounds(sc):sc===CITY?{minx:50,maxx:1270,miny:440,maxy:1050}:ROOMS.includes(sc)?{minx:90,maxx:870,miny:366,maxy:858}:{minx:60,maxx:900,miny:215,maxy:860};
+ const bounds=sc=>modOf(sc)?modOf(sc).bounds(sc):sc===CITY?{minx:50,maxx:1270,miny:440,maxy:1050}:ROOMS.includes(sc)?{minx:90,maxx:870,miny:366,maxy:858}:{minx:60,maxx:900,miny:215,maxy:860};
  const personAt=(sc,x,y)=>{for(const id of PERSON_IDS){const p=spot(id);if(p&&p.sc===sc&&Math.abs(x-p.x)<30&&y>p.y-95&&y<p.y+10)return sc===CITY?{kind:'person',id,ax:p.x+(p.x<660?48:-48),ay:p.y+16}:{kind:'person',id,ax:id==='teo'&&sc===CANT?p.x:p.x+60,ay:id==='teo'&&sc===CANT?492:p.y+20}}return null};
- function hit(sc,x,y){if(mer?.has(sc))return mer.hit(sc,x,y);
+ function hit(sc,x,y){if(modOf(sc))return modOf(sc).hit(sc,x,y);
   if(sc===CITY){const who=personAt(sc,x,y);if(who)return who;
    if(box(x,y,560,895,850,1045))return {kind:'plane',ax:700,ay:905};
    if(fest()&&box(x,y,BOOTH.x-72,BOOTH.y-150,BOOTH.x+72,BOOTH.y+8))return {kind:'booth',ax:BOOTH.x,ay:BOOTH.y+36};
@@ -488,7 +493,7 @@ function setup(api){
   if(box(x,y,393,270,767,645))return {kind:'board',ax:600,ay:668};
   return null}
  const approach=(sc,s)=>({x:s.ax,y:s.ay});
- function enter(sc){if(mer?.has(sc))return mer.enter(sc);const s=T();
+ function enter(sc){if(modOf(sc))return modOf(sc).enter(sc);const s=T();
   if(ROOMS.includes(sc)){if(!seenRooms.has(sc)){seenRooms.add(sc);api.notify(ROOM_HELLO[sc])}return}
   if(sc===CITY){if(fromRoom)return;if(s.visitDay!==day()){s.visitDay=day();s.visits++}
    const g=grownTo(),news=g>s.grown?GROW[g-1][2]:'';if(g>s.grown)s.grown=g;
@@ -497,19 +502,19 @@ function setup(api){
    api.save();return api.notify(news?`✨ Something’s new in Sunspire: ${news}`:todayLine())}
   if(landing)return;if(!s.seen){s.seen=true;api.save();api.notify('✈️ Welcome to Maplewood Skyport! The departures board is on the terminal wall, and Skye is usually by the Skylark.')}}
  const say=t=>()=>api.notify(t);
- function act(sc,s){if(mer?.has(sc))return mer.act(sc,s);if(s.kind==='exit')return ROOMS.includes(sc)?leaveRoom(sc):api.leave();if(s.kind==='person')return talk(s.id);
+ function act(sc,s){if(modOf(sc))return modOf(sc).act(sc,s);if(s.kind==='exit')return ROOMS.includes(sc)?leaveRoom(sc):api.leave();if(s.kind==='person')return talk(s.id);
   ({skye:skyePort,plane:sc===CITY?flyHome:departures,sock:windsock,album,plaque,hangar,board:departures,tower,market,well:wish,cactus,rack,booth,cart,maple,
    kiln:()=>enterRoom(KILN),loom:()=>enterRoom(LOOM),cantina:()=>enterRoom(CANT),wheel:()=>{pickShape='';pottery()},fire:kilnFire,shelf,cat,
    bins:say('🪣 Three bins of clay: Sunspire red from the mesas, a pale buff from the creek, and a grey one Marisol calls “the difficult one”.'),
    table:()=>api.notify(T().potDay===day()?'🏺 Your pot from today is drying on the boards, next to Marisol’s. Yours is the one leaning very slightly to the left.':'🏺 Rows of pale, unfired pots drying on the boards. They go in the kiln tomorrow.'),
    loomwork:loom,weavings,spices:say('🫙 Jars of saffron, cumin, cardamom, dried rose and chile, all labelled in Zahra’s curly writing. Spice bundles are sold at the stalls outside.'),
    blankets:say('🧺 A tall stack of folded blankets, each one a whole season of weaving. Zahra knows every one by name.'),tea,menu,stage,notices})[s.kind]?.()}
- const navSig=sc=>mer?.has(sc)?mer.navSig(sc):sc===CITY?`${fest()?1:0}|${grownTo()}`:'';
+ const navSig=sc=>modOf(sc)?modOf(sc).navSig(sc):sc===CITY?`${fest()?1:0}|${grownTo()}`:'';
  // ---------------------------------------------------------------- art helpers
  const AD=['#8c4f3a','#b9694a','#d98c64','#f0b48a','#f8d2ac'];// Sunspire adobe, dark to light
  const A=(g,ox,oy)=>(c,x,y,w,h)=>{if(w<=0||h<=0)return;g.fillStyle=c;g.fillRect(ox+x*3,oy+y*3,w*3,h*3)};
  const sign=(g,t,cx,top,o)=>root.HearthHarbor?.plaque?.(g,t,cx,top,o);
- mer=MER?MER.setup(api,{T,PEOPLE,heartsUp,away,talk,flyHome,drawPlane,SKYE,esc,A,sign,SH,RR}):null;// Meridian runs inside the Skyport
+ const kit={T,PEOPLE,heartsUp,away,talk,flyHome,drawPlane,SKYE,esc,A,sign,SH,RR};mods=CITY_MODS.map(M=>Object.assign(M.setup(api,kit),{ID:M.ID,PREFIX:M.PREFIX}));mer=modFor('meridian')||null;// the cities run inside the Skyport
  const done=()=>{const s=T();return s.st==='building'?s.stage:['ready','open'].includes(s.st)?3:0};
  // the Skylark, a little red biplane, 54×25 art pixels, nose to the right
  function drawPlane(g,P,ox,oy,tick,o={}){if(o.big){g.save();g.translate(ox,oy);g.scale(5/3,5/3);drawPlane(g,P,0,0,tick,{...o,big:false});g.restore();return}// big: 5 screen px per art pixel
@@ -570,8 +575,8 @@ function setup(api){
    a(P.out,48,26,20,25);a(P.t2,49,27,18,24);a(P.t3,50,28,3,22);a(P.out,57,27,1,24);a(P.gold,55,39,1,2);a(P.gold,59,39,1,2);
    for(let i=0;i<6;i++){a(P.out,46+i*4,21,4,6);a(i%2?P.c3:P.r2,47+i*4,22,3,4)}a(P.out,46,26,24,1);
    a(P.out,72,4,44,33);a('#2b2c3c',73,5,42,31);a(P.out,72,36,44,1);// the departures board, in little flap letters
-   const fly=canFly(),blink=Math.sin(tick*4)>0;['SUNSPIRE','MERIDIAN','CORALITA','BRAMBLE','NEON HVN'].forEach((name,i)=>{flap(a,name,75,6+i*6,i>(mer?.unlocked()?1:0)?P.s2:P.gold2);
-    a(i>(mer?.unlocked()?1:0)?P.s1:fly?(blink?P.l3:P.l2):P.gold,110,7+i*6,3,3)});
+   const fly=canFly(),blink=Math.sin(tick*4)>0;['SUNSPIRE','MERIDIAN','CORALITA','BRAMBLE','NEON HVN'].forEach((name,i)=>{flap(a,name,75,6+i*6,!ready(CITIES[i])?P.s2:P.gold2);
+    a(!ready(CITIES[i])?P.s1:fly?(blink?P.l3:P.l2):P.gold,110,7+i*6,3,3)});
    a(P.out,35,38,9,8);a(P.gold,36,39,7,6);a(P.h1,37,41,5,1);// the plaque by the door
    sign(g,'MAPLEWOOD SKYPORT',560,456,{edge:P.out,bg:P.t1,fg:P.c3})}});
   // the Travel Album kiosk
@@ -893,9 +898,9 @@ function setup(api){
    g.globalAlpha=.3;g.fillStyle='#e6d0a8';for(let i=0;i<14;i++){const x=((i*173+tick*260)%(CW+200))-100,y=420+((i*83)%600);g.fillRect(Math.round(x/3)*3,y,24,3)}g.globalAlpha=1}}
  function festSky(g,P,tick){const f=fest();if(!f||!night())return;
   if(f.id==='lantern')for(let i=0;i<16;i++){const t=(tick*.025+i/16)%1,x=200+((i*163)%920)+Math.round(Math.sin(tick*.5+i)*12),y=540-t*640,a=A(g,Math.round(x/3)*3,Math.round(y/3)*3);g.globalAlpha=Math.min(1,(1-t)*1.6);a(P.out,0,0,5,6);a('#f0c26e',1,1,3,4);a('#fff1b8',2,2,1,2);g.globalAlpha=1}}
- function drawGround(g,sc,tick){if(mer?.has(sc))return mer.drawGround(g,sc,tick);const HP=root.HearthPixel;if(!HP?.ready)return false;return sc===CITY?drawCityGround(g,HP.P,tick):sc===KILN?kilnGround(g,HP.P,tick):sc===LOOM?loomGround(g,HP.P,tick):sc===CANT?cantGround(g,HP.P,tick):drawPortGround(g,HP.P,tick)}
- function drawLayer(g,sc,tick,front,py){if(mer?.has(sc))return mer.drawLayer(g,sc,tick,front,py);const HP=root.HearthPixel;if(!HP?.ready)return;return sc===CITY?drawCityLayer(g,HP.P,tick,front,py):sc===KILN?kilnLayer(g,HP.P,tick,front,py):sc===LOOM?loomLayer(g,HP.P,tick,front,py):sc===CANT?cantLayer(g,HP.P,tick,front,py):drawPortLayer(g,HP.P,tick,front,py)}
- function lamps(sc){if(mer?.has(sc))return mer.lamps(sc);if(ROOMS.includes(sc))return roomLamps(sc);if(sc===CITY){const f=fest(),out=[];
+ function drawGround(g,sc,tick){if(modOf(sc))return modOf(sc).drawGround(g,sc,tick);const HP=root.HearthPixel;if(!HP?.ready)return false;return sc===CITY?drawCityGround(g,HP.P,tick):sc===KILN?kilnGround(g,HP.P,tick):sc===LOOM?loomGround(g,HP.P,tick):sc===CANT?cantGround(g,HP.P,tick):drawPortGround(g,HP.P,tick)}
+ function drawLayer(g,sc,tick,front,py){if(modOf(sc))return modOf(sc).drawLayer(g,sc,tick,front,py);const HP=root.HearthPixel;if(!HP?.ready)return;return sc===CITY?drawCityLayer(g,HP.P,tick,front,py):sc===KILN?kilnLayer(g,HP.P,tick,front,py):sc===LOOM?loomLayer(g,HP.P,tick,front,py):sc===CANT?cantLayer(g,HP.P,tick,front,py):drawPortLayer(g,HP.P,tick,front,py)}
+ function lamps(sc){if(modOf(sc))return modOf(sc).lamps(sc);if(ROOMS.includes(sc))return roomLamps(sc);if(sc===CITY){const f=fest(),out=[];
    out.push({type:'glow',x:CANT_AT.x+48,y:CANT_AT.y+100,r:20,c:'255,205,130',a:roomOpen(CANT)?.42:.15,core:true},{type:'glow',x:CANT_AT.x+250,y:CANT_AT.y+100,r:20,c:'255,205,130',a:roomOpen(CANT)?.42:.15,core:true});
    if(grew('lights')||f)for(let k=0;k<17;k++)out.push({type:'glow',x:CANT_AT.x+6+k*18,y:CANT_AT.y+51,r:4,c:'255,220,150',a:.45});
    if(grew('lights'))for(const [x0,y0,x1,y1] of [[430,300,612,336],[708,336,862,300]])for(let k=1;k<10;k++){const t=k/10,x=(1-t)*(1-t)*x0+2*(1-t)*t*(x0+x1)/2+t*t*x1,y=(1-t)*(1-t)*y0+2*(1-t)*t*(Math.max(y0,y1)+42)+t*t*y1;out.push({type:'glow',x,y:y+6,r:4,c:'255,225,160',a:.45})}
@@ -911,20 +916,20 @@ function setup(api){
  const lotTaken=lotId=>T().movers.some(m=>m.st!=='lot'&&m.lot===lotId);
  function lotOffer(l,plot){const m=waiting();if(!m||!l||l.shore||lotTaken(l.id))return false;const p=PEOPLE[m.id];
   api.showModal('sp-lot',`<div class="hh-panel"><header><span class="hh-ico">🏡</span><div><h2>${esc(p.first)}’s house here?</h2><p>${esc(l.name)}</p></div></header>
-   <p class="hh-body">${isMer(m.id)?esc(p.house):'A Sunspire house of warm adobe, with a blue door and a flat roof for stargazing.'} ${esc(p.first)} would live here for good.</p>
+   <p class="hh-body">${isMer(m.id)&&p.house?esc(p.house):'A Sunspire house of warm adobe, with a blue door and a flat roof for stargazing.'} ${esc(p.first)} would live here for good.</p>
    <div class="hh-actions"><button class="hh-primary" data-act="sp-lot-yes" data-id="${esc(l.id)}">🏡 Build ${esc(p.first)}’s house here</button>${plot?`<button data-act="ch-lot-yes" data-id="${esc(l.id)}">${plot.icon} Build the ${esc(plot.short)} here instead</button>`:''}<button class="hh-link" data-act="ch-close">Look at other lots</button></div></div>`);return true}
  function chooseHomeLot(lotId){const m=waiting(),l=lotOf(lotId);if(!m||!l||l.shore||lotTaken(lotId)||!api.lotFree(lotId))return;const p=PEOPLE[m.id];
   Object.assign(m,{st:'building',lot:lotId,due:day()+2});heartsUp(m.id,3);api.save();api.closeModal();api.rebuild();
   api.notify(`🏗️ Builders start on ${p.first}’s house on ${l.name}. Two days, and a little bit of ${cityName(p.city)} comes to Maplewood.`)}
  function home(id){const m=mover(id),p=PEOPLE[id];if(!m||!p||m.st==='lot')return;
   if(m.st==='building'){const left=Math.max(0,m.due-day());return api.showModal('sp-home',`<div class="hh-panel"><header><span class="hh-ico">🏗️</span><div><h2>${esc(p.first)}’s new house</h2><p>${esc(lotOf(m.lot)?.name||'')}</p></div></header>
-   <p class="hh-body">${isMer(id)?'Builders are laying red bricks in neat rows, with a green front door waiting on the grass.':'Builders are raising thick adobe walls the colour of a Sunspire sunset.'} ${esc(p.first)} is supervising from a deckchair with a cold drink.</p><p class="hh-note">🏡 ${left?`Ready in ${left} day${left>1?'s':''}.`:'Finished tonight.'}</p></div>`)}
+   <p class="hh-body">${p.city==='coralita'?'Builders are planing pale boards and fixing a little porch, and someone has already hung up a wind chime.':isMer(id)?'Builders are laying red bricks in neat rows, with a green front door waiting on the grass.':'Builders are raising thick adobe walls the colour of a Sunspire sunset.'} ${esc(p.first)} is supervising from a deckchair with a cold drink.</p><p class="hh-note">🏡 ${left?`Ready in ${left} day${left>1?'s':''}.`:'Finished tonight.'}</p></div>`)}
   const d=day(),chatted=m.chat===d,giftReady=d-m.gift>=7,b=api.backing?.(id);
   const line=said||p.home[(d+PERSON_IDS.indexOf(id))%p.home.length];said='';
   api.showModal('sp-home',`<div class="hh-panel"><header><span class="hh-ico">🏡</span><div><h2>${esc(p.name)}</h2><p>Your neighbour from ${cityName(p.city)} · 💗 ${heartsOf(id)}/100</p></div></header>
    <p class="hh-body">${esc(line)}</p>
    <div class="hh-seg hh-wrap"><button data-act="sp-home-chat" data-id="${id}" ${chatted?'disabled':''}>💬 ${chatted?'Chatted today':'Chat'}</button>${giftReady?`<button data-act="sp-home-gift" data-id="${id}">🎁 ${esc(p.first)} has something for you</button>`:''}${b?`<button data-act="sp-back" data-id="${id}">📜 Back the ${esc(b)}</button>`:''}</div>
-   <p class="hh-note">${isMer(id)?'🏙️':'🌵'} Moved from ${cityName(p.city)} in Year ${year(m.day||d)}.</p></div>`)}
+   <p class="hh-note">${CITIES.find(c=>c.id===p.city)?.icon||'🌵'} Moved from ${cityName(p.city)} in Year ${year(m.day||d)}.</p></div>`)}
  function homeChat(id){const m=mover(id);if(!m||m.st!=='home'||m.chat===day())return;m.chat=day();heartsUp(id,4,true);api.changeNeed('social',10);api.save();
   said=PEOPLE[id].home[(day()*5+PERSON_IDS.indexOf(id)+2)%PEOPLE[id].home.length];home(id)}
  function homeGift(id){const m=mover(id),p=PEOPLE[id];if(!m||m.st!=='home'||day()-m.gift<7)return;m.gift=day();const item=p.gift[Math.floor(day()/7)%p.gift.length];api.changeNeed('fun',12);heartsUp(id,2,true);api.save();api.closeModal();
@@ -979,7 +984,7 @@ function setup(api){
   a(P.out,96,65,20,12);a('#2b2c3c',97,66,18,10);for(let k=0;k<3;k++)a(k?P.s3:P.gold2,99,68+k*3,8,1);a(P.l3,109,68,5,1);
   if(s.st==='ready'){a(P.r2,78,78,18,1);a(P.r2,85,76,4,4);a(P.r3,86,77,2,2)}
   sign(g,'SKYPORT',o.x-210+87*3,o.y-270+50*3,{edge:P.out,bg:P.t1,fg:P.c3})}
- function drawHome(g,P,o,tick){if(isMer(o.id))return MER.drawHome(g,P,o,tick,{A,night});const a=A(g,o.x-99,o.y-189),id=o.id,p=PEOPLE[id];if(!p)return;
+ function drawHome(g,P,o,tick){if(isMer(o.id)){const M=CITY_MODS.find(x=>x.ID===PEOPLE[o.id].city);return M?M.drawHome(g,P,o,tick,{A,night}):undefined}const a=A(g,o.x-99,o.y-189),id=o.id,p=PEOPLE[id];if(!p)return;
   a(P.p3,6,56,54,6);for(let i=0;i<8;i++)a(P.p2,8+i*7,58,3,2);
   if(!o.built){a(P.out,8,40,50,18);a(AD[2],9,41,48,17);a(AD[3],9,41,48,2);for(const px of [8,32,57]){a(P.out,px,22,1,36)}a(P.out,8,26,50,1);a(P.out,8,36,50,1);
    for(let i=0;i<3;i++){a(P.out,44,50-i*3,12,3);a(AD[1],45,51-i*3,10,1)}return}// adobe bricks stacked by the wall
@@ -1002,7 +1007,7 @@ function setup(api){
   const rows=s.movers.map(m=>{const p=PEOPLE[m.id];return `<div class="hh-row"><span class="hh-emo">🏡</span><div><b>${esc(p.name)}</b><small>${m.st==='lot'?`Moving from ${cityName(p.city)}: tap an empty lot to choose the spot`:m.st==='building'?`House going up on ${esc(lotOf(m.lot)?.name||'')}`:`Lives on ${esc(lotOf(m.lot)?.name||'')}`}</small></div></div>`}).join('');
   return `<p class="hh-section">The Skyport</p><div class="hh-list"><div class="hh-row"><span class="hh-emo">✈️</span><div><b>Maplewood Skyport</b><small>${port}</small></div></div>${rows}</div>`}
  // ---------------------------------------------------------------- buttons
- function handle(action,id){if(mer&&typeof action==='string'&&action.startsWith('sp-mr-'))return mer.handle(action,id);const H={
+ function handle(action,id){const hm=typeof action==='string'&&mods.find(m=>action.startsWith(m.PREFIX));if(hm)return hm.handle(action,id);const H={
   'sp-skye':skye,'sp-yes':begin,'sp-site':site,'sp-pay':pay,'sp-help':help,'sp-open-done':finishOpening,'sp-plaque':plaque,'sp-enter':enterPort,
   'sp-dep':departures,'sp-fly':()=>fly(id),'sp-land':()=>land(id),'sp-go-home':goHome,'sp-fly-home':flyHome,'sp-hangar':hangar,'sp-sight':sight,'sp-skye-port':skyePort,
   'sp-talk':()=>talk(id),'sp-friend':()=>friendCard(id),'sp-chat':()=>chat(id),'sp-gift':()=>gift(id),'sp-story':()=>story(id),'sp-invite':()=>invite(id),'sp-invite-yes':()=>inviteYes(id),
@@ -1011,12 +1016,12 @@ function setup(api){
   'sp-notices':notices,'sp-fest':booth,'sp-fest-do':festDo,'sp-cart':cart,'sp-shelf':shelf,'sp-loom':loom,'sp-tea':tea,'sp-lot-yes':()=>chooseHomeLot(id),'sp-home':()=>home(id),'sp-home-chat':()=>homeChat(id),'sp-home-gift':()=>homeGift(id),'sp-back':()=>backFor(id)};
   return H[action]?.()}
  // the keepsakes you own, by furniture kind, for the cottage
- const keepsakes=()=>{const s=T();return [...s.pots.map(k=>'sp-pot-'+k),...s.woven.map(k=>'sp-woven-'+k),...s.keeps.map(k=>'sp-fest-'+k),...(mer?mer.keepsakes():[])]};
- return {has,S,walkable,bounds,hit,approach,act,enter,drawGround,drawLayer,lamps,handle,exitTown:true,isOpen:()=>true,state:T,tick,check,apply,navSig,keepsakes,spot,fest,weather,heartsToday:earned,meridian:()=>mer,
+ const keepsakes=()=>{const s=T();return [...s.pots.map(k=>'sp-pot-'+k),...s.woven.map(k=>'sp-woven-'+k),...s.keeps.map(k=>'sp-fest-'+k),...mods.flatMap(m=>m.keepsakes())]};
+ return {has,S,walkable,bounds,hit,approach,act,enter,drawGround,drawLayer,lamps,handle,exitTown:true,isOpen:()=>true,state:T,tick,check,apply,navSig,keepsakes,spot,fest,weather,heartsToday:earned,meridian:()=>mer,coralita:()=>modFor('coralita')||null,cities:()=>mods,
   townObjects,drawTown,label,boardHtml,friendsHtml,lotOffer,lotTaken,person,heartsUp:(id,n)=>heartsUp(fromId(id)||id,n,true),opened:isOpen,done}
 }
 // ---------------------------------------------------------------- keepsakes in your cottage (x,y is where it stands on the floor)
-function drawKeepsake(g,kind,x,y){if(typeof kind==='string'&&kind.startsWith('sp-mr-'))return MER?MER.drawKeepsake(g,kind,x,y):false;const HP=root.HearthPixel,P=HP?.P;if(!P||typeof kind!=='string'||!kind.startsWith('sp-'))return false;
+function drawKeepsake(g,kind,x,y){const KM=typeof kind==='string'&&CITY_MODS.find(M=>kind.startsWith(M.PREFIX));if(KM)return KM.drawKeepsake(g,kind,x,y);const HP=root.HearthPixel,P=HP?.P;if(!P||typeof kind!=='string'||!kind.startsWith('sp-'))return false;
  const a=(c,ax,ay,w,h)=>{if(w<=0||h<=0)return;g.fillStyle=c;g.fillRect(x+ax*3,y+ay*3,w*3,h*3)};
  const sh=(r,o)=>{g.fillStyle=`rgba(53,94,75,${o||.2})`;g.beginPath();g.ellipse(x,y+2,r,r*.28,0,0,Math.PI*2);g.fill()};
  const dk=c=>{const n=parseInt(String(c).slice(1),16);if(!(n>=0))return c;return '#'+((1<<24)+(((n>>16)*.68|0)<<16)+((((n>>8)&255)*.68|0)<<8)+((n&255)*.68|0)).toString(16).slice(1)};
@@ -1053,5 +1058,5 @@ function drawKeepsake(g,kind,x,y){if(typeof kind==='string'&&kind.startsWith('sp
   if(id==='luminaria'){sh(26,.14);for(const [bx,h] of [[-10,10],[-2,12],[6,10]]){a(P.out,bx-1,-h-1,8,h+1);a('#d8b47a',bx,-h,6,h);a('#c89a62',bx,-h,6,2);a('#f0c26e',bx+1,-h+4,4,h-5);a('#fff1b8',bx+2,-h+5,2,2);a(P.out,bx-1,0,8,1)}return true}
   return false}
  return false}
-root.HearthSkyport={setup,clean,CITIES,PEOPLE,STAGES,SHAPES,GLAZES,WOVEN,SONGS,BLOOMS,STARS,UNLOCK_MS,FARE,MOVER_PREFIX,INVITE_AT,CHAPTER_AT,DAY_CAP,FEST_CAP,DISHES,DISH_FEE,DRINK_FEE,FESTS,GROW,KEEPSAKES,drawKeepsake,MERIDIAN:MER||null};
+root.HearthSkyport={setup,clean,CITIES,PEOPLE,STAGES,SHAPES,GLAZES,WOVEN,SONGS,BLOOMS,STARS,UNLOCK_MS,FARE,MOVER_PREFIX,INVITE_AT,CHAPTER_AT,DAY_CAP,FEST_CAP,DISHES,DISH_FEE,DRINK_FEE,FESTS,GROW,KEEPSAKES,drawKeepsake,MERIDIAN:MER||null,CORALITA:root.HearthCoralita||null,CITY_MODS};
 })(typeof window!=='undefined'?window:globalThis);

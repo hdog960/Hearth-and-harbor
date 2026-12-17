@@ -20,6 +20,22 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v6.3: Coralita
+
+- **A third city, an island.** After three visits to Meridian, Coralita lights up on the departures board. Skye lands the Skylark at the end of the old fishing pier, beside a white beach, a boardwalk of painted shops and a red-and-white lighthouse.
+- **Seven residents, and nobody else.** Every person on the island is someone you can befriend, give gifts to, hear three stories from and ask to move to Maplewood:
+  - **Maud Harrow**, the lighthouse keeper. Climb to the lamp with her and see what's out at sea.
+  - **Kai Navarro**, the dive guide at Reef & Fin. Snorkel the reef and fill your reef log.
+  - **Lulu Baptiste**, who runs the Conch & Cone. Make a shave ice with her, syrup and topping, and try every scoop.
+  - **Oscar Penhallow**, the fisherman. Fish off the pier with him at dawn.
+  - **Pearl Adeyemi**, the sand sculptor. Build a sandcastle together, one design a day.
+  - **Remy Duval**, the lifeguard. Swim out to the raft, or brave the winter plunge.
+  - **June Tamura**, who keeps the Driftwood Inn. Breakfast, the guestbook, a jigsaw that takes a week, and a song by the bonfire.
+- **Four doors to walk through:** Reef & Fin, the Conch & Cone, the lighthouse and the Driftwood Inn, each with its own hours.
+- **A beach that moves.** The tide goes in and out, shells wash up at low tide, there's a bonfire every night, and four festivals a year: Kite Day, Sandcastle Day, the Lantern Boats and Whale Week.
+- **Keepsakes for the cottage:** twelve shells, festival things and the finished island jigsaw.
+- **Tester saves:** Coralita just opened, Sandcastle Day, and a Coralita friend.
+
 ## What's new in v6.2: neighbours at the Larkspur
 
 - **No more faceless crowd.** Meridian is a city, so it should be full of people you know. The anonymous walkers, café customers, readers, theatre audience and skaters are gone. Every person you see is someone you can talk to, apart from a few named helpers (Mabel at the box office, Danny behind the café counter, Gus and the festival stall-keepers). Felix now plays every part in his shows himself, so there is no cast of strangers on stage either.
