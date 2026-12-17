@@ -20,6 +20,16 @@ Free, single-player, no accounts, ads or purchases. Your progress saves on your 
 
 Time passes about 2 in-game minutes per real second (1×, 2×, 3× or pause with the ▶ button). Seasons change every 7 days.
 
+## What's new in v6.3.2: Coralita, fixed seven ways
+
+- **Festival stalls.** On festival days Kai runs a REEF TRIPS stall on the sand, Lulu wheels her pink cart down to the beach, Maud sets up her telescope as a lookout, and Oscar judges with a clipboard and a rosette. The shops behind them close for the day and say where everybody went.
+- **Scenes of their own.** Snorkelling takes you down to the reef, with Kai, corals, a giant clam, a school of fish and today's creature to find. The lamp climb takes you up to the lamp room, with the great glass lens, a brass telescope and the door to the gallery. Fishing with Oscar and swimming to the raft each show a little moving picture.
+- **Everyone at the bonfire.** Oscar mends nets on the sand and joins the fire after cards. Only Maud stays in the lighthouse, keeping the light.
+- **A real boardwalk:** planks running along it, a front edge, and two steps down to the sand.
+- **The lighthouse is on screen**, shorter, and its lamp and beam light up at night, in fog and in Whale Week.
+- **A beach with people on it.** Remy warms up at 7, Maud has lunch under the blue umbrella, and June reads under the striped one in the afternoon.
+- **Furniture to use** in every room: a bench and a rinse shower at Reef & Fin, a striped bench and a gumball machine at the Conch & Cone, an armchair and the old fog bell in the lighthouse, and a sofa and a book swap shelf at the inn.
+
 ## What's new in v6.3: Coralita
 
 - **A third city, an island.** After three visits to Meridian, Coralita lights up on the departures board. Skye lands the Skylark at the end of the old fishing pier, beside a white beach, a boardwalk of painted shops and a red-and-white lighthouse.

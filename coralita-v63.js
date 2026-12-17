@@ -95,13 +95,13 @@ const PEOPLE={
   house:'A green cottage with a wide porch, a swing seat for the evenings, and a little sign by the door that says “Vacancy” as a joke.'}};
 const PERSON_IDS=Object.keys(PEOPLE);
 // each Coralita friend's usual day, for the notice board and the People panel at home
-const SCHED=[['🔭','maud','Maud','a walk under the lighthouse at dawn, then the lighthouse 8am to 10pm, with lunch on the boardwalk at noon'],
- ['🤿','kai','Kai','rinsing gear on the pier at 7, Reef & Fin 8am to 5pm with a shave ice at noon, surfing until 7, then the bonfire'],
- ['🍧','lulu','Lulu','sweeping the boardwalk 8am to 10am, the Conch & Cone 10am to 9pm, then the bonfire'],
- ['🎣','oscar','Oscar','fishing off the pier at dawn and again 3pm to 6pm, mending nets on the boardwalk at 11, a nap at 1, then cards at the Driftwood Inn'],
+const SCHED=[['🔭','maud','Maud','a walk under the lighthouse at dawn, then the lighthouse 8am to 10pm, with lunch under the blue beach umbrella at noon, and a lookout stall on the beach on festival days'],
+ ['🤿','kai','Kai','rinsing gear on the pier at 7, Reef & Fin 8am to 5pm with a shave ice at noon, surfing until 7, then the bonfire. On festival days he runs reef trips from a stall on the beach'],
+ ['🍧','lulu','Lulu','sweeping the boardwalk 8am to 10am, the Conch & Cone 10am to 9pm (Granddad’s cart on the beach on festival days), then the bonfire'],
+ ['🎣','oscar','Oscar','fishing off the pier at dawn and again 3pm to 6pm, mending nets on the sand by the pier at 11, a nap at 1, cards at the Driftwood Inn, then the bonfire. He judges the festival contests'],
  ['🏰','pearl','Pearl','sandcastles on the beach 9am to 4pm (painting at the inn when it rains), shells along the tide line 4pm to 6pm, the inn jigsaw, then the bonfire'],
- ['🛟','remy','Remy','the lifeguard chair 7am to 7pm with lunch at the Conch & Cone at noon, cards at the inn, then the bonfire'],
- ['🌺','june','June','the Driftwood Inn’s desk from 6am, the boardwalk flower tubs 11am to 1pm, back at the desk, then the bonfire with her ukulele at 8']];
+ ['🛟','remy','Remy','a warm-up run on the sand at 7, the lifeguard chair 8am to 7pm with lunch at the Conch & Cone at noon, cards at the inn, then the bonfire'],
+ ['🌺','june','June','the Driftwood Inn’s desk from 6am, the boardwalk flower tubs 11am to 1pm, a book under the striped umbrella 2pm to 4pm, back at the desk, then the bonfire with her ukulele at 8']];
 // Reef & Fin: one new creature each time you snorkel
 const SNORKEL_FEE=6;
 const REEF=[['turtle','🐢','a green sea turtle','munching sea grass, not the least bit bothered by you'],['clown','🐠','a pair of clownfish','peeping out of their anemone like two tiny shopkeepers'],
@@ -175,13 +175,18 @@ function setup(api,kit){
  const C=()=>{const s=T();if(!obj(s[KEY]))s[KEY]=clean(s[KEY]);return s[KEY]};
  const st=()=>api.getState(),day=()=>st().day,season=()=>((st().season%4)+4)%4,minute=()=>((st().minute%1440)+1440)%1440,hour=()=>Math.floor(minute()/60);
  const coinsNow=()=>Math.floor(st().coins),night=()=>{const m=minute();return m>=1140||m<330};
- const CITY='city-coralita',DIVE='city-coralita-dive',CONE='city-coralita-cone',LAMP='city-coralita-lighthouse',INN='city-coralita-inn',ROOMS=[DIVE,CONE,LAMP,INN];
- const has=sc=>sc===CITY||ROOMS.includes(sc);
+ const CITY='city-coralita',DIVE='city-coralita-dive',CONE='city-coralita-cone',LAMP='city-coralita-lighthouse',INN='city-coralita-inn',ROOMS=[DIVE,CONE,LAMP,INN],SEA='city-coralita-reef',TOP='city-coralita-lamproom',DEEP=[SEA,TOP];
+ const has=sc=>sc===CITY||ROOMS.includes(sc)||DEEP.includes(sc);
  const ROOM={[DIVE]:{name:'Reef & Fin',open:480,close:1020,door:{x:240,y:470},shut:'🤿 Reef & Fin is shut. Kai opens at 8am and rinses the last mask at 5pm.'},
   [CONE]:{name:'The Conch & Cone',open:600,close:1260,door:{x:645,y:470},shut:'🍧 The Conch & Cone is closed. Lulu opens at 10am and scoops the last cone at 9pm.'},
   [LAMP]:{name:'The Lighthouse',open:480,close:1320,door:{x:1450,y:470},shut:'🔦 The lighthouse door is bolted. Maud lets visitors up from 8am until 10pm.'},
   [INN]:{name:'The Driftwood Inn',open:360,close:1380,door:{x:1040,y:470},shut:'🌺 The Driftwood Inn is locked for the night. June opens the door at 6am, with the kettle already on.'}};
- const roomOpen=sc=>{const m=minute(),r=ROOM[sc];return !!r&&m>=r.open&&m<r.close};
+ // on festival days Kai, Lulu and Maud take their work down to the beach, so their doors are shut while the fair is on
+ const fair=()=>!!fest()&&minute()>=600&&minute()<1080,fairShut=sc=>(sc===DIVE||sc===CONE||sc===LAMP)&&fair();
+ const FAIR_SHUT={[DIVE]:'🎪 Reef & Fin is shut for the festival. Kai is taking snorkellers out from his stall on the beach.',[CONE]:'🎪 The Conch & Cone is shut for the festival. Lulu has wheeled Granddad’s pink cart down to the beach.',[LAMP]:'🎪 The lighthouse door is shut for the festival. Maud is at her lookout on the beach, and she’ll take you up from there.'};
+ const roomOpen=sc=>{const m=minute(),r=ROOM[sc];if(fairShut(sc))return false;return !!r&&m>=r.open&&m<r.close},shutMsg=sc=>fairShut(sc)?FAIR_SHUT[sc]:ROOM[sc].shut;
+ // the reef and the lamp room: you only get there with Kai or Maud, and they stay with you
+ let diving=false,reefToday='',spotted=false,reefFrom='shop',upTop=false,topFrom='stairs',looked=false,downStairs=false;
  let backAt=null,fromRoom=false,pickSyrup='';const seen=new Set();
  // ---------------------------------------------------------------- through the year
  const dayOfSeason=()=>((day()-1)%7+7)%7;
@@ -205,39 +210,51 @@ function setup(api,kit){
  // ---------------------------------------------------------------- where everybody is
  // FIRE is the bonfire on the beach; everybody gathers round it from 8pm
  function spot(id){if(away(id))return null;const m=minute(),wet=raining(),f=fest(),fair=!!f&&m>=600&&m<1080,fire=fireNow();
-  if(id==='maud'){if(fair)return {sc:CITY,x:1010,y:690};if(m>=360&&m<480&&!wet)return {sc:CITY,x:1340,y:760,act:'walk'};if(m>=720&&m<780&&!wet)return {sc:CITY,x:1300,y:548};
+  if(id==='maud'){if(upTop)return {sc:TOP,x:300,y:660,act:'keeper'};if(fair)return {sc:CITY,x:1296,y:736,act:'lookout'};if(m>=360&&m<480&&!wet)return {sc:CITY,x:1340,y:760,act:'walk'};if(m>=720&&m<780&&!wet)return {sc:CITY,x:762,y:866,act:'picnic'};
    if(m>=480&&m<1320)return {sc:LAMP,x:750,y:440,act:'desk'};return null}
-  if(id==='kai'){if(fair)return {sc:CITY,x:820,y:690};if(m>=420&&m<480)return {sc:CITY,x:250,y:700,act:'gear'};if(m>=720&&m<780)return {sc:CONE,x:230,y:690};
+  if(id==='kai'){if(diving)return {sc:SEA,x:640,y:560,act:'swim'};if(fair)return {sc:CITY,x:418,y:700,act:'stall'};if(m>=420&&m<480)return {sc:CITY,x:250,y:700,act:'gear'};if(m>=720&&m<780)return {sc:CONE,x:230,y:690};
    if(m>=480&&m<1020)return {sc:DIVE,x:480,y:452};if(m>=1020&&m<1140)return wet?{sc:INN,x:760,y:560}:{sc:CITY,x:1240,y:860,act:'board'};if(fire)return {sc:CITY,x:410,y:790,act:'fire'};return null}
-  if(id==='lulu'){if(m>=480&&m<600)return {sc:CITY,x:770,y:520,act:'sweep'};if(m>=600&&m<1260)return {sc:CONE,x:480,y:452};if(m>=1260&&m<1350)return {sc:CITY,x:590,y:800,act:'fire'};return null}
-  if(id==='oscar'){if(m>=300&&m<660)return {sc:CITY,x:150,y:1036,act:'fish'};if(m>=660&&m<780)return wet?{sc:INN,x:690,y:700,act:'cards'}:{sc:CITY,x:470,y:524,act:'nets'};
-   if(m>=780&&m<900)return wet?{sc:INN,x:690,y:700,act:'cards'}:grew('hammock')?{sc:CITY,x:1300,y:650,act:'nap'}:{sc:CITY,x:470,y:524,act:'nets'};
-   if(m>=900&&m<1080)return wet?{sc:INN,x:690,y:700,act:'cards'}:{sc:CITY,x:150,y:1036,act:'fish'};if(m>=1080&&m<1260)return {sc:INN,x:690,y:700,act:'cards'};return null}
+  if(id==='lulu'){if(m>=480&&m<600)return {sc:CITY,x:770,y:520,act:'sweep'};if(fair)return {sc:CITY,x:690,y:664,act:'cart'};if(m>=600&&m<1260)return {sc:CONE,x:480,y:452};if(m>=1260&&m<1350)return {sc:CITY,x:590,y:800,act:'fire'};return null}
+  if(id==='oscar'){const mend={sc:CITY,x:384,y:712,act:'nets'},cardsIn={sc:INN,x:690,y:700,act:'cards'};if(fair)return {sc:CITY,x:1010,y:692,act:'judge'};if(m>=300&&m<660)return {sc:CITY,x:150,y:1036,act:'fish'};if(m>=660&&m<780)return wet?cardsIn:mend;
+   if(m>=780&&m<900)return wet?cardsIn:grew('hammock')?{sc:CITY,x:1300,y:650,act:'nap'}:mend;
+   if(m>=900&&m<1080)return wet?cardsIn:{sc:CITY,x:150,y:1036,act:'fish'};if(m>=1080&&m<1260)return cardsIn;if(fire)return {sc:CITY,x:368,y:846,act:'fire'};return null}
   if(id==='pearl'){if(fair)return {sc:CITY,x:840,y:770,act:'castle'};if(m>=540&&m<960)return wet?{sc:INN,x:190,y:720,act:'paint'}:{sc:CITY,x:840,y:770,act:'castle'};
    if(m>=960&&m<1080)return {sc:CITY,x:1060,y:Math.min(870,tideY()-36),act:'comb'};if(m>=1080&&m<1200)return {sc:INN,x:420,y:700,act:'jigsaw'};if(fire)return {sc:CITY,x:440,y:850,act:'fire'};return null}
-  if(id==='remy'){if(fair)return {sc:CITY,x:1120,y:652,act:'guard'};if(m>=720&&m<780)return {sc:CONE,x:730,y:690};if(m>=420&&m<1140)return wet?{sc:DIVE,x:730,y:690}:{sc:CITY,x:1120,y:652,act:'guard'};
+  if(id==='remy'){if(fair)return {sc:CITY,x:1120,y:652,act:'guard'};if(m>=720&&m<780)return {sc:CONE,x:730,y:690};if(m>=420&&m<480&&!wet)return {sc:CITY,x:906,y:716,act:'stretch'};if(m>=420&&m<1140)return wet?{sc:DIVE,x:730,y:690}:{sc:CITY,x:1120,y:652,act:'guard'};
    if(m>=1140&&m<1200)return {sc:INN,x:830,y:700,act:'cards'};if(fire)return {sc:CITY,x:560,y:850,act:'fire'};return null}
   if(id==='june'){if(fair)return {sc:CITY,x:960,y:720};if(m>=360&&m<660)return {sc:INN,x:240,y:456,act:'desk'};if(m>=660&&m<780)return wet?{sc:INN,x:240,y:456,act:'desk'}:{sc:CITY,x:1206,y:520,act:'water'};
+   if(m>=840&&m<960&&!wet)return {sc:CITY,x:1036,y:838,act:'read'};
    if(m>=780&&m<1140)return {sc:INN,x:240,y:456,act:'desk'};if(m>=1140&&m<1200)return {sc:CITY,x:560,y:780,act:'kindle'};if(fire)return {sc:CITY,x:500,y:752,act:'uke'};return null}
   return null}
  const here=(id,sc)=>spot(id)?.sc===sc,there=(id,act)=>{const p=spot(id);return !!p&&(!act||p.act===act)};
  const done=(k,t)=>{api.save();api.updateUI();api.closeModal();api.notify(t)};
+ const kaiTrips=()=>here('kai',DIVE)||there('kai','stall'),luluServes=()=>here('lulu',CONE)||there('lulu','cart');
  // ---------------------------------------------------------------- Reef & Fin
- function diveCounter(){const s=C(),kai=here('kai',DIVE),went=s.snorkelDay===day();if(!roomOpen(DIVE))return api.notify(ROOM[DIVE].shut);
-  api.showModal('sp-co-dive',`<div class="hh-panel"><header><span class="hh-ico">🤿</span><div><h2>Reef & Fin</h2><p>${kai?'Kai behind the counter, in a wetsuit as usual':'Kai has popped out for a shave ice, back at one'} · open 8am to 5pm · You have 🪙 ${coinsNow()}</p></div></header>
+ function diveCounter(){const s=C(),kai=kaiTrips(),stall=there('kai','stall'),went=s.snorkelDay===day();if(!stall&&!roomOpen(DIVE))return api.notify(shutMsg(DIVE));
+  const where=stall?'Kai’s festival stall: a trestle table of masks and fins, and a sign that says REEF TRIPS':kai?'Kai behind the counter, in a wetsuit as usual':spot('kai')?.sc===CONE?'Kai has popped out for a shave ice, back at one':'Kai is out, back soon';
+  api.showModal('sp-co-dive',`<div class="hh-panel"><header><span class="hh-ico">🤿</span><div><h2>${stall?'Reef trips with Kai':'Reef & Fin'}</h2><p>${where} · ${stall?'all through the festival':'open 8am to 5pm'} · You have 🪙 ${coinsNow()}</p></div></header>
    <div class="hh-list"><div class="hh-row${went?' dim':''}"><span class="hh-emo">🤿</span><div><b>Snorkel the reef with Kai</b><small>${went?'You’ve been out on the reef today.':raining()?'Kai won’t take anyone out in the rain. It clears by four.':kai?'Mask, snorkel and fins, and an hour on the reef with Kai':'Kai takes everybody out himself, so wait for him to get back'}</small></div>${went?'<span class="hh-tag">✓ Today</span>':`<button data-act="sp-co-snorkel" ${kai&&!raining()&&coinsNow()>=SNORKEL_FEE?'':'disabled'}>🪙 ${SNORKEL_FEE}</button>`}</div></div>
    <p class="hh-section">Your reef log · ${s.reef.length}/${REEF.length}</p><div class="hh-chips">${REEF.map(x=>`<span title="${s.reef.includes(x[0])?esc(x[2]):'Not yet'}">${s.reef.includes(x[0])?x[1]:'❔'}</span>`).join('')}</div>
    <p class="hh-note">🐢 Look, don’t touch. Every trip out, Kai shows you something new.</p></div>`)}
+ function reefPick(){const s=C(),m=minute(),ok=x=>x[0]==='dolphin'?m<660:x[0]==='shark'?season()!==3:true,left=REEF.filter(x=>!s.reef.includes(x[0])&&ok(x)),all=REEF.filter(ok);return (left.length?left[day()%left.length]:all[day()%all.length])[0]}
  function snorkel(){const s=C();api.closeModal();if(away('kai'))return api.notify('🤿 Kai has moved to Maplewood. He left the shop to his cousin, who only rents out pedal boats.');
-  if(!here('kai',DIVE))return api.notify(spot('kai')?.sc===CITY||spot('kai')?.sc===CONE?'🤿 “Meet me at the shop,” says Kai. “I’ll find you a mask that doesn’t leak.”':'🤿 Kai takes snorkellers out from Reef & Fin, 8am to 5pm.');
+  if(!kaiTrips())return api.notify(spot('kai')?.sc===CITY||spot('kai')?.sc===CONE?'🤿 “Meet me at the shop,” says Kai. “I’ll find you a mask that doesn’t leak.”':'🤿 Kai takes snorkellers out from Reef & Fin, 8am to 5pm.');
   if(s.snorkelDay===day())return api.notify('🤿 Your fins are drying on the rail. Kai says the reef will still be there tomorrow.');
   if(raining())return api.notify('🌧️ “Not in the rain,” says Kai. “You can’t see a thing under the water. Come back after four.”');
   if(st().coins<SNORKEL_FEE)return api.notify(`Snorkel gear is 🪙 ${SNORKEL_FEE} for the day.`);
-  api.coins(-SNORKEL_FEE);s.snorkelDay=day();st().minute+=60;heartsUp('kai',3);api.changeNeed('fun',16);api.changeNeed('energy',-8);
-  const m=minute(),ok=x=>x[0]==='dolphin'?m<660:x[0]==='shark'?season()!==3:true,left=REEF.filter(x=>!s.reef.includes(x[0])&&ok(x)),x=left.length?left[day()%left.length]:REEF.filter(ok)[day()%REEF.filter(ok).length];
-  const fresh=!s.reef.includes(x[0]);if(fresh)s.reef.push(x[0]);let msg=`🤿 You float face-down over the reef with Kai, breathing loud through your snorkel. He points, and there is ${x[2]}, ${x[3]}.${fresh?` (${s.reef.length}/${REEF.length} in your reef log)`:''}`;
+  api.coins(-SNORKEL_FEE);s.snorkelDay=day();heartsUp('kai',3);api.changeNeed('fun',16);api.changeNeed('energy',-8);
+  reefToday=reefPick();spotted=false;reefFrom=there('kai','stall')?'beach':'shop';diving=true;api.save();api.updateUI();api.go(SEA);
+  api.notify('🤿 You pull on the mask and flop backwards off Kai’s little boat. Under the water everything goes quiet and blue. Kai points down at the reef: there’s something new to find today.')}
+ function spotIt(quiet){const s=C(),x=REEF.find(r=>r[0]===reefToday);if(!x)return '';if(spotted){if(!quiet)api.notify(`🤿 ${x[2][0].toUpperCase()+x[2].slice(1)}, ${x[3]}. Kai gives you a thumbs-up through his mask.`);return ''}
+  spotted=true;const fresh=!s.reef.includes(x[0]);if(fresh)s.reef.push(x[0]);heartsUp('kai',1);let msg=`🤿 There it is: ${x[2]}, ${x[3]}.${fresh?` (${s.reef.length}/${REEF.length} in your reef log)`:''}`;
   if(fresh&&s.reef.length===REEF.length){api.coins(60);msg+=' That’s the whole reef! Kai gives you his old mask, the one with the scratch, and 🪙 60.'}
-  done(s,msg)}
+  if(quiet)return msg;done(s,msg);return msg}
+ function surface(){const s=C(),late=spotted?'':spotIt(true);diving=false;st().minute+=60;api.save();api.updateUI();
+  if(reefFrom==='shop'&&roomOpen(DIVE)){fromRoom=true;api.go(DIVE);fromRoom=false}else{backAt=reefFrom==='beach'?{x:470,y:720}:ROOM[DIVE].door;fromRoom=true;api.go(CITY);backAt=null;fromRoom=false}
+  api.notify(late?`🤿 On the way back up, Kai taps your arm and points. ${late.replace(/^🤿 /,'')}`:'🤿 You climb back into the boat, salty and blinking. Kai wrings out his hair and says that was a good one.')}
+ function coral(){api.notify(['🪸 Brain coral, pink and orange, with tiny fish darting in and out of the grooves.','🪸 A purple sea fan, swaying in the current like a slow wave goodbye.','🪸 Staghorn coral. A little fish has claimed one branch and is guarding it very fiercely.'][(day()+(spotted?1:0))%3])}
+ function clam(){api.notify(['🐚 A giant clam, as big as a laundry basket. As your shadow passes over it, it closes, very slowly and very politely.','🐚 The giant clam’s lips are blue and green, with little spots like stars. Kai mimes: don’t put your hand in.'][day()%2])}
+ function shadowFish(){api.notify(['🐟 A whole school of silver fish turns at once, like one big shining animal.','🐠 A parrotfish crunches on the coral. That crunching is how the sand is made, Kai told you.','🐟 Some tiny blue fish hide in the coral as you float over, then peep out again.'][(day()+minute())%3])}
  function tank(){api.notify(['🐠 A big tank of little reef fish. One stripy fellow follows your finger up and down the glass.','🐠 Kai’s tank has a tiny sunken ship in it, and a very proud hermit crab living in the funnel.','🐠 A sign on the tank: “PLEASE DON’T TAP. THEY KNOW.”'][day()%3])}
  function chart(){const s=C();api.showModal('sp-co-chart',`<div class="hh-panel"><header><span class="hh-ico">🗺️</span><div><h2>The reef chart</h2><p>Kai’s hand-drawn map of the reef, with a pin for every creature</p></div></header>
    <div class="hh-list">${REEF.map(x=>`<div class="hh-row${s.reef.includes(x[0])?'':' dim'}"><span class="hh-emo">${s.reef.includes(x[0])?x[1]:'❔'}</span><div><b>${s.reef.includes(x[0])?esc(x[2][0].toUpperCase()+x[2].slice(1)):'Not seen yet'}</b><small>${s.reef.includes(x[0])?esc(x[3]):x[0]==='dolphin'?'Kai says the dolphins come by in the mornings':x[0]==='shark'?'Somewhere under a ledge, except in winter':'Somewhere on the reef'}</small></div></div>`).join('')}</div></div>`)}
@@ -245,25 +262,25 @@ function setup(api,kit){
  function boards(){api.notify(here('kai',DIVE)?'🏄 “That long one’s mine,” says Kai. “The short one’s Remy’s. The one with the bite out of it is a long story.”':'🏄 Surfboards on the wall, one with a bite out of the corner. There is a long story there.')}
  // ---------------------------------------------------------------- the Conch & Cone
  const shaveHave=(a,b)=>C().shaves.includes(a+'-'+b);
- function coneCounter(){const s=C(),sc=scoop(),ate=s.scoopDay===day(),made=s.shaveDay===day(),lulu=here('lulu',CONE);if(!roomOpen(CONE))return api.notify(ROOM[CONE].shut);
-  api.showModal('sp-co-cone',`<div class="hh-panel"><header><span class="hh-ico">🍧</span><div><h2>The Conch & Cone</h2><p>Lulu behind the counter, humming · open 10am to 9pm · You have 🪙 ${coinsNow()}</p></div></header>
+ function coneCounter(){const s=C(),sc=scoop(),ate=s.scoopDay===day(),made=s.shaveDay===day(),lulu=luluServes(),cart=there('lulu','cart');if(!cart&&!roomOpen(CONE))return api.notify(shutMsg(CONE));
+  api.showModal('sp-co-cone',`<div class="hh-panel"><header><span class="hh-ico">🍧</span><div><h2>${cart?'Granddad’s ice cart':'The Conch & Cone'}</h2><p>${cart?'Lulu at the pink cart on the beach, ringing the little bell · all through the festival':lulu?'Lulu behind the counter, humming · open 10am to 9pm':'Lulu is out for a minute · open 10am to 9pm'} · You have 🪙 ${coinsNow()}</p></div></header>
    <div class="hh-list"><div class="hh-row${ate?' dim':''}"><span class="hh-emo">${sc[1]}</span><div><b>Scoop of the day: ${esc(sc[2])}</b><small>${esc(sc[3])}, in a waffle cone</small></div>${ate?'<span class="hh-tag">✓ Today</span>':`<button data-act="sp-co-scoop" ${lulu&&coinsNow()>=SCOOP_FEE?'':'disabled'}>🪙 ${SCOOP_FEE}</button>`}</div>
     <div class="hh-row${made?' dim':''}"><span class="hh-emo">🍧</span><div><b>Build a shave ice with Lulu</b><small>${made?'You made one today.':'Pick a syrup and a topping, and she shaves the ice by hand'}</small></div>${made?'<span class="hh-tag">✓ Today</span>':`<button data-act="sp-co-ice" ${lulu?'':'disabled'}>🪙 ${SHAVE_FEE}</button>`}</div></div>
    <p class="hh-section">Scoops you’ve tried · ${s.scoops.length}/${SCOOPS.length}</p><div class="hh-chips">${SCOOPS.map(x=>`<span title="${s.scoops.includes(x[0])?esc(x[2]):'Not yet'}">${s.scoops.includes(x[0])?x[1]:'❔'}</span>`).join('')}</div>
    <p class="hh-section">Shave ices · ${s.shaves.length}/16</p><div class="hh-chips">${SYRUPS.flatMap(a=>TOPS.map(b=>`<span title="${a[2]} · ${b[2]}">${shaveHave(a[0],b[0])?a[1]:'❔'}</span>`)).join('')}</div></div>`)}
- function eatScoop(){const s=C(),x=scoop();if(s.scoopDay===day()||!here('lulu',CONE))return;if(st().coins<SCOOP_FEE)return api.notify(`A scoop is 🪙 ${SCOOP_FEE}.`);
+ function eatScoop(){const s=C(),x=scoop();if(s.scoopDay===day()||!luluServes())return;if(st().coins<SCOOP_FEE)return api.notify(`A scoop is 🪙 ${SCOOP_FEE}.`);
   api.coins(-SCOOP_FEE);s.scoopDay=day();const fresh=!s.scoops.includes(x[0]);if(fresh)s.scoops.push(x[0]);api.changeNeed('hunger',14);api.changeNeed('fun',8);
   const who=PERSON_IDS.filter(id=>here(id,CONE));for(const id of who)heartsUp(id,1);
   done(s,`🍨 ${x[2]}, ${x[3]}. It starts melting down your wrist straight away, which Lulu says is how you know it’s good.${fresh?` (${s.scoops.length}/${SCOOPS.length} of Lulu’s scoops tried)`:''}`)}
  function shave(){const s=C();api.closeModal();if(away('lulu'))return api.notify('🍧 Lulu took Granddad’s cart to Maplewood. The Conch & Cone sells lollies from a freezer now.');
-  if(!here('lulu',CONE))return api.notify(roomOpen(CONE)?'🍧 Lulu is out. She’s back behind the counter soon.':'🍧 “Come and see me at the Conch & Cone,” says Lulu. “Ten in the morning till nine at night.”');
+  if(!luluServes())return api.notify(roomOpen(CONE)?'🍧 Lulu is out. She’s back behind the counter soon.':'🍧 “Come and see me at the Conch & Cone,” says Lulu. “Ten in the morning till nine at night.”');
   if(s.shaveDay===day())return api.notify('🍧 “One masterpiece a day,” says Lulu. “Any more and you’ll get brain freeze.”');
   api.showModal('sp-co-ice',`<div class="hh-panel"><header><span class="hh-ico">🍧</span><div><h2>Shave ice with Lulu</h2><p>🪙 ${SHAVE_FEE} · ${s.shaves.length}/16 made</p></div></header>
    <p class="hh-section">${pickSyrup?'And on top?':'Which syrup?'}</p>
    <div class="hh-seg hh-wrap">${pickSyrup?TOPS.map(b=>`<button data-act="sp-co-top" data-id="${b[0]}">${b[1]} ${b[2]}</button>`).join(''):SYRUPS.map(a=>`<button data-act="sp-co-syrup" data-id="${a[0]}" ${coinsNow()<SHAVE_FEE?'disabled':''}><span style="color:${a[3]}">●</span> ${a[2]}</button>`).join('')}</div>
    <div class="hh-chips">${SYRUPS.flatMap(a=>TOPS.map(b=>`<span title="${a[2]} · ${b[2]}">${shaveHave(a[0],b[0])?a[1]:'❔'}</span>`)).join('')}</div></div>`)}
  function syrup(id){if(!SYRUPS.some(x=>x[0]===id))return;pickSyrup=id;shave()}
- function topping(id){const s=C(),a=SYRUPS.find(x=>x[0]===pickSyrup),b=TOPS.find(x=>x[0]===id);if(!a||!b||s.shaveDay===day()||!here('lulu',CONE))return;
+ function topping(id){const s=C(),a=SYRUPS.find(x=>x[0]===pickSyrup),b=TOPS.find(x=>x[0]===id);if(!a||!b||s.shaveDay===day()||!luluServes())return;
   if(st().coins<SHAVE_FEE)return api.notify(`A shave ice is 🪙 ${SHAVE_FEE}.`);api.coins(-SHAVE_FEE);s.shaveDay=day();pickSyrup='';heartsUp('lulu',2);api.changeNeed('hunger',12);api.changeNeed('fun',12);
   const key=a[0]+'-'+b[0],fresh=!s.shaves.includes(key);if(fresh)s.shaves.push(key);
   let msg=`🍧 Lulu shaves a snowy mountain of ice into a paper cone, and you pour on the ${a[2].toLowerCase()} syrup yourself, then ${b[3]}. ${fresh?`A new one! (${s.shaves.length}/16)`:'An old favourite.'}`;
@@ -274,16 +291,23 @@ function setup(api,kit){
  function shellWall(){api.notify(grew('mural')?'🐢 Through the window you can see the edge of Pearl’s mural: the Skylark’s wing, and a turtle’s flipper.':'🐚 A window full of shells on strings. They tinkle when the door opens.')}
  function stool(){api.notify(['🪑 You spin round once on a stool. It’s impossible not to.','🪑 You sit at the little table and watch people walk by with dripping cones.','🪑 There’s sand under every table. Lulu says it’s part of the décor.'][day()%3])}
  // ---------------------------------------------------------------- the lighthouse
- function climb(){const s=C();api.closeModal();if(!roomOpen(LAMP))return api.notify(ROOM[LAMP].shut);
-  if(spot('maud')?.sc===CITY&&!away('maud'))return api.notify('🔦 “I’ll take you up after lunch,” says Maud. “The stairs are tricky, and I like to count them with people.”');
+ function climb(){const s=C();api.closeModal();const tour=there('maud','lookout');if(!tour&&!roomOpen(LAMP))return api.notify(shutMsg(LAMP));
+  if(!tour&&spot('maud')?.sc===CITY&&!away('maud'))return api.notify('🔦 “I’ll take you up after lunch,” says Maud. “The stairs are tricky, and I like to count them with people.”');
   if(s.lampDay===day())return api.notify('🔦 Your legs remember the hundred and twelve steps from earlier. Once a day is plenty.');
   s.lampDay=day();api.changeNeed('fun',14);api.changeNeed('energy',-6);if(!away('maud'))heartsUp('maud',2);
-  const m=minute(),w=weather(),k=season(),dark=m>=1170||m<330,dusk=m>=1050&&m<1170;
-  const can={dolphins:m<660,ferry:m>=480&&m<1080&&w!=='fog',regatta:m>=720&&m<1020&&k<2&&w!=='rain',whales:k===3,flash:dusk&&w==='clear',glow:dark&&(k===1||k===2),star:dark&&w!=='rain',storm:w==='rain'||(k===1&&m>=840&&m<1080)};
-  const left=SIGHTS.filter(x=>can[x[0]]&&!s.sights.includes(x[0]));const who=away('maud')?'the new keeper':'Maud';
-  if(left.length){const x=left[0];s.sights.push(x[0]);let msg=`🔭 A hundred and twelve steps up, ${who} lets you out onto the gallery round the lamp. You can see the whole island, and ${x[2]}. (${s.sights.length}/${SIGHTS.length} sightings)`;
+  upTop=true;topFrom=tour?'beach':'stairs';looked=false;api.save();api.updateUI();api.go(TOP);
+  api.notify(`🔦 A hundred and twelve steps, round and round${tour?', with Maud counting every one out loud':''}, and then a little iron door. You’re in the lamp room at the very top. ${away('maud')?'The new keeper':'Maud'} says the brass telescope is the best seat on the island.`)}
+ function lookOut(){const s=C();if(looked)return api.notify('🔭 You’ve had your look for today. Maud says the sea is like a book: you read a page at a time.');looked=true;
+  const m=minute(),w=weather(),k=season(),dk=m>=1170||m<330,dsk=m>=1050&&m<1170;
+  const can={dolphins:m<660,ferry:m>=480&&m<1080&&w!=='fog',regatta:m>=720&&m<1020&&k<2&&w!=='rain',whales:k===3,flash:dsk&&w==='clear',glow:dk&&(k===1||k===2),star:dk&&w!=='rain',storm:w==='rain'||(k===1&&m>=840&&m<1080)};
+  const left=SIGHTS.filter(x=>can[x[0]]&&!s.sights.includes(x[0]));
+  if(left.length){const x=left[0];s.sights.push(x[0]);let msg=`🔭 You put your eye to the brass telescope, and there is ${x[2]}. (${s.sights.length}/${SIGHTS.length} sightings)`;
    if(s.sights.length===SIGHTS.length){api.coins(60);msg+=' That’s everything the lighthouse can show you. Maud writes your name in the log as an honorary keeper, and gives you 🪙 60.'}return done(s,msg)}
-  done(s,`🔭 A hundred and twelve steps up, out onto the gallery. ${foggy()?'The fog is so thick you can’t see the beach. Somewhere below, a gull complains.':VIEWS[k]} ${s.sights.length<SIGHTS.length?'Maud says different hours show different things.':''}`)}
+  done(s,`🔭 ${foggy()?'The fog is so thick you can’t see the beach. Somewhere below, a gull complains.':VIEWS[k]} ${s.sights.length<SIGHTS.length?'Maud says different hours show different things.':''}`)}
+ function lens(){api.notify(dark()||foggy()?'💡 The great glass lens turns slowly round the lamp, throwing its beam out over the sea. Up close it hums, very quietly, like a cat.':['💡 The lens is taller than you: rings and rings of glass, like a beehive made of ice. Maud polishes it every morning with a soft cloth.','💡 In the daytime the lens is still. Sunlight goes through it and makes tiny rainbows all over the walls.'][day()%2])}
+ function galleryDoor(){api.notify('🌬️ You step out onto the gallery for a second. The wind takes your breath away and very nearly your hat. Barnaby the gull doesn’t even blink.')}
+ function descend(){upTop=false;if(topFrom==='beach'||!roomOpen(LAMP)){backAt=ROOM[LAMP].door;fromRoom=true;api.go(CITY);backAt=null;fromRoom=false}else{downStairs=true;fromRoom=true;api.go(LAMP);fromRoom=false;downStairs=false}
+  api.notify('🔦 A hundred and twelve steps back down. Your knees count every one.')}
  function logbook(){const m=minute(),k=season();
   api.showModal('sp-co-log',`<div class="hh-panel hh-letter"><header><span class="hh-ico">📓</span><div><h2>The lighthouse log</h2><p>${away('maud')?'The last pages are in Maud’s handwriting':'Maud writes in it every hour, in pencil'}</p></div></header>
    <p class="hh-body">${['“6am. Wind light, sea calm. Oscar out at the pier, as ever. Barnaby on the rail, as ever.”','“10am. The ferry, inbound, on time. A small boy waving from the top deck. I waved back.”','“2pm. Pearl’s castle has four towers today. The tide will have it by six. She knows.”','“7pm. A fine evening. Lit the lamp. Remy is pretending not to be cold.”'][(day()+hour())%4]}</p>
@@ -355,15 +379,54 @@ function setup(api,kit){
  function fish(){const s=C();if(!there('oscar','fish'))return api.notify('🎣 The end of the pier. There’s a dip in the planks where three Penhallows have stood.');
   if(s.fishDay===day())return api.notify('🎣 “That’s your fish for the day,” says Oscar. “Leave some for tomorrow.”');
   s.fishDay=day();st().minute+=40;heartsUp('oscar',3);api.changeNeed('fun',10);
-  const left=CATCH.filter(x=>!s.catches.includes(x[0])),x=left.length?left[(day()*7)%left.length]:CATCH[day()%CATCH.length],fresh=!s.catches.includes(x[0]);if(fresh)s.catches.push(x[0]);
+  const left=CATCH.filter(x=>!s.catches.includes(x[0])),x=left.length?left[(day()*7)%left.length]:CATCH[day()%CATCH.length],fresh=!s.catches.includes(x[0]);if(fresh)s.catches.push(x[0]);landed=x[0];
   if(x[3])api.addIngredient?.('fish',1);
-  done(s,`🎣 You and Oscar sit with your legs over the end of the pier and wait. And wait. Then the float dips, and you reel in ${x[2]}!${x[3]?' Oscar wraps it in newspaper for your pantry.':''}${fresh?` (${s.catches.length}/${CATCH.length} in Oscar’s catch book)`:''}`)}
+  moment(s,'fish',`🎣 You and Oscar sit with your legs over the end of the pier and wait. And wait. Then the float dips, and you reel in ${x[2]}!${x[3]?' Oscar wraps it in newspaper for your pantry.':''}${fresh?` (${s.catches.length}/${CATCH.length} in Oscar’s catch book)`:''}`)}
+ let landed='';
+ // a short moving picture of the moment, shown with the result
+ function moment(s,kind,msg){api.save();api.updateUI();
+  api.showModal('sp-co-moment',`<div class="hh-panel"><canvas id="sp-co-vig" width="480" height="240" style="width:100%;height:auto;image-rendering:pixelated;border-radius:12px;display:block;margin:0 0 10px;background:#8ed0e8"></canvas><p class="hh-body">${msg}</p><div class="hh-actions"><button class="hh-primary" data-act="sp-co-ok">${kind==='fish'?'🎣 What a catch':'🏊 Lovely'}</button></div></div>`);
+  if(typeof document==='undefined'||typeof requestAnimationFrame!=='function')return;const cv=document.getElementById('sp-co-vig'),HP=HP0();if(!cv||!HP?.ready)return;const g=cv.getContext('2d');g.imageSmoothingEnabled=false;const t0=performance.now();
+  const frame=now=>{if(!cv.isConnected)return;const t=(now-t0)/1000;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,480,240);g.setTransform(.5,0,0,.5,0,0);(kind==='fish'?vigFish:vigSwim)(g,HP.P,HP,t);requestAnimationFrame(frame)};requestAnimationFrame(frame)}
+ function vigSky(g,P,t,horizon){const R=RR,b=skyBands(),wa=sea();for(let i=0;i<5;i++)R(g,b[i],0,i*(horizon/5),960,horizon/5+1);
+  if(!dark()&&!raining())for(const [cx,cy,sp] of [[120,40,1],[620,80,1.4]]){const x=Math.round((cx+t*14*sp)%1100)-80;for(const [dx,dy,w] of [[0,12,96],[18,0,54],[48,6,42]])R(g,'#ffffff',x+dx,cy+dy,w,18)}
+  R(g,wa[0],0,horizon,960,480-horizon);R(g,wa[2],0,horizon,960,9);for(let i=0;i<40;i++){const x=((i*157+Math.floor(t*8)*(i%3?3:-3))%1060)-60,y=horizon+20+((i*41)%(470-horizon));R(g,i%3?wa[1]:wa[3],x,y,i%4?18:30,3)}}
+ function vigSwim(g,P,HP,t){const R=RR,wa=sea(),hz=150;vigSky(g,P,t,hz);
+  const bob=Math.round(Math.sin(t*1.6)*2)*3,ra=A(g,420,250+bob);ra(P.out,0,0,70,10);ra(BW[2],1,1,68,7);for(let k=0;k<7;k++)ra(BW[0],1+k*10,1,1,7);ra(BW[4],1,1,68,1);ra(P.out,60,-16,2,17);ra(P.out,66,-16,2,17);for(let k=0;k<4;k++)ra(P.out,60,-14+k*4,8,1);// the raft and its little ladder
+  g.save();g.beginPath();g.rect(0,0,960,256+bob);g.clip();sitting(g,HP,look('remy'),520,258+bob,t,false);g.restore();
+  R(g,wa[1],410,280+bob,230,12);for(let x=410;x<640;x+=12)R(g,'#f4fbf6',x,278+bob+Math.round(Math.sin(x/20+t*3))*3,6,3);// water lapping at the raft
+  const sx=300+Math.round(Math.sin(t*.7)*24),sy=318,b2=A(g,sx,sy),st=Math.floor(t*4)%2;// you, swimming over
+  for(let r=0;r<3;r++){const w=12+r*8+Math.round((t*6)%8);b2('#f4fbf6',-w,6+r*2,2*w,1)}
+  b2(P.out,-5,-6,10,10);b2('#f0c8a4',-4,-5,8,8);b2('#6a4a3a',-4,-6,8,3);b2(P.out,-2,-2,1,1);b2(P.out,2,-2,1,1);// a head above the water
+  b2(P.out,st?-16:8,st?-4:2,8,3);b2('#f0c8a4',st?-15:9,st?-3:3,6,1);for(let k=0;k<4;k++)b2('#f4fbf6',(st?-20:14)+k*3,(st?-8:-2)-(k%2)*2,2,2);// splashing
+  if(season()===3){for(let i=0;i<20;i++)R(g,'#ffffff',((i*97+t*30)%960),((i*61+t*60)%240),3,3)}
+  const gl=A(g,Math.round((t*50)%1100)-60,60);gl(P.out,0,2,4,1);gl(P.out,4,0,3,2);gl(P.out,7,2,4,1)}// a gull overhead
+ function vigFish(g,P,HP,t){const R=RR,hz=170;vigSky(g,P,t,hz);
+  R(g,P.out,0,330,560,150);for(let y=333;y<480;y+=15){R(g,BW[1],0,y,557,15);R(g,y%30?BW[2]:BW[3],0,y+2,557,11)}for(const px of [120,420]){R(g,P.out,px-3,470,12,20)}// the end of the pier
+  sitting(g,HP,look('oscar'),380,342,t,false);const o=A(g,380,342);o(P.out,8,-3,10,6);o('#6e8a9a',9,-2,8,4);// Oscar on the edge, and his tackle box
+  const ph=t%6,hooked=ph>3.4,fy=hooked?0:Math.round(Math.sin(t*2.4)*1.2);// the float bobs, dips, and then up comes the fish
+  const tipX=680,tipY=240;g.strokeStyle=P.out;g.lineWidth=3;g.beginPath();g.moveTo(140,480);g.quadraticCurveTo(420,250,tipX,tipY);g.stroke();// your rod, over the end of the pier
+  g.strokeStyle='#3b3b44';g.lineWidth=2;g.beginPath();g.moveTo(330,282);g.quadraticCurveTo(470,220,600,232);g.stroke();// Oscar's rod
+  const fx=760,fl=hooked?300-Math.min(90,(ph-3.4)*120):372+fy*3;g.beginPath();g.moveTo(tipX,tipY);g.lineTo(fx,fl);g.stroke();
+  if(!hooked){const f=A(g,fx-6,fl);f(P.out,0,0,5,5);f('#e8574a',1,1,3,2);f('#f4f1ea',1,3,3,1);for(let k=0;k<3;k++)f('#f4fbf6',-4-k*3+((Math.floor(t*4)+k)%3),5,2,1)}
+  else{const col={mackerel:['#4a8fd0','#a8c8e8'],snapper:['#e8574a','#f4a7a0'],flounder:['#c8a46e','#e8cf9c'],boot:['#5a3a26','#8a5a3a'],crab:['#e8574a','#f0a03a'],bottle:['#5aa86a','#c8ecd8']}[landed]||['#9ab8c8','#d8e8f0'];
+   const f=A(g,fx-12,fl),w=Math.round(Math.sin(t*14))*1;f(P.out,0,0+w,16,8);f(col[0],1,1+w,14,6);f(col[1],2,4+w,10,2);f(P.out,16,1-w,5,7);f(col[0],17,2-w,3,5);f(P.out,3,2+w,2,2);
+   for(let k=0;k<8;k++)R(g,'#f4fbf6',fx-40+k*12,fl+60+((k*7)%3)*6+Math.round((ph-3.4)*30),6,6)}}// splash
+ function bench(){api.changeNeed('energy',3);api.notify('🥽 You sit on the bench and try on masks until you find one that doesn’t squash your nose. The fins are all made for giants.')}
+ function rinse(){api.changeNeed('hygiene',6);api.notify(here('kai',DIVE)?'🚿 You pull the chain on the outdoor shower. It’s freezing! Kai laughs from the counter. “Wakes you up better than coffee.”':'🚿 A tub of fresh water for rinsing masks, and a shower with a pull chain. You pull it. It’s freezing.')}
+ function seat(){api.changeNeed('energy',3);api.notify(['🪑 You sit on the striped bench and watch the boardwalk go by through the window.','🪑 You sit on the striped bench. A little boy at the next table is wearing most of his ice cream.'][day()%2])}
+ function gumball(){if(st().coins<1)return api.notify('🍬 The gumball machine takes one coin.');api.coins(-1);api.changeNeed('fun',3);const c=['pink','blue','yellow','green','white'][(day()+minute())%5];api.updateUI();
+  api.notify(`🍬 You turn the handle and a ${c} gumball rolls out. ${here('lulu',CONE)?`“The ${c} ones are the best,” says Lulu, who says that whatever colour comes out.`:'It tastes faintly of ice cream.'}`)}
+ function armchair(){api.changeNeed('energy',6);api.notify(here('maud',LAMP)?'🛋️ You sit in Maud’s old armchair by the window. “That chair has heard every story I know,” she says, and starts telling you another.':'🛋️ You sit in the old armchair by the window. It smells of tea and sea air.')}
+ function bell(){api.notify(foggy()?'🔔 You ring the fog bell, slow and steady. Maud nods. “That’s the way. Once a minute, until it lifts.”':'🔔 You give the fog bell a little tap. BONNNG, all the way up the tower. Maud says it’s for fog, not for fun, but she’s smiling.')}
+ function sofa(){api.changeNeed('energy',6);api.notify('🛋️ You sink into the big squashy sofa. The inn cat moves over by exactly one inch.')}
+ function books(){api.notify(`📚 The book swap: take one, leave one. Today you find ${['a book of sea shanties','a mystery set on a cruise ship','a guide to knots, with every page folded','a book of birds, with Barnaby’s picture circled','a recipe book with sand between the pages'][day()%5]}, with a postcard inside as a bookmark.`)}
  function swimTalk(){api.closeModal();if(away('remy'))return api.notify('🏊 Remy is teaching swimming in Maplewood now. The new lifeguard waves you in.');swim()}
  function swim(){const s=C();if(raining())return api.notify('🚩 The red flag is up. Remy won’t let anybody swim in the rain. It clears by four.');const m=minute();
-  if(!there('remy','guard'))return api.notify(m>=1140||m<420?'🌙 No swimming after dark. Remy’s rule, and Maud agrees.':'🛟 “Swim when I’m in my chair,” Remy calls. “Seven till seven.”');
+  if(!there('remy','guard'))return api.notify(m>=1140||m<420?'🌙 No swimming after dark. Remy’s rule, and Maud agrees.':'🛟 “Swim when I’m in my chair,” Remy calls. “Eight till seven.”');
   if(s.swimDay===day())return api.notify('🏊 Your towel is still damp from your swim. Remy says that’s enough sea for one day.');
   s.swimDay=day();heartsUp('remy',3);api.changeNeed('fun',16);api.changeNeed('energy',-10);api.changeNeed('hygiene',10);
-  done(s,season()===3?'🥶 The winter polar plunge! You run in screaming, swim to the raft, and run out screaming. Remy wraps you in a towel and says you’re a legend.':['🏊 You swim out to the raft with Remy, climb up the little ladder and lie in the sun until you’re warm and salty.','🏊 Remy races you to the raft. He lets you win, and then pretends he didn’t.','🏊 You float on your back beside the raft and look up at the sky. A gull looks down at you. Fair enough.'][day()%3])}
+  moment(s,'swim',season()===3?'🥶 The winter polar plunge! You run in screaming, swim to the raft, and run out screaming. Remy wraps you in a towel and says you’re a legend.':['🏊 You swim out to the raft with Remy, climb up the little ladder and lie in the sun until you’re warm and salty.','🏊 Remy races you to the raft. He lets you win, and then pretends he didn’t.','🏊 You float on your back beside the raft and look up at the sky. A gull looks down at you. Fair enough.'][day()%3])}
  function fire(){const s=C();if(!fireNow())return api.notify(minute()>=1140&&minute()<1200?'🔥 June is stacking driftwood for tonight’s bonfire. It’s lit at eight.':'🔥 A ring of stones and a heap of driftwood, ready for tonight. June lights the bonfire at 8pm.');
   if(s.fireDay===day())return api.notify('🔥 You’re already by the fire, toes in the warm sand. June starts another song.');
   s.fireDay=day();const who=PERSON_IDS.filter(id=>there(id,'fire')||there(id,'uke'));for(const id of who)heartsUp(id,2);api.changeNeed('social',14);api.changeNeed('fun',12);api.changeNeed('hunger',6);
@@ -371,7 +434,7 @@ function setup(api,kit){
  function song(){const s=C();api.closeModal();if(away('june'))return;if(s.ukeDay===day())return api.notify('🎶 “I only know three chords,” says June. “I’ve played them all for you today.”');
   s.ukeDay=day();heartsUp('june',2);api.changeNeed('fun',8);api.save();
   api.notify(there('june','uke')?'🎶 June plays a slow song about a lighthouse keeper’s cat. Everybody round the fire joins in the chorus, which is mostly “meow”.':'🎶 June hums a little tune while she works, three chords on an imaginary ukulele, and then laughs at herself.')}
- function lampTalk(){api.closeModal();if(roomOpen(LAMP))return api.notify('🔦 “Up we go, then,” says Maud. “Come to the lighthouse and we’ll climb the stairs together.”');api.notify(ROOM[LAMP].shut)}
+ function lampTalk(){api.closeModal();if(there('maud','lookout')||here('maud',LAMP))return climb();if(roomOpen(LAMP))return api.notify('🔦 “Up we go, then,” says Maud. “Come to the lighthouse and we’ll climb the stairs together.”');api.notify(shutMsg(LAMP))}
  function hammockOut(){api.changeNeed('energy',8);api.notify(there('oscar','nap')?'🌴 You climb into the other hammock. Oscar is snoring gently in his. The palms rustle. Time goes very slowly.':'🌴 You climb into a striped hammock between the palms, and the breeze rocks you gently.')}
  function umbrella(){api.changeNeed('energy',4);api.notify(['⛱️ You lie on a towel in the shade of a striped umbrella and listen to the waves.','⛱️ You dig your toes into the cool sand under the umbrella. Bliss.','⛱️ A crab walks across your towel, looks at you, and walks off again.'][day()%3])}
  function raft(){swim()}
@@ -402,7 +465,7 @@ function setup(api,kit){
     <div class="hh-row"><span class="hh-emo">🎉</span><div><b>Coralita festival keepsakes</b><small>${s.keeps.length}/${FESTS.length}${s.keeps.length?': '+FESTS.filter(f=>s.keeps.includes(f.id)).map(f=>esc(f.keep)).join(' · '):' · one festival each season, days 2 and 3'}</small></div></div></div>`}
  const keepsakes=()=>{const s=C();return [...s.shells.map(k=>'sp-co-shell-'+k),...s.keeps.map(k=>'sp-co-fest-'+k),...(s.jig>=JIG_DAYS?['sp-co-jigsaw']:[])]};
  // ---------------------------------------------------------------- moving about
- function enterRoom(sc){if(!ROOMS.includes(sc))return;if(!roomOpen(sc))return api.notify(ROOM[sc].shut);api.closeModal();api.go(sc)}
+ function enterRoom(sc){if(!ROOMS.includes(sc))return;if(!roomOpen(sc))return api.notify(shutMsg(sc));api.closeModal();api.go(sc)}
  function leaveRoom(sc){backAt=ROOM[sc]?.door||null;fromRoom=true;api.go(CITY);backAt=null;fromRoom=false}
  const ROOM_HELLO={[DIVE]:'🤿 Reef & Fin: wet footprints on the floor, a tank of little fish, and a wall of surfboards. Smells of sun cream and seaweed.',
   [CONE]:'🍧 The Conch & Cone: pink and mint stripes, a humming freezer, an old jukebox, and the sound of ice being shaved by hand.',
@@ -411,10 +474,12 @@ function setup(api,kit){
  const CW=1640,CH=1080,RW=960,RH=900;
  const PALMS=[[490,650],[1250,612],[1372,650]],LANTERNS=[[420,572],[820,572],[1230,572]],FIRE={x:500,y:806},CASTLE={x:760,y:792},CHAIR={x:1164,y:636},BOOTH={x:915,y:634},POST={x:340,y:612},
   UMBRELLAS=[[995,830],[664,884]],RAFT={x:1010,y:990},POOLS={x:1500,y:760},TUBS=[[1180,500],[1236,500]];
- const ROOM_PROMPT={[DIVE]:'THE COUNTER · THE FISH TANK · THE REEF CHART · THE SURFBOARDS · ↓ OUT',[CONE]:'THE COUNTER · THE JUKEBOX · GRANDDAD’S CART · THE SHELL WINDOW · ↓ OUT',
-  [LAMP]:'THE STAIRS · THE LOGBOOK · THE KETTLE · THE TELESCOPE · THE SHIPS · ↓ OUT',[INN]:'THE FRONT DESK · THE JIGSAW · THE CARD TABLE · THE NOTICE BOARD · ↓ OUT'};
+ const ROOM_PROMPT={[DIVE]:'THE COUNTER · THE FISH TANK · THE REEF CHART · THE SURFBOARDS · THE BENCH · THE SHOWER · ↓ OUT',[CONE]:'THE COUNTER · THE JUKEBOX · GRANDDAD’S CART · THE SHELL WINDOW · THE GUMBALLS · ↓ OUT',
+  [LAMP]:'THE STAIRS · THE LOGBOOK · THE KETTLE · THE TELESCOPE · THE ARMCHAIR · THE FOG BELL · ↓ OUT',[INN]:'THE FRONT DESK · THE JIGSAW · THE CARD TABLE · THE SOFA · THE BOOK SWAP · ↓ OUT'};
  const S=sc=>sc===CITY?{name:'Coralita',title:'✦ CORALITA ✦',prompt:'REEF & FIN · THE CONCH & CONE · THE DRIFTWOOD INN · THE LIGHTHOUSE · THE BEACH · THE PIER · THE SKYLARK HOME',W:CW,H:CH,spawn:backAt||{x:210,y:900}}
-  :{name:ROOM[sc].name,title:`✦ ${ROOM[sc].name.toUpperCase()} ✦`,prompt:ROOM_PROMPT[sc],W:RW,H:RH,spawn:{x:480,y:806}};
+  :sc===SEA?{name:'The Reef',title:'✦ THE REEF ✦',prompt:'KAI · THE CORAL · THE GIANT CLAM · THE FISH · ↑ BACK TO THE BOAT',W:RW,H:RH,spawn:{x:480,y:380}}
+  :sc===TOP?{name:'The Lamp Room',title:'✦ THE LAMP ROOM ✦',prompt:'THE LENS · THE TELESCOPE · THE GALLERY DOOR · ↓ THE STAIRS',W:RW,H:RH,spawn:{x:480,y:800}}
+  :{name:ROOM[sc].name,title:`✦ ${ROOM[sc].name.toUpperCase()} ✦`,prompt:ROOM_PROMPT[sc],W:RW,H:RH,spawn:sc===LAMP&&downStairs?{x:480,y:500}:{x:480,y:806}};
  const inbox=(x,y,a,b,c,d)=>x>a&&x<c&&y>b&&y<d;
  const onPier=(x,y)=>x>126&&x<294&&y>560&&y<1052;
  function walkable(sc,x,y){
@@ -425,12 +490,17 @@ function setup(api,kit){
    for(const [ux,uy] of UMBRELLAS)if(Math.hypot(x-ux,(y-uy)*2)<14)return false;
    if(fest()&&inbox(x,y,BOOTH.x-62,BOOTH.y-30,BOOTH.x+62,BOOTH.y+4))return false;
    if((there('pearl','castle')||C().castleDay===day())&&Math.hypot(x-CASTLE.x,(y-CASTLE.y)*1.7)<44)return false;return true}
-  if(x<96||x>864||y<372||y>852)return false;
+  if(sc===SEA){if(x<90||x>870||y<330||y>860)return false;for(const [cx,cy,rx] of REEF_ROCKS)if(Math.hypot(x-cx,(y-cy)*2)<rx)return false;return true}
+  if(sc===TOP){if(x<100||x>860||y<350||y>852)return false;if(Math.hypot(x-480,(y-520)*1.4)<150||inbox(x,y,730,540,830,620)||inbox(x,y,96,350,170,560))return false;return true}
+  if(x<96||x>864||y<372||y>852)return false;if((FURN[sc]||[]).some(b=>inbox(x,y,b[0],b[1],b[2],b[3])))return false;
   if(sc===DIVE||sc===CONE){if(inbox(x,y,296,420,664,548))return false;if(sc===DIVE&&(inbox(x,y,96,420,240,560)||inbox(x,y,770,372,866,620)))return false;
    if(sc===CONE&&(inbox(x,y,760,400,866,548)||inbox(x,y,96,420,236,540)))return false;for(const tx of [230,730])if(sc===CONE&&inbox(x,y,tx-52,672,tx+52,712))return false;return true}
   if(sc===LAMP){if(inbox(x,y,372,372,588,450)||inbox(x,y,650,420,866,510)||inbox(x,y,96,372,276,470)||Math.hypot(x-220,(y-660)*1.6)<34)return false;return true}
   if(inbox(x,y,130,420,352,508)||inbox(x,y,430,660,570,716)||inbox(x,y,700,660,820,716)||inbox(x,y,790,400,866,560))return false;return true}
- const bounds=sc=>sc===CITY?{minx:50,maxx:1600,miny:450,maxy:1052}:{minx:90,maxx:870,miny:366,maxy:858};
+ const bounds=sc=>sc===CITY?{minx:50,maxx:1600,miny:450,maxy:1052}:sc===SEA?{minx:90,maxx:870,miny:330,maxy:860}:sc===TOP?{minx:100,maxx:860,miny:350,maxy:856}:{minx:90,maxx:870,miny:366,maxy:858};
+ const FURN={[DIVE]:[[120,690,340,745],[690,690,850,752]],[CONE]:[[180,760,380,806],[700,770,762,812]],[LAMP]:[[670,646,800,722],[100,722,192,802]],[INN]:[[100,752,340,814],[100,640,222,694]]};
+ const REEF_ROCKS=[[180,792,70],[372,782,46],[612,760,56],[808,790,62],[830,846,50]];
+ const CRITTER={turtle:[700,470],clown:[492,806],puffer:[560,500],octopus:[812,708],cuttle:[420,520],lobster:[196,770],shrimp:[600,744],conch:[520,830],shark:[460,420],dolphin:[560,380]};
  const standAt=(sc,id,p)=>{if(sc===CITY){if(p.act==='fish')return {ax:p.x+60,ay:p.y-30};if(p.act==='guard')return {ax:p.x-50,ay:p.y+26};return {ax:p.x+(p.x<800?52:-52),ay:Math.min(tideY()-12,p.y+16)}}
   if(p.act==='desk'||((sc===DIVE||sc===CONE)&&p.y<470))return {ax:sc===INN?240:sc===LAMP?760:480,ay:sc===INN?540:sc===LAMP?540:584};
   return {ax:p.x+(p.x<480?60:-60),ay:Math.min(840,p.y+46)}};
@@ -439,6 +509,9 @@ function setup(api,kit){
   if(sc===CITY){const who=personAt(sc,x,y);if(who)return who;
    if(inbox(x,y,320,880,640,1050))return {kind:'plane',ax:284,ay:960};
    if(fest()&&inbox(x,y,BOOTH.x-72,BOOTH.y-150,BOOTH.x+72,BOOTH.y+8))return {kind:'booth',ax:BOOTH.x,ay:BOOTH.y+40};
+   if(there('kai','stall')&&inbox(x,y,440,600,560,700))return {kind:'kaiStall',ax:500,ay:720};
+   if(there('lulu','cart')&&inbox(x,y,712,560,820,680))return {kind:'luluCart',ax:760,ay:700};
+   if(there('maud','lookout')&&inbox(x,y,1320,640,1400,746))return {kind:'maudScope',ax:1330,ay:770};
    if(inbox(x,y,60,120,410,445))return {kind:'dive',ax:240,ay:470};
    if(inbox(x,y,470,130,822,445))return {kind:'cone',ax:645,ay:470};
    if(inbox(x,y,860,60,1214,445))return {kind:'inn',ax:1040,ay:470};
@@ -455,7 +528,14 @@ function setup(api,kit){
    if(inbox(x,y,RAFT.x-80,RAFT.y-40,RAFT.x+80,RAFT.y+40)||(x>660&&x<1400&&y>tideY()+20))return {kind:'swim',ax:Math.max(660,Math.min(1380,x)),ay:tideY()-14};
    if(x>300&&x<1400&&Math.abs(y-tideY())<26)return {kind:'comb',ax:Math.max(320,Math.min(1380,x)),ay:tideY()-14};
    return null}
-  if(Math.abs(x-480)<80&&y>820)return {kind:'exit',ax:480,ay:840};const who=personAt(sc,x,y);if(who)return who;
+  if(sc===SEA){if(inbox(x,y,400,0,560,350))return {kind:'surface',ax:480,ay:344};const who=personAt(sc,x,y);if(who)return who;const c=CRITTER[reefToday];
+   if(c&&inbox(x,y,c[0]-(reefToday==='shark'||reefToday==='dolphin'?140:56),c[1]-60,c[0]+(reefToday==='shark'||reefToday==='dolphin'?140:56),c[1]+30))return {kind:'creature',ax:Math.max(100,Math.min(860,c[0])),ay:Math.max(340,Math.min(850,c[1]+50))};
+   if(inbox(x,y,770,800,900,880))return {kind:'clam',ax:760,ay:850};for(const [cx,cy,rx] of REEF_ROCKS)if(Math.hypot(x-cx,(y-cy)*1.4)<rx+20)return {kind:'coral',ax:Math.max(100,Math.min(860,cx+(cx<480?rx+10:-rx-10))),ay:Math.min(850,cy+10)};
+   if(inbox(x,y,110,380,360,540))return {kind:'school',ax:240,ay:560};return null}
+  if(sc===TOP){if(Math.abs(x-480)<80&&y>820)return {kind:'down',ax:480,ay:840};const who=personAt(sc,x,y);if(who)return who;
+   if(inbox(x,y,720,470,850,630))return {kind:'lookout',ax:760,ay:650};if(inbox(x,y,330,150,630,600))return {kind:'lens',ax:480,ay:640};if(inbox(x,y,80,300,180,570))return {kind:'gallery',ax:200,ay:600};return null}
+  if(Math.abs(x-480)<80&&y>820)return {kind:'exit',ax:480,ay:840};const who=personAt(sc,x,y);if(who)return who;const fu=(FURN[sc]||[]).findIndex(b=>inbox(x,y,b[0]-10,b[1]-50,b[2]+10,b[3]+6));
+  if(fu>=0){const b=FURN[sc][fu];return {kind:{[DIVE]:['bench','rinse'],[CONE]:['seat','gumball'],[LAMP]:['armchair','bell'],[INN]:['sofa','books']}[sc][fu],ax:Math.round((b[0]+b[2])/2),ay:Math.min(850,b[3]+24)}}
   if(sc===DIVE){if(inbox(x,y,290,330,670,550))return {kind:'diveCounter',ax:480,ay:584};if(inbox(x,y,84,90,290,340))return {kind:'tank',ax:190,ay:600};if(inbox(x,y,680,70,890,330))return {kind:'chart',ax:780,ay:660};
    if(inbox(x,y,90,410,246,566))return {kind:'suits',ax:260,ay:600};if(inbox(x,y,766,340,880,624))return {kind:'boards',ax:740,ay:660};return null}
   if(sc===CONE){if(inbox(x,y,290,330,670,550))return {kind:'coneCounter',ax:480,ay:584};if(inbox(x,y,754,380,880,550))return {kind:'jukebox',ax:720,ay:590};if(inbox(x,y,90,410,240,545))return {kind:'cart',ax:270,ay:580};
@@ -466,7 +546,9 @@ function setup(api,kit){
   if(inbox(x,y,400,80,570,260))return {kind:'board',ax:480,ay:420};if(inbox(x,y,690,80,880,260))return {kind:'ukeWall',ax:760,ay:400};if(inbox(x,y,780,390,880,566))return {kind:'hammockIn',ax:740,ay:560};
   if(inbox(x,y,570,60,690,280))return {kind:'innWindow',ax:620,ay:420};return null}
  const approach=(sc,s)=>({x:s.ax,y:s.ay});
- function enter(sc){const s=C(),k=T();
+ function enter(sc){const s=C(),k=T();if(sc!==SEA)diving=false;if(sc!==TOP)upTop=false;
+  if(sc===SEA){if(!diving){diving=true;reefToday=reefPick();spotted=false;reefFrom='shop'}return}
+  if(sc===TOP){if(!upTop){upTop=true;topFrom='stairs';looked=false}return}
   if(ROOMS.includes(sc)){if(!seen.has(sc)){seen.add(sc);api.notify(ROOM_HELLO[sc])}return}
   if(fromRoom)return;if(s.visitDay!==day()){s.visitDay=day();s.visits++}
   const g=grownTo(),news=g>s.grown?GROW[g-1][2]:'';if(g>s.grown)s.grown=g;
@@ -475,12 +557,13 @@ function setup(api,kit){
   api.save();return api.notify(news?`✨ Something’s new in Coralita: ${news}`:todayLine())}
  function act(sc,s){if(s.kind==='exit')return leaveRoom(sc);if(s.kind==='person')return talk(s.id);
   ({plane:flyHome,dive:()=>enterRoom(DIVE),cone:()=>enterRoom(CONE),inn:()=>enterRoom(INN),lamp:()=>enterRoom(LAMP),booth,fire,castle,chair:swim,swim,hammock:hammockOut,umbrella,signpost,pools,boat,pierEnd,comb,
+   surface,coral,clam,school:shadowFish,creature:()=>spotIt(false),lookout:lookOut,lens,gallery:galleryDoor,down:descend,kaiStall:diveCounter,luluCart:coneCounter,maudScope:climb,bench,rinse,seat,gumball,armchair,bell,sofa,books,
    diveCounter,tank,chart,suits,boards,coneCounter,jukebox,cart,shellWall,stool,stairs:climb,logbook,kettle,ships,lampWindow,scope,desk,jigsaw,cards,board,ukeWall,hammockIn:hammock,innWindow})[s.kind]?.()}
  const navSig=sc=>sc===CITY?`${fest()?.id||''}|${grownTo()}|${Math.round(tideY()/6)}|${there('pearl','castle')||C().castleDay===day()?1:0}`:'';
  function handle(action,id){return ({'sp-co-snorkel':snorkel,'sp-co-ice':()=>{pickSyrup='';shave()},'sp-co-syrup':()=>syrup(id),'sp-co-top':()=>topping(id),'sp-co-scoop':eatScoop,
   'sp-co-lamp':lampTalk,'sp-co-fish':fishTalk,'sp-co-castle':castleTalk,'sp-co-build':()=>build(id),'sp-co-swim':swimTalk,'sp-co-uke':song,
   'sp-co-breakfast':breakfast,'sp-co-sign':signBook,'sp-co-board':board,'sp-co-fest-do':festDo,'sp-co-booth':booth,'sp-co-chart':chart,'sp-co-log':logbook,
-  'sp-co-room':()=>enterRoom({dive:DIVE,cone:CONE,inn:INN,lamp:LAMP}[id])})[action]?.()}
+  'sp-co-ok':()=>api.closeModal(),'sp-co-room':()=>enterRoom({dive:DIVE,cone:CONE,inn:INN,lamp:LAMP}[id])})[action]?.()}
  // ---------------------------------------------------------------- art
  const HP0=()=>root.HearthPixel;
  const look=id=>{const p=PEOPLE[id];return {name:p.first,skin:p.skin,hair:p.hair,outfit:p.outfit,kind:p.kind,style:p.style}};
@@ -502,8 +585,10 @@ function setup(api,kit){
   for(let x=-300;x<CW+300;x+=12){const h=Math.round((150+46*Math.sin(x/190)+24*Math.sin(x/71+1))/6)*6;R(g,hill[0],x,440-h,12,h);R(g,hill[1],x,440-h,12,6)}
   for(const hx of [40,560,1010,1290]){const hy=440-Math.round((150+46*Math.sin(hx/190)+24*Math.sin(hx/71+1))/6)*6;R(g,hill[0],hx,hy-60,6,60);for(const [dx,dy] of [[-24,-66],[-12,-72],[6,-72],[18,-66],[-30,-60],[24,-60]])R(g,hill[0],hx+dx,hy+dy,12,6)}
   // the boardwalk, with its planks running across
-  R(g,BW[0],-300,440,CW+600,147);for(let x=-300;x<CW+300;x+=18){const k=((x/18)|0);R(g,k%5===2?BW[1]:k%3?BW[2]:BW[3],x+2,443,14,134);R(g,BW[4],x+2,443,14,3);if(k%4===0){R(g,BW[0],x+5,452,3,3);R(g,BW[0],x+5,562,3,3)}}
-  R(g,BW[0],-300,575,CW+600,12);R(g,P.out,-300,584,CW+600,3);for(let x=-280;x<CW+300;x+=90)R(g,BW[0],x,587,9,12);// the edge, and posts down into the sand
+  R(g,BW[0],-300,440,CW+600,147);R(g,'rgba(40,24,16,.25)',-300,440,CW+600,9);// the shade under the shop fronts
+  for(let y=446,r=0;y<566;y+=15,r++){R(g,r%3===1?BW[2]:r%3?BW[3]:BW[2],-300,y,CW+600,12);R(g,BW[4],-300,y,CW+600,3);for(let x=-300+((r*137)%240);x<CW+300;x+=240){R(g,BW[0],x,y,3,12);R(g,BW[1],x+9,y+5,3,3);R(g,BW[1],x-9,y+5,3,3)}}
+  R(g,BW[1],-300,566,CW+600,9);R(g,BW[3],-300,566,CW+600,2);R(g,BW[0],-300,575,CW+600,9);R(g,P.out,-300,584,CW+600,3);for(let x=-280;x<CW+300;x+=90)R(g,BW[0],x,587,9,9);// the front edge, and posts down into the sand
+  for(const sx of [690,1040]){R(g,P.out,sx-3,575,78,33);R(g,BW[2],sx,578,72,12);R(g,BW[4],sx,578,72,3);R(g,BW[1],sx+6,590,60,15);R(g,BW[3],sx+6,590,60,3)}// two little steps down to the sand
   // the sand
   R(g,SAND[3],-300,587,CW+600,CH+400);for(let i=0;i<260;i++)R(g,i%3?SAND[2]:SAND[4],((i*211)%(CW+500))-250,600+((i*67)%440),i%4?6:3,3);
   for(let i=0;i<14;i++){const x=640+((i*97)%560),y=640+((i*53)%180);R(g,SAND[1],x,y,6,3);R(g,SAND[1],x+12,y+9,6,3)}// footprints
@@ -518,7 +603,7 @@ function setup(api,kit){
   if(season()===3&&fest()?.id!=='whales'){}
   // the rocks under the lighthouse, and the tide pools
   const RK=dk?['#2a2830','#3a3842','#4a4854']:['#5a5660','#7a7680','#9a96a0'];
-  for(const [x,y,w,h] of [[1400,300,240,170],[1380,420,120,90],[1430,620,210,120],[1416,700,90,90],[1520,690,130,180],[1440,820,120,110],[1560,860,90,140],[1460,930,110,110]]){R(g,P.out,x-3,y-3,w+6,h+6);R(g,RK[1],x,y,w,h);R(g,RK[2],x,y,w,9);R(g,RK[0],x,y+h-12,w,12);R(g,RK[2],x+12,y+18,w/3|0,6)}
+  for(const [x,y,w,h] of [[1400,300,240,170],[1380,420,120,90],[1430,620,210,120],[1416,700,90,90],[1520,690,130,180],[1440,820,120,110],[1560,860,90,140],[1460,930,110,110]]){R(g,P.out,x-3,y-3,w+6,h+6);R(g,RK[1],x,y,w,h);R(g,RK[2],x,y,w,9);R(g,RK[0],x,y+h-12,w,12);R(g,RK[2],x+12,y+18,w/3|0,6);if(y<500){R(g,dk?'#2a4a3a':'#5aa86a',x,y,w,6);for(let k=6;k<w-6;k+=30)R(g,dk?'#2a4a3a':'#4a9a5a',x+k,y+6,12,6);R(g,RK[0],x+w*.55|0,y+30,3,30);R(g,RK[0],x+w*.55|0,y+57,18,3)}}
   for(const [x,y,w] of [[1450,760,60],[1530,800,48],[1474,876,42]]){R(g,P.out,x-3,y-3,w+6,24);R(g,lowTide()?'#3aa6be':'#2a7a9a',x,y,w,18);R(g,'#8ad8e0',x+6,y+3,w/3|0,3);if(lowTide()){R(g,'#e8574a',x+w-15,y+9,6,3);R(g,'#f0a03a',x+9,y+12,3,3)}}// a crab and a starfish in the pools
   for(let x=1380;x<CW+300;x+=12)R(g,'#f4fbf6',x,Math.max(ty,1000)+Math.round(Math.sin(x/30+tick*2)*2)*3,6,3);
   // the pier, the deck the Skylark sits on, and the posts going down into the water
@@ -557,17 +642,17 @@ function setup(api,kit){
   for(const px of [6,108]){a(P.out,px-2,112,8,9);a('#c8783a',px-1,113,6,8);a('#5aa86a',px-3,106,10,7);for(const fx of [-2,2,6])a(['#e8574a','#f4a7c0','#f0d24a'][(fx+6)%3],px+fx,107,2,2)}// hibiscus pots on the steps
   a(P.out,40,58,36,10);a('#2e8a7a',41,59,34,8);
   sign(g,'THE DRIFTWOOD INN',1040,232,{edge:P.out,bg:'#2e8a7a',fg:'#fbf2df'})}
- function lighthouseArt(g,P,tick){const a=A(g,1380,-250),n=night(),open=roomOpen(LAMP),f=fest()?.id;
+ function lighthouseArt(g,P,tick){const a=A(g,1380,-250),n=night(),open=roomOpen(LAMP),f=fest()?.id,lit=n||foggy()||f==='whales';
   // a tapering white tower with red bands, a gallery, and the lamp room on top
-  for(let r=0;r<200;r++){const w=Math.round(30+r*.07),x=23-Math.round(w/2)+1,y=30+r;if(r%3)continue;const band=((r/36)|0)%2===1;a(P.out,x-1,y,w+2,3);a(band?'#d8453f':'#f4f1ea',x,y,w,3);a(band?'#b8352f':'#dcd8d0',x+w-4,y,4,3);a(band?'#f0766a':'#ffffff',x+2,y,2,3)}
-  a(P.out,4,24,40,6);a('#3b3b44',5,25,38,4);for(let k=0;k<10;k++)a(P.out,5+k*4,18,1,6);a(P.out,4,17,40,2);// the gallery rail
-  a(P.out,12,4,24,16);a('#2a3a4a',13,5,22,14);const lit=n||foggy()||f==='whales';a(lit?'#fff4c8':'#bcd8ea',15,7,18,10);if(lit)a('#ffffff',20,9,8,6);// the lamp room
-  a(P.out,10,1,28,4);a('#d8453f',11,2,26,2);a(P.out,20,-4,8,6);a('#d8453f',21,-3,6,4);a(P.out,23,-7,2,4);
-  for(const wy of [70,120,170])winBox(a,P,20,wy,8,10,n,null);
+  for(let r=0;r<100;r++){const w=Math.round(34+r*.1),x=23-Math.round(w/2)+1,y=130+r;if(r%3)continue;const band=((r/24)|0)%2===1;a(P.out,x-1,y,w+2,3);a(band?'#d8453f':'#f4f1ea',x,y,w,3);a(band?'#b8352f':'#dcd8d0',x+w-4,y,4,3);a(band?'#f0766a':'#ffffff',x+2,y,2,3)}
+  a(P.out,3,124,42,6);a('#3b3b44',4,125,40,4);for(let k=0;k<11;k++)a(P.out,4+k*4,118,1,6);a(P.out,3,117,42,2);// the gallery rail
+  a(P.out,11,103,26,16);a('#2a3a4a',12,104,24,14);a(lit?'#fff4c8':'#bcd8ea',14,106,20,10);if(lit){a('#ffffff',19,108,10,6);const sw=Math.floor(tick*3)%4;a('#fffbe8',14+sw*5,106,3,10)}else a('#e4f2f8',15,107,4,8);// the lamp room
+  a(P.out,9,100,30,4);a('#d8453f',10,101,28,2);a(P.out,19,95,10,6);a('#d8453f',20,96,8,4);a(P.out,23,91,2,5);
+  for(const wy of [150,182])winBox(a,P,20,wy,8,10,n,null);
   a(P.out,15,212,18,18);a('#2f4a6a',16,213,16,17);a(open?'#f6d890':'#3f5a7a',17,214,14,15);a(P.out,23,214,1,15);a(P.out,13,210,22,3);a('#f4f1ea',14,211,20,1);// the door
   a(P.out,4,226,40,4);a('#9a96a0',5,227,38,2);// stone steps
-  if(f==='whales')for(let k=0;k<22;k++){const y=36+k*9,w=Math.round(30+(y-30)*.07),x=k%2?23-Math.round(w/2):23+Math.round(w/2)-1;a(['#f6d890','#e8574a','#8fd0e8','#a8e0a0'][k%4],x,y,2,2)}// strings of lights for Whale Week
-  a(P.out,38,26,6,5);a('#f4f1ea',39,27,4,3);a('#9a9aa4',39,29,4,1);a('#e8a050',43,28,2,1);a(P.out,40,27,1,1);// Barnaby on the gallery rail
+  if(f==='whales')for(let k=0;k<11;k++){const y=136+k*8,w=Math.round(34+(y-130)*.1),x=k%2?23-Math.round(w/2):23+Math.round(w/2)-1;a(['#f6d890','#e8574a','#8fd0e8','#a8e0a0'][k%4],x,y,2,2)}// strings of lights for Whale Week
+  a(P.out,39,126,6,5);a('#f4f1ea',40,127,4,3);a('#9a9aa4',40,129,4,1);a('#e8a050',44,128,2,1);a(P.out,41,127,1,1);// Barnaby on the gallery rail
   sign(g,'LIGHTHOUSE',1452,334,{edge:P.out,bg:'#2f4a6a',fg:'#f4f1ea'})}
  // ---------------------------------------------------------------- the beach
  function palmArt(g,P,x,y,tick,k){const a=A(g,Math.round(x/3)*3,y),sway=Math.round(Math.sin(tick*.9+k)*1.4),lean=k%2?1:-1;
@@ -634,8 +719,8 @@ function setup(api,kit){
  function whale(g,P,tick){if(fest()?.id!=='whales'&&!(season()===3&&weather()!=='wind'))return;const t=(tick*.05)%1;if(t>.35)return;const a=A(g,1120,tideY()+80),u=Math.round(Math.sin(t/.35*Math.PI)*10);
   a(P.out,0,-u,16,u+2);a('#3a5a7a',1,-u+1,14,u+1);a(P.out,-4,-u-4,8,5);a('#3a5a7a',-3,-u-3,6,3);a(P.out,12,-u-4,8,5);a('#3a5a7a',13,-u-3,6,3);if(u>6)for(let k=0;k<4;k++)a('#f4fbf6',2+k*4,-u-8+((k*3)%4),1,2)}// a whale's tail, and the spray
  function fogFx(g){if(!foggy())return;g.fillStyle='rgba(230,236,238,.42)';g.fillRect(-300,-300,CW+600,CH+600)}
- function beam(g,tick){if(!(dark()||foggy()))return;const t=(tick*.35)%1,ang=Math.PI*(1+t*2),x=1452,y=-230;if(Math.cos(ang)>0.2)return;
-  g.save();g.globalAlpha=foggy()?.32:.22;g.fillStyle='#fff4c8';g.beginPath();g.moveTo(x,y);const L=1800;g.lineTo(x+Math.cos(ang-.06)*L,y+Math.sin(ang-.06)*L*.25);g.lineTo(x+Math.cos(ang+.06)*L,y+Math.sin(ang+.06)*L*.25);g.closePath();g.fill();g.restore()}
+ function beam(g,tick){if(!(dark()||foggy()))return;const t=(tick*.25)%1,ang=Math.PI*(1+t*2),x=1452,y=86;if(Math.cos(ang)>0.2)return;
+  g.save();g.globalAlpha=foggy()?.36:.3;g.fillStyle='#fff4c8';g.beginPath();g.moveTo(x,y);const L=1800;g.lineTo(x+Math.cos(ang-.06)*L,y+Math.sin(ang-.06)*L*.25);g.lineTo(x+Math.cos(ang+.06)*L,y+Math.sin(ang+.06)*L*.25);g.closePath();g.fill();g.restore()}
  // ---------------------------------------------------------------- the residents, and what they have in hand
  function figure(g,HP,o,x,y,dir,moving,tick,left){const sx=Math.round(x/3)*3;g.save();g.translate(sx,0);if(left)g.scale(-1,1);HP.drawCharacter(g,o,0,y,dir,moving,'happy',tick);g.restore()}
  function sitting(g,HP,o,x,seatY,tick,left){g.save();g.beginPath();g.rect(x-60,seatY-140,120,140);g.clip();figure(g,HP,o,x,seatY+30,'side',false,tick,left);g.restore()}
@@ -645,6 +730,12 @@ function setup(api,kit){
   if(p.act==='fire'||p.act==='uke'){const left=p.x>FIRE.x;sitting(g,HP,o,p.x,p.y-6,tick,left);
    if(p.act==='uke'){const a=A(g,Math.round(p.x/3)*3,p.y-6),s=Math.floor(tick*4)%2;a(P.out,-8,-14,9,6);a('#c8783a',-7,-13,7,4);a('#3b2b3a',-4,-12,2,2);a(P.out,0,-16,8,2);a('#8a5a2a',1,-16,6,1);if(Math.sin(tick*2)>.3){a(P.out,-12,-24+s,2,2);a(P.out,-11,-28+s,1,4)}}
    else if(Math.floor(tick*.5+PERSON_IDS.indexOf(id))%3===0){const a=A(g,Math.round(p.x/3)*3,p.y-6),d=left?-1:1;for(let k=0;k<8;k++)a(P.out,d*(4+k),-16-Math.round(k*.5),1,1);a('#fbf2df',d*12-1,-21,3,3)}return}// toasting a marshmallow
+  if(p.act==='picnic'||p.act==='read'){sitting(g,HP,o,p.x,p.y-6,tick,p.act==='read');const a=A(g,Math.round(p.x/3)*3,p.y-6);
+   a(P.out,-20,-1,40,4);a(p.act==='read'?'#3aa4c0':'#e8574a',-19,0,38,2);for(let k=0;k<5;k++)a('#f4f1ea',-19+k*8,0,4,2);// a towel on the sand
+   if(p.act==='picnic'){a(P.out,9,-9,12,8);a('#c89a6a',10,-8,10,6);a('#a07448',10,-6,10,1);a(P.out,11,-12,8,2);a(P.out,-1,-15,8,4);a('#f4f1ea',0,-14,6,2);a('#e9b84f',0,-13,6,1)}// her basket, and a sandwich
+   else{a(P.out,-9,-17,11,8);a('#e8574a',-8,-16,4,6);a('#f4f1ea',-4,-16,5,6);a(P.out,-4,-16,1,6);if(Math.floor(tick*.4)%5===0){a('#f4f1ea',-3,-16,4,6)}}return}// a paperback, and now and then a page turns
+  if(p.act==='swim'){const bob=Math.round(Math.sin(tick*1.5)*2)*3;HP.drawCharacter(g,o,p.x,p.y+bob,'front',false,'happy',tick);const a=A(g,Math.round(p.x/3)*3,p.y+bob);
+   a(P.out,-6,-29,12,5);a('#8ed0e8',-5,-28,4,3);a('#8ed0e8',1,-28,4,3);a(P.out,-1,-28,2,3);a(P.out,5,-38,3,10);a('#f0d24a',6,-38,1,4);return}// mask and snorkel
   HP.drawCharacter(g,o,p.x,p.y,'front',false,'happy',tick);const a=A(g,Math.round(p.x/3)*3,p.y);
   if(p.act==='fish'){for(let k=0;k<30;k++)a(P.out,-6-k,-15+Math.round(k*.35),1,1);a(P.out,-37,-5,1,Math.max(1,Math.round((tideY()+30-p.y)/3)));a('#e8574a',-38,Math.round((tideY()+30-p.y)/3)-4,3,2);a(P.out,8,-3,10,6);a('#6e8a9a',9,-2,8,4);a('#9ab8c8',9,-2,8,1)}// a rod over the end of the pier, a float, and his tackle box
   else if(p.act==='gear'){a(P.out,8,-8,14,8);a('#2a9a9a',9,-7,12,6);a(P.out,10,-14,8,6);a('#f0d24a',11,-13,6,4);a('#8ed0e0',12,-12,4,2);a(P.out,-14,-6,5,6);a('#3b3b44',-13,-5,3,5)}// a dive bag, masks and a pair of fins
@@ -658,6 +749,10 @@ function setup(api,kit){
   else if(p.act==='water'){a(P.out,6,-16,8,6);a('#3aa48a',7,-15,6,4);a(P.out,13,-17,4,1);a(P.out,16,-18,2,2);if(Math.floor(tick*3)%2)a('#8ac8e8',18,-15,1,3)}// a watering can for the hibiscus
   else if(p.act==='kindle'){a(P.out,-16,-8,14,8);for(let k=0;k<4;k++)a(k%2?'#a07448':'#8a6038',-15,-7+k*2,12,1)}// an armful of driftwood
   else if(p.act==='walk'){a(P.out,8,-20,6,8);a('#2f4a6a',9,-19,4,6);a('#f6d890',10,-18,2,2)}// a storm lantern
+  else if(p.act==='judge'){a(P.out,8,-20,9,12);a('#c89a6a',9,-19,7,10);a('#f4f1ea',10,-17,5,7);a('#9a8a7a',11,-15,3,1);a('#9a8a7a',11,-13,3,1);a(P.out,12,-21,2,2);a(P.out,-13,-22,6,6);a('#3a6ad0',-12,-21,4,4);a('#f0d24a',-11,-20,2,2);a('#3a6ad0',-12,-17,1,4);a('#3a6ad0',-9,-17,1,4)}// a clipboard, and a blue rosette for the winner
+  else if(p.act==='stretch'){const s2=Math.floor(tick*2)%2;a(P.out,-8,-27+s2,16,3);a('#e8574a',-7,-26+s2,14,1);a(P.out,9,-8,5,8);a('#8ed0e8',10,-7,3,6)}// a towel round his neck, and a water bottle
+  else if(p.act==='keeper'){a(P.out,8,-14,8,6);a('#f4f1ea',9,-13,6,4);a('#dcd8d0',9,-11,6,1)}// a soft cloth for polishing the lens
+  else if(p.act==='lookout'){a(P.out,8,-18,6,8);a('#2f4a6a',9,-17,4,6);a('#f6d890',10,-16,2,2)}
  }
  const skyeSpot={x:628,y:1004};
  function cityLayer(g,P,tick,front,py){const items=[],HP=HP0();
@@ -673,6 +768,14 @@ function setup(api,kit){
   const s=C();if(s.castleDay===day()&&s.castleToday)items.push({y:CASTLE.y,d:()=>castleArt(g,P,s.castleToday,CASTLE.x,CASTLE.y,tick)});else if(there('pearl','castle'))items.push({y:CASTLE.y,d:()=>castleArt(g,P,'wip',CASTLE.x,CASTLE.y,tick)});
   if(fest()?.id==='castle')for(const [cx,cy,id] of [[620,700,'tower'],[1060,760,'turtle'],[1260,760,'cottage']])items.push({y:cy,d:()=>castleArt(g,P,id,cx,cy,tick,true)});
   if(fest())items.push({y:BOOTH.y,d:()=>boothArt(g,P,tick)});
+  if(there('kai','stall'))items.push({y:676,d:()=>{const a=A(g,444,636);a(P.out,0,4,38,4);a('#2a9a9a',1,5,36,2);a(P.out,3,8,2,6);a(P.out,33,8,2,6);for(let k=0;k<3;k++){a(P.out,3+k*10,-1,8,5);a(['#f0d24a','#e8574a','#2a9a9a'][k],4+k*10,0,6,4);a('#8ed0e0',5+k*10,1,4,2)}
+    a(P.out,30,-4,4,8);a('#f0d24a',31,-3,2,6);a(P.out,26,-26,2,30);sign(g,'REEF TRIPS',524,560,{edge:P.out,bg:'#2a7a80',fg:'#f4f1ea'})}});// Kai's stall: masks and fins on a trestle table, and his sign
+  if(there('lulu','cart'))items.push({y:676,d:()=>{const a=A(g,716,566),bell=Math.floor(tick*2)%4===0;a(P.out,2,8,42,26);a('#f4a7c0',3,9,40,24);a('#f4f1ea',3,9,40,4);for(let k=0;k<4;k++)a(k%2?'#e87a9a':'#f4f1ea',3+k*10,14,10,2);a(P.out,0,4,46,5);a('#c0507a',1,5,44,3);
+    for(let k=0;k<4;k++){a(P.out,6+k*9,0,7,5);a(SYRUPS[k][3],7+k*9,1,5,4)}for(const wx of [6,36]){a(P.out,wx,32,8,8);a('#3b3b44',wx+1,33,6,6);a('#9a9aa4',wx+3,35,2,2)}
+    a(P.out,22,-16,1,20);for(let k=0;k<9;k++)a(k%2?'#f4f1ea':'#e87a9a',4+k*4,-18+Math.abs(4-k),4,3+(4-Math.abs(4-k)));a(P.out,44,6,3,3);a('#e9b84f',44+(bell?1:0),5,2,2)}});// Granddad's pink cart on the sand, with its stripy umbrella and bell
+  if(there('maud','lookout'))items.push({y:744,d:()=>{const a=A(g,1326,660);for(const [x,d] of [[4,-1],[10,0],[16,1]])for(let k=0;k<18;k++)a(P.out,x+Math.round(d*k*.35),12+k,1,1);a(P.out,4,4,22,8);a('#c89a3a',5,5,20,6);a('#f7dd8e',5,5,20,1);a(P.out,25,3,3,10);a('#3b3b44',26,4,1,8);
+    a(P.out,-2,-12,1,30);a(P.out,-1,-12,10,6);a('#d8453f',0,-11,8,2);a('#f4f1ea',0,-9,8,2)}});// Maud's lookout: the brass telescope on its tripod, and a little lighthouse flag
+
   items.push({y:RAFT.y,d:()=>raftArt(g,P,tick)},{y:1010,d:()=>rowboat(g,P,tick)},{y:582,d:()=>gull(g,P,288,560,tick)});
   items.push(...crab(g,P,tick));
   for(const id of PERSON_IDS){const p=spot(id);if(!p||p.sc!==CITY)continue;items.push({y:p.y,d:()=>drawWho(g,P,id,p,tick)})}
@@ -710,7 +813,7 @@ function setup(api,kit){
   if(here('kai',DIVE))items.push({y:452,d:()=>drawWho(g,P,'kai',spot('kai'),tick)});
   items.push({y:548,d:()=>{counter(g,P,'#f4f1ea','#2a7a80','#3a9aa0');const a=A(g,296,420);for(let k=0;k<3;k++){a(P.out,10+k*14,-6,10,6);a(['#f0d24a','#e8574a','#2a9a9a'][k],11+k*14,-5,8,4);a('#8ed0e0',13+k*14,-4,4,2)}a(P.out,96,-10,16,10);a('#f4f1ea',97,-9,14,8);a('#3aa4c0',98,-8,12,1);a('#3aa4c0',98,-5,8,1)}});// masks on the counter, and the price card
   for(const id of PERSON_IDS){const p=spot(id);if(p?.sc!==DIVE||id==='kai'&&p.y<470)continue;items.push({y:p.y,d:()=>drawWho(g,P,id,p,tick)})}
-  items.push({y:836,d:()=>{plant(g,P,150,836);plant(g,P,810,836)}});
+  items.push({y:836,d:()=>{plant(g,P,150,836);plant(g,P,810,836)}});furnish(g,P,DIVE,tick,items);
   items.sort((p,q)=>p.y-q.y);for(const it of items)if(front?it.y>py:it.y<=py)it.d();SH.exit(g,P,front,true)}
  function coneGround(g,P){shell(g,P,['#f8d4dc','#c0507a','#f4b8c8'],['#f4f1ea','#a8e0c8','#c8ecd8'],true);const R=RR;
   for(let x=66;x<RW-66;x+=48)R(g,'#a8e0c8',x,0,24,318);return true}// pink and mint stripes
@@ -726,7 +829,7 @@ function setup(api,kit){
     a(P.out,82,-18,20,18);a('#e8e4dc',83,-17,18,16);a('#9a9aa4',86,-14,12,6);a('#f4f1ea',89,-12,6,8);a(P.out,98,-24,2,8);for(let k=0;k<SYRUPS.length;k++){a(P.out,104+k*4,-10,3,10);a(SYRUPS[k][3],104+k*4,-9,2,9)}}});// the ice shaver, and four syrup bottles
   for(const tx of [230,730])items.push({y:712,d:()=>{const a=A(g,tx-30,650);a(P.out,4,6,12,4);a('#f4f1ea',5,6,10,2);a(P.out,9,10,2,10);a(P.out,5,19,10,2);a(P.out,3,2,4,5);a('#f4a7b8',4,3,2,3);for(const sx of [-6,18]){a(P.out,sx,12,8,3);a('#a8e0c8',sx+1,12,6,2);a(P.out,sx+3,15,2,6)}}});// little tables and stools
   for(const id of PERSON_IDS){const p=spot(id);if(p?.sc!==CONE||(id==='lulu'&&p.y<470))continue;items.push({y:p.y,d:()=>p.x===230||p.x===730?sitting(g,HP,look(id),p.x+(p.x<480?-54:54),p.y,tick,p.x>480):drawWho(g,P,id,p,tick)})}
-  items.push({y:836,d:()=>{plant(g,P,150,836);plant(g,P,810,836)}});
+  items.push({y:836,d:()=>{plant(g,P,150,836);plant(g,P,810,836)}});furnish(g,P,CONE,tick,items);
   items.sort((p,q)=>p.y-q.y);for(const it of items)if(front?it.y>py:it.y<=py)it.d();SH.exit(g,P,front,true)}
  function lampGround(g,P){shell(g,P,['#f4f1ea','#8a8690','#e0dcd4'],['#8a8690','#a8a4ac','#c0bcc4'],true);const R=RR;
   for(let y=6;y<318;y+=24)for(let x=66+((y/24|0)%2?24:0);x<RW-66;x+=48)R(g,'#e6e2d8',x,y,45,21);// whitewashed brick
@@ -744,6 +847,7 @@ function setup(api,kit){
   items.push({y:690,d:()=>{const a=A(g,190,600);for(const [x,d] of [[4,-1],[10,0],[16,1]])for(let k=0;k<18;k++)a(P.out,x+Math.round(d*k*.35),12+k,1,1);a(P.out,4,4,22,8);a('#c89a3a',5,5,20,6);a('#f7dd8e',5,5,20,1);a(P.out,25,3,3,10);a('#3b3b44',26,4,1,8)}});// the brass telescope
   for(const id of PERSON_IDS){const p=spot(id);if(p?.sc!==LAMP||p.act==='desk')continue;items.push({y:p.y,d:()=>drawWho(g,P,id,p,tick)})}
   items.push({y:836,d:()=>{const a=A(g,780,790);a(P.out,0,0,18,14);a('#3b3b44',1,1,16,12);a('#c89a3a',2,2,14,2);a('#f6d890',4,5,10,6);a(P.out,8,-4,2,4)}});// a storm lantern by the door
+  furnish(g,P,LAMP,tick,items);
   items.sort((p,q)=>p.y-q.y);for(const it of items)if(front?it.y>py:it.y<=py)it.d();SH.exit(g,P,front,true)}
  function innGround(g,P){shell(g,P,['#f8d8b8','#c8784a','#f0c8a4'],['#c8684a','#d8805a','#e89a72'],true);const R=RR;
   for(const bx of [60,330,630,RW-66])R(g,'#8a5a3a',bx,0,9,330);R(g,'#8a5a3a',60,0,RW-120,9);
@@ -762,18 +866,100 @@ function setup(api,kit){
   items.push({y:712,d:()=>{const a=A(g,706,664);a(P.out,0,0,40,14);a('#2e6a4a',1,1,38,12);a('#3a8a5a',1,1,38,2);a(P.out,4,14,3,6);a(P.out,33,14,3,6);for(let k=0;k<4;k++){a(P.out,8+k*6,4,5,7);a('#f4f1ea',9+k*6,5,3,5);a(k%2?'#d8453f':P.out,10+k*6,6,1,1)}for(let k=0;k<5;k++)a('#c8a070',4,4+k,2,1)}});// the card table, and a heap of matchsticks
   if(spot('pearl')?.act==='paint'&&spot('pearl')?.sc===INN){}
   for(const id of PERSON_IDS){const p=spot(id);if(p?.sc!==INN||p.act==='desk')continue;items.push({y:p.y,d:()=>drawWho(g,P,id,p,tick)})}
-  items.push({y:836,d:()=>{plant(g,P,150,836);plant(g,P,810,836)}});
+  furnish(g,P,INN,tick,items);
   items.sort((p,q)=>p.y-q.y);for(const it of items)if(front?it.y>py:it.y<=py)it.d();SH.exit(g,P,front,true)}
- function drawGround(g,sc,tick){const HP=HP0();if(!HP?.ready)return false;return sc===CITY?cityGround(g,HP.P,tick):sc===DIVE?diveGround(g,HP.P,tick):sc===CONE?coneGround(g,HP.P,tick):sc===LAMP?lampGround(g,HP.P,tick):innGround(g,HP.P,tick)}
- function drawLayer(g,sc,tick,front,py){const HP=HP0();if(!HP?.ready)return;return sc===CITY?cityLayer(g,HP.P,tick,front,py):sc===DIVE?diveLayer(g,HP.P,tick,front,py):sc===CONE?coneLayer(g,HP.P,tick,front,py):sc===LAMP?lampLayer(g,HP.P,tick,front,py):innLayer(g,HP.P,tick,front,py)}
+ function furnish(g,P,sc,tick,items){
+  if(sc===DIVE){items.push({y:745,d:()=>{const a=A(g,120,690);a(P.out,0,6,73,5);a(BW[2],1,7,71,3);a(BW[4],1,7,71,1);a(P.out,4,11,3,8);a(P.out,66,11,3,8);// a bench
+     for(let k=0;k<3;k++){a(P.out,4+k*11,1,9,5);a(['#f0d24a','#2a9a9a','#e8574a'][k],5+k*11,2,7,4);a('#8ed0e0',6+k*11,3,5,2)}for(const fx of [42,54]){a(P.out,fx,0,9,6);a('#f0d24a',fx+1,1,7,4);a('#d8b030',fx+1,4,7,1)}}});// masks to try, and a pair of yellow fins
+   items.push({y:752,d:()=>{const a=A(g,690,600),dr=Math.floor(tick*5)%3;a(P.out,0,30,52,20);a('#e8e4dc',1,31,50,18);a('#8ed0e8',2,32,48,4);a('#b8dcea',2,32,20,1);a(P.out,4,50,3,4);a(P.out,45,50,3,4);// a rinse tub
+     a(P.out,47,0,3,31);a(P.out,38,-1,12,4);a('#9a9aa4',39,0,10,2);a(P.out,49,4,1,10);a('#e8574a',48,14,3,3);for(let k=0;k<3;k++)a('#8ed0e8',40+k*3,4+dr*5+k*2,1,3)}})}// and an outdoor shower with a pull chain
+  if(sc===CONE){items.push({y:806,d:()=>{const a=A(g,180,760);a(P.out,0,0,66,10);for(let k=0;k<11;k++)a(k%2?'#a8e0c8':'#f4a7c0',1+k*6,1,6,8);a('#ffffff',1,1,64,1);a(P.out,3,10,3,5);a(P.out,60,10,3,5)}});// a striped bench under the window
+   items.push({y:812,d:()=>{const a=A(g,704,736),t=Math.floor(tick)%5;a(P.out,1,0,16,15);a('#e8f4f8',2,1,14,13);for(let k=0;k<12;k++)a(['#e8574a','#f0d24a','#4a8fd0','#5aa86a','#f4a7c0','#f4f1ea'][(k+t)%6],3+(k%4)*3,4+((k/4)|0)*3,2,2);a('#ffffff',4,2,3,1);
+     a(P.out,3,15,12,12);a('#e8574a',4,16,10,10);a(P.out,7,19,4,3);a('#9a9aa4',8,20,2,1);a(P.out,6,24,6,1)}})}// a gumball machine
+  if(sc===LAMP){items.push({y:722,d:()=>{const a=A(g,672,630);a(P.out,2,0,30,18);a('#8a3a3a',3,1,28,16);a('#a84a4a',3,1,28,3);a(P.out,0,14,34,12);a('#8a3a3a',1,15,32,10);a('#c86a5a',5,15,24,5);a(P.out,0,10,6,14);a('#7a3030',1,11,4,12);a(P.out,28,10,6,14);a('#7a3030',29,11,4,12);
+     a(P.out,3,26,3,4);a(P.out,28,26,3,4);a('#f4f1ea',10,4,14,6);a('#dcd8d0',10,8,14,1);// an old armchair with a crocheted cushion
+     a(P.out,36,12,8,2);a(BW[2],37,12,6,1);a(P.out,39,14,2,14);a(P.out,37,8,6,4);a('#2f4a6a',38,9,4,2)}})// and a side table with a book on it
+   items.push({y:802,d:()=>{const a=A(g,104,700),sw=Math.round(Math.sin(tick*1.5)*1);a(P.out,0,0,28,3);a('#5a3a26',1,1,26,1);a(P.out,2,3,3,31);a(P.out,23,3,3,31);a('#5a3a26',3,3,1,31);a(P.out,0,32,28,2);
+     a(P.out,14,3,1,4);a(P.out,8+sw,7,12,12);a('#c89a3a',9+sw,8,10,10);a('#f7dd8e',10+sw,9,3,8);a(P.out,7+sw,18,14,2);a(P.out,13+sw,20,2,2);a('#c8a878',20,4,1,18)}})}// the old fog bell on its frame, and the bell rope
+  if(sc===INN){items.push({y:814,d:()=>{const a=A(g,104,742);a(P.out,0,4,78,12);a('#2e8a7a',1,5,76,10);a('#3aa48a',1,5,76,2);a(P.out,0,0,10,22);a('#2e8a7a',1,1,8,20);a(P.out,68,0,10,22);a('#2e8a7a',69,1,8,20);a(P.out,8,14,62,8);a('#2a7a6a',9,15,60,6);for(let k=0;k<3;k++){a(P.out,12+k*19,-2,16,10);a(['#f6e8cc','#f4a7c0','#f6e08a'][k],13+k*19,-1,14,8)}
+     const blink=Math.floor(tick*.6)%6===0;a(P.out,56,6,12,6);a('#e8a050',57,7,10,4);a(P.out,54,4,4,4);a('#e8a050',55,5,2,2);a(P.out,56,3,1,2);a(P.out,58,3,1,2);if(!blink)a(P.out,55,6,1,1);a('#e8a050',67,9,3,2)}});// the big sofa, with the inn cat asleep on it
+   items.push({y:692,d:()=>{const a=A(g,104,560);a(P.out,0,0,38,44);a('#8a5a3a',1,1,36,42);for(let r=0;r<3;r++){a(P.out,1,13+r*14,36,2);for(let k=0;k<8;k++){const h=9+((k*3+r)%3);a(['#e8574a','#3aa4c0','#f0d24a','#5aa86a','#f4a7c0','#2f4a6a','#c8783a','#f4f1ea'][(k+r*3)%8],3+k*4,13+r*14-h,3,h)}}
+     a(P.out,6,-6,26,7);a('#f6e8cc',7,-5,24,5);a('#9a8a7a',9,-3,20,1)}})}}// the book swap shelf, with a little sign on top
+ function reefGround(g,P,tick){const R=RR,deep=['#8ad8e0','#6ac8d8','#4ab4cc','#3a9ebe','#2e88ae','#26749c','#20628a','#1b5478'];
+  R(g,P.out,-300,-300,RW+600,RH+600);for(let i=0;i<8;i++){R(g,deep[i],-300,i*112-300*(i===0),RW+600,112+300*(i===0));if(i<7)for(let x=-300;x<RW+300;x+=12)R(g,deep[i+1],x+((x/12|0)%2?6:0),i*112+106,6,6)}R(g,deep[7],-300,896,RW+600,400);
+  for(let k=0;k<5;k++){g.save();g.globalAlpha=.06+.03*Math.sin(tick*.8+k);g.fillStyle='#ffffff';g.beginPath();const x=120+k*200+Math.round(Math.sin(tick*.3+k)*20);g.moveTo(x,0);g.lineTo(x+60,0);g.lineTo(x-90,760);g.lineTo(x-180,760);g.closePath();g.fill();g.restore()}// sunbeams through the water
+  for(let x=-300;x<RW+300;x+=12){const y=12+Math.round(Math.sin(x/40+tick*1.4)*2)*3;R(g,'#d8f4f4',x,y,12,3);if(((x/12)|0)%4===0)R(g,'#b8eaf0',x,y+9,6,3)}// the shining surface overhead
+  R(g,P.out,357,-300,246,354);R(g,'#2f4a6a',360,-300,240,342);R(g,'#e8574a',360,30,240,9);R(g,'#1f3048',390,42,180,9);// the bottom of Kai's boat
+  for(const lx of [459,495]){R(g,P.out,lx,51,6,270);R(g,'#c8c4cc',lx+1,51,3,270)}for(let y=78;y<320;y+=30){R(g,P.out,459,y,42,6);R(g,'#c8c4cc',462,y+1,36,3)}// and its ladder
+  for(let x=-300;x<RW+300;x+=6){const top=Math.round((770+16*Math.sin(x/90)+8*Math.sin(x/37))/3)*3;R(g,'#c8b88a',x,top,6,RH+300-top);R(g,'#e0d0a0',x,top,6,6)}
+  for(let i=0;i<70;i++)R(g,i%3?'#b8a878':'#d8c898',((i*131)%(RW+200))-100,800+((i*53)%90),i%4?9:15,3);// ripples in the sand
+  for(let i=0;i<14;i++){const x=40+((i*67)%880);for(let k=0;k<6;k++)R(g,k%2?'#4f9a6a':'#6fb87a',x+Math.round(Math.sin(tick*1.3+i+k*.4)*k*.4)*3,764-k*12+((i*13)%30),6,12)}// sea grass, swaying
+  return true}
+ function coralArt(g,P,k,cx,cy,tick){const a=A(g,Math.round(cx/3)*3,cy);
+  if(k===0){for(let r=0;r<14;r++){const w=Math.round(Math.sqrt(196-(r-14)**2)*1.6);a(P.out,-w-1,-r-1,2*w+2,1);a(r%3?'#e88a7a':'#f4a090',-w,-r,2*w,1)}for(let r=2;r<13;r+=3)a('#c8685a',-18+(r%2)*3,-r,36-(r%2)*6,1)}// brain coral
+  else if(k===1){for(const [bx,h,d] of [[-12,26,-1],[-4,34,0],[5,30,1],[12,22,1]])for(let j=0;j<h;j++){const x=bx+Math.round(d*j*.25+Math.sin(j/4+bx)*1);a(P.out,x-1,-j,4,1);a('#a878d0',x,-j,2,1);if(j%7===6){a(P.out,x+d*2-1,-j-2,4,3);a('#c8a0e8',x+d*2,-j-2,2,2)}}}// staghorn coral
+  else if(k===2){const sw=Math.sin(tick*.9)*1.5;for(let j=0;j<30;j++){const w=Math.round(Math.sin(Math.PI*j/30)*16)+2;for(let i=-w;i<=w;i+=3)a(j%3?'#e87a9a':'#f4a7c0',i+Math.round(sw*j/30),-j,2,1)}a(P.out,-1,-2,3,4)}// a pink sea fan, swaying
+  else{for(const [ty,w] of [[-24,22],[-16,30],[-8,36]]){a(P.out,-w-1,ty-1,2*w+2,5);a('#f0a03a',-w,ty,2*w,3);a('#f6c870',-w,ty,2*w,1)}a(P.out,-3,-8,6,8);a('#c87a2a',-2,-8,4,8)}}// table coral
+ function clamArt(g,P,x,y,tick){const a=A(g,Math.round(x/3)*3,y),o=Math.round((Math.sin(tick*.5)+1)*1.5);a(P.out,-20,-12,40,13);a('#9aa6b4',-19,-11,38,11);for(let k=0;k<6;k++)a('#7a8694',-17+k*7,-11,3,11);
+  a(P.out,-18,-14-o,36,3+o);a('#3aa4c0',-17,-13-o,34,1+o);for(let k=0;k<8;k++)a('#5ad0a0',-16+k*4,-13-o+((k%2)?0:1),2,1)}// a giant clam, slowly breathing
+ function critterArt(g,P,id,x0,y,tick){const R=RR,move=id==='shark'||id==='dolphin'?Math.round(Math.sin(tick*.35)*120):id==='turtle'?Math.round(Math.sin(tick*.25)*40):0,x=Math.round((x0+move)/3)*3,a=A(g,x,y),dir=id==='shark'||id==='dolphin'||id==='turtle'?(Math.cos(tick*(id==='turtle'?.25:.35))>0?1:-1):1,f=Math.floor(tick*3)%2;
+  g.save();if(dir<0){g.translate(x*2,0);g.scale(-1,1)}
+  if(id==='turtle'){a(P.out,-13,-10,24,12);a('#6a8a3a',-12,-9,22,10);for(const [px,py] of [[-9,-8],[-3,-8],[3,-8],[-6,-4],[0,-4]])a('#8aa85a',px,py,4,3);a(P.out,11,-8,7,6);a('#a8c870',12,-7,5,4);a(P.out,15,-6,1,1);a(P.out,-8,1-f,8,4);a('#a8c870',-7,2-f,6,2);a(P.out,4,1+f,8,4);a('#a8c870',5,2+f,6,2);a(P.out,-16,-6,4,3)}
+  else if(id==='clown'){for(let k=0;k<9;k++){const sw=Math.round(Math.sin(tick*1.6+k)*1.5);a(P.out,-12+k*3+sw,-14,2,14);a('#c878d0',-12+k*3+sw,-13,1,12)}a(P.out,-14,-2,28,4);a('#a058b0',-13,-1,26,2);
+   for(const [fx,fy] of [[-6,-18],[5,-12]]){const b=A(g,x+fx*3+Math.round(Math.sin(tick*2+fx)*2)*3,y+fy*3);b(P.out,0,0,9,5);b('#f08a2a',1,1,7,3);b('#ffffff',3,1,1,3);b('#ffffff',6,1,1,3);b(P.out,-2,1,2,3);b('#f08a2a',-1,2,1,1)}}
+  else if(id==='puffer'){const p=Math.round((Math.sin(tick*.8)+1)*1.5);a(P.out,-8-p,-8-p,16+p*2,14+p*2);a('#e0c060',-7-p,-7-p,14+p*2,12+p*2);a('#f6e8b0',-6,-1,12,4);for(let k=0;k<6;k++)a(P.out,-8-p+k*3,-9-p,1,1);a(P.out,3,-4,2,2);a('#ffffff',3,-4,1,1);a(P.out,9+p,-3,3,4)}
+  else if(id==='octopus'){a(P.out,-8,-24,16,14);a('#d8584a',-7,-23,14,12);a('#f08a7a',-5,-22,6,3);a(P.out,-3,-16,2,2);a(P.out,2,-16,2,2);for(let k=0;k<6;k++){const bx=-9+k*3;for(let j=0;j<8;j++)a('#d8584a',bx+Math.round(Math.sin(tick*1.2+k+j*.6)*(j*.3)),-10+j,2,1)}}
+  else if(id==='cuttle'){const c=['#e8b0d0','#d0a0e8','#f0c890'][Math.floor(tick*1.5)%3];a(P.out,-12,-8,22,10);a(c,-11,-7,20,8);for(let k=0;k<10;k++)a('#ffffff',-11+k*2,(k+f)%2?-8:1,1,1);a(P.out,10,-6,4,5);for(let k=0;k<4;k++)a(c,13,-6+k,4+k%2,1);a(P.out,5,-5,2,2)}
+  else if(id==='lobster'){a(P.out,-12,-8,24,7);a('#3a5a9a',-11,-7,22,5);for(let k=0;k<5;k++)a('#2a4a8a',-9+k*4,-7,1,5);a(P.out,12,-10,6,5);a('#3a5a9a',13,-9,4,3);a(P.out,15,-16-f,1,7);a(P.out,18,-14+f,1,5);a(P.out,-16,-8,4,7);for(let k=0;k<4;k++)a(P.out,-8+k*5,-1,1,3)}
+  else if(id==='shrimp'){a(P.out,-6,-6,12,4);for(let k=0;k<5;k++)a(k%2?'#ffffff':'#e8574a',-5+k*2,-5,2,2);a(P.out,6,-9,1,4);a(P.out,8,-10+f,1,5);a(P.out,-8,-5,2,3)}
+  else if(id==='conch'){a(P.out,-10,-10,20,10);a('#f4b890',-9,-9,18,8);a('#f8d8c0',-6,-8,10,2);for(let k=0;k<4;k++)a('#d8906a',-8+k*4,-6,2,4);a(P.out,8,-14,4,6);a('#f4b890',9,-13,2,4);a('#f4a7a0',-9,-3,10,2)}
+  else if(id==='shark'){a(P.out,-24,-8,44,9);a('#8a96a4',-23,-7,42,7);a('#d8e0e8',-20,-3,34,3);a(P.out,-6,-16,8,9);a('#8a96a4',-5,-15,6,8);a(P.out,-6,-16,3,2);a(P.out,-30,-14+f,7,20);a('#8a96a4',-29,-12+f,5,16);a(P.out,14,-6,2,2);a(P.out,0,0,7,4);a('#8a96a4',1,1,5,2)}
+  else if(id==='dolphin'){a(P.out,-24,-9,46,11);a('#6a7a8a',-23,-8,44,9);a('#c8d4dc',-18,-3,34,4);a(P.out,22,-6,6,4);a('#6a7a8a',22,-5,5,2);a(P.out,-2,-15,8,7);a('#6a7a8a',-1,-14,6,6);a(P.out,-30,-12+f,7,16);a('#6a7a8a',-29,-11+f,5,14);a(P.out,15,-6,2,2);a(P.out,-4,1,8,3)}
+  g.restore();
+  if(!spotted){const tw=Math.floor(tick*3)%3,sx=x0+move,sy=y-(id==='clown'?90:id==='octopus'?100:60);R(g,'#fff8c8',sx-3,sy-9-tw*3,6,18+tw*6);R(g,'#fff8c8',sx-9-tw*3,sy-3,18+tw*6,6);R(g,'#ffffff',sx-3,sy-3,6,6)}}// a twinkle, until you find it
+ function reefLayer(g,P,tick,front,py){const items=[],HP=HP0();
+  REEF_ROCKS.slice(0,4).forEach(([cx,cy],k)=>items.push({y:cy,d:()=>coralArt(g,P,k,cx,cy,tick)}));
+  items.push({y:846,d:()=>clamArt(g,P,830,846,tick)});
+  items.push({y:540,d:()=>{for(let k=0;k<14;k++){const t=tick*.6+k*.45,x=235+Math.round(Math.cos(t)*90+Math.sin(k)*20),y=460+Math.round(Math.sin(t*1.3)*36+Math.cos(k*2)*16),a=A(g,Math.round(x/3)*3,Math.round(y/3)*3),d=-Math.sin(t);a(P.out,0,0,5,3);a('#d8e8f0',1,1,3,1);a(P.out,d>0?5:-1,0,1,3)}}});// a school of little silver fish
+  items.push({y:600,d:()=>{for(const [k,c] of [[0,'#f0a03a'],[1,'#f0d24a'],[2,'#e87a9a'],[3,'#8fd0e8']]){const x=Math.round(((tick*(30+k*9)+k*260)%1160)-100),y=400+k*90+Math.round(Math.sin(tick+k)*8),a=A(g,Math.round(x/3)*3,Math.round(y/3)*3);a(P.out,0,0,9,5);a(c,1,1,7,3);a('#ffffff',6,1,1,1);a(P.out,-3,0,3,5);a(c,-2,1,2,3)}}});// bigger reef fish going about their day
+  const c=CRITTER[reefToday];if(c)items.push({y:c[1],d:()=>critterArt(g,P,reefToday,c[0],c[1],tick)});
+  const k=spot('kai');if(k?.sc===SEA){items.push({y:k.y,d:()=>drawWho(g,P,'kai',k,tick)},{y:k.y+1,d:()=>{for(let i=0;i<5;i++){const t=(tick*.8+i*.2)%1;RR(g,'#e8fbff',k.x+15+Math.round(Math.sin(t*9+i)*2)*3,k.y-120-Math.round(t*200),6,6)}}})}// Kai, and his bubbles
+  items.sort((p,q)=>p.y-q.y);for(const it of items)if(front?it.y>py:it.y<=py)it.d();
+  if(front){g.save();g.globalAlpha=.1;g.fillStyle='#1b6a9a';g.fillRect(-300,-300,RW+600,RH+600);g.restore();// a blue hush over everything, you included
+   const s2=A(g,375,288);s2(P.out,0,0,70,11);s2('#f6e08a',1,1,68,9);g.fillStyle=P.out;g.font='bold 17px sans-serif';g.textAlign='center';g.fillText('↑ BACK TO THE BOAT',480,311)}}
+ function topGround(g,P,tick){const R=RR;R(g,P.out,-300,-300,RW+600,RH+600);
+  R(g,'#3b3b44',60,0,RW-120,336);for(const wx of [93,372,651])seaWin(g,P,wx,24,72,92,false);for(const wx of [84,363,642,921])R(g,'#2a2830',wx-3,0,12,336);// tall windows all the way round
+  R(g,'#d8453f',60,300,RW-120,30);R(g,'#b8352f',60,324,RW-120,6);R(g,P.out,60,330,RW-120,6);// the red trim
+  R(g,'#4a4854',60,336,RW-120,RH-372);for(let y=342;y<RH-36;y+=18)R(g,'#3a3842',60,y,RW-120,3);for(let x=66;x<RW-60;x+=18)R(g,'#3a3842',x,336,3,RH-372);// an iron grating floor
+  R(g,'#2a2830',36,0,27,RH);R(g,'#2a2830',RW-63,0,27,RH);R(g,'#2a2830',36,RH-36,RW-72,36);
+  for(let r=-14;r<=14;r++){const w=Math.round(Math.sqrt(196-r*r)*11);R(g,r===-14||r===14?P.out:'#5a5660',480-w,552+r*3,2*w,3)}// the round brass-edged plinth the lamp stands on
+  R(g,P.out,414,RH-48,132,48);R(g,'#2a2830',420,RH-45,120,45);for(let k=0;k<4;k++)R(g,'#6a6670',426,RH-42+k*11,108,5);// the hatch down to the stairs
+  R(g,P.out,81,354,96,210);R(g,'#2f4a6a',87,360,84,204);seaWin(g,P,99,372,20,22,false);R(g,P.out,150,462,9,9);R(g,'#c89a3a',151,463,7,7);// the little door out to the gallery
+  return true}
+ function lensArt(g,P,tick,lit){const R=RR,N=26;R(g,P.out,417,516,126,60);R(g,'#c89a3a',420,519,120,54);R(g,'#f7dd8e',420,519,120,6);R(g,'#a87a2a',420,561,120,12);// the brass pedestal
+  for(let r=0;r<N;r++){const w=Math.round((Math.sin(Math.PI*(r+.5)/N)*.75+.25)*96/3)*3,y=180+r*13;R(g,P.out,480-w-3,y,2*w+6,13);R(g,r%2?'#cdeef6':'#e8fbff',480-w,y+1,2*w,11);R(g,'rgba(255,255,255,.7)',480-w,y+1,2*w,2);
+   if(lit){const hx=Math.round(480+Math.sin(tick*1.4+r*.05)*w*.8);R(g,'#fff4c8',hx-6,y+1,12,11)}}// rings and rings of glass, like a beehive made of ice
+  R(g,P.out,450,150,60,33);R(g,'#c89a3a',453,153,54,30);R(g,'#f7dd8e',453,153,54,6);R(g,P.out,477,138,6,15);// the brass cap
+  R(g,P.out,456,321,48,48);R(g,lit?'#fff4c8':'#f4e8c8',459,324,42,42);if(lit)R(g,'#ffffff',468,333,24,24)}// the lamp in the middle
+ function topLayer(g,P,tick,front,py){const items=[],lit=dark()||foggy()||fest()?.id==='whales';
+  items.push({y:560,d:()=>lensArt(g,P,tick,lit)});
+  items.push({y:620,d:()=>{const a=A(g,730,520);for(const [x,d] of [[10,-1],[18,0],[26,1]])for(let k=0;k<24;k++)a(P.out,x+Math.round(d*k*.4),12+k,1,1);a(P.out,6,2,30,10);a('#c89a3a',7,3,28,8);a('#f7dd8e',7,3,28,2);a(P.out,35,0,4,14);a('#3b3b44',36,1,2,12);a(P.out,2,4,4,6)}});// the big brass telescope, pointing out to sea
+  const m=spot('maud');if(m?.sc===TOP)items.push({y:m.y,d:()=>drawWho(g,P,'maud',m,tick)});
+  items.sort((p,q)=>p.y-q.y);for(const it of items)if(front?it.y>py:it.y<=py)it.d();
+  if(front){RR(g,'#3b3b44',432,858,96,21);g.fillStyle='#f4f1ea';g.font='12px sans-serif';g.textAlign='center';g.fillText('↓ STAIRS',480,873)}}
+ function drawGround(g,sc,tick){const HP=HP0();if(!HP?.ready)return false;return sc===SEA?reefGround(g,HP.P,tick):sc===TOP?topGround(g,HP.P,tick):sc===CITY?cityGround(g,HP.P,tick):sc===DIVE?diveGround(g,HP.P,tick):sc===CONE?coneGround(g,HP.P,tick):sc===LAMP?lampGround(g,HP.P,tick):innGround(g,HP.P,tick)}
+ function drawLayer(g,sc,tick,front,py){const HP=HP0();if(!HP?.ready)return;return sc===SEA?reefLayer(g,HP.P,tick,front,py):sc===TOP?topLayer(g,HP.P,tick,front,py):sc===CITY?cityLayer(g,HP.P,tick,front,py):sc===DIVE?diveLayer(g,HP.P,tick,front,py):sc===CONE?coneLayer(g,HP.P,tick,front,py):sc===LAMP?lampLayer(g,HP.P,tick,front,py):innLayer(g,HP.P,tick,front,py)}
  function lamps(sc){const n=night();
+  if(sc===SEA)return [{type:'glow',x:480,y:20,r:60,c:'220,250,255',a:.25}];
+  if(sc===TOP){const lit=dark()||foggy()||fest()?.id==='whales';return [{type:'glow',x:480,y:345,r:lit?70:24,c:'255,244,200',a:lit?.85:.25,core:lit}]}
   if(sc===DIVE)return [{type:'glow',x:190,y:170,r:18,c:'140,220,240',a:.3},{type:'glow',x:480,y:100,r:12,c:'255,230,180',a:n?.1:.25}];
   if(sc===CONE)return [{type:'glow',x:812,y:440,r:16,c:'255,180,210',a:.4,core:true},{type:'glow',x:480,y:120,r:14,c:'255,230,200',a:.2}];
   if(sc===LAMP)return [{type:'glow',x:136,y:420,r:12,c:'255,160,90',a:.45,core:true},{type:'glow',x:807,y:815,r:10,c:'255,220,150',a:.4,core:true},{type:'glow',x:480,y:20,r:20,c:'255,240,200',a:.25}];
   if(sc===INN)return [{type:'glow',x:300,y:60,r:14,c:'255,215,150',a:.3},{type:'glow',x:660,y:60,r:14,c:'255,215,150',a:.3},{type:'glow',x:300,y:380,r:10,c:'255,220,160',a:.3}];
   const out=LANTERNS.map(([x,y])=>({type:'glow',x:x+12,y:y-50,r:12,c:'255,215,150',a:n||foggy()?.5:.12,core:n}));
   out.push({type:'glow',x:240,y:390,r:20,c:'255,210,140',a:roomOpen(DIVE)?.3:.08},{type:'glow',x:645,y:390,r:22,c:'255,200,220',a:roomOpen(CONE)?.35:.08},{type:'glow',x:1040,y:400,r:24,c:'255,215,150',a:n||roomOpen(INN)?.38:.1},
-   {type:'glow',x:1452,y:-220,r:n||foggy()||fest()?.id==='whales'?40:10,c:'255,240,190',a:n||foggy()||fest()?.id==='whales'?.7:.15,core:true});
+   {type:'glow',x:1452,y:86,r:n||foggy()||fest()?.id==='whales'?56:10,c:'255,240,190',a:n||foggy()||fest()?.id==='whales'?.85:.15,core:true});
+  if(n)out.push({type:'glow',x:1452,y:205,r:10,c:'255,215,150',a:.45,core:true},{type:'glow',x:1452,y:301,r:10,c:'255,215,150',a:.45,core:true});
   if(fireNow())out.push({type:'glow',x:FIRE.x,y:FIRE.y-30,r:70,c:'255,150,70',a:.55,core:true});
   if(grew('lights')&&(n||dusk()))for(let i=0;i<LANTERNS.length-1;i++)for(let k=1;k<8;k++){const [x1,y1]=LANTERNS[i],[x2,y2]=LANTERNS[i+1],t=k/8;out.push({type:'glow',x:x1+12+(x2-x1)*t,y:y1-66+(y2-y1)*t+Math.sin(t*Math.PI)*28,r:4,c:'255,225,170',a:.45})}
   if(fest()?.id==='boats'&&minute()>=1000)for(let k=0;k<8;k++)out.push({type:'glow',x:420+k*120,y:tideY()+80+((k*53)%120),r:8,c:'255,210,140',a:.5});

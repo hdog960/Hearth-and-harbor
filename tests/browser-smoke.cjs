@@ -208,12 +208,21 @@ const fail=[];const check=(ok,msg)=>{console.log((ok?'  ✓ ':'  ✗ ')+msg);if(
  for(const [x,y] of [[210,900],[700,700],[1100,700],[900,860]]){await page.evaluate(([x,y])=>{HearthDebug.player.x=x;HearthDebug.player.y=y;HearthDebug.player.target=null},[x,y]);await settle(300)}
  const cc=[];
  const cList=['sp-dep','sp-album','sp-talk|maud','sp-talk|kai','sp-talk|lulu','sp-talk|oscar','sp-talk|pearl','sp-talk|remy','sp-talk|june','sp-co-snorkel','sp-co-ice','sp-co-scoop','sp-co-board','sp-co-castle','sp-co-fish','sp-co-swim','sp-co-uke','sp-co-lamp','sp-co-booth','sp-fly-home'];
+ // an ordinary day, not a festival: on festival days the shops close and their owners run stalls on the beach
+ await page.evaluate(()=>{const s=HearthDebug.state,d=s.day;s.day=d+((4-((d-1)%7))%7+7)%7});
  for(const m of [450,700,1290]){await page.evaluate(m=>{HearthDebug.state.minute=m},m);await settle(300);cc.push(await skyCrawl('Coralita at '+m,cList))}
  for(const [id,m,list] of [['dive',600,['sp-co-snorkel','sp-co-chart','sp-talk|kai']],['cone',800,['sp-co-ice','sp-co-scoop','sp-talk|lulu']],['lamp',700,['sp-co-lamp','sp-co-log','sp-talk|maud']],['inn',480,['sp-co-breakfast','sp-co-sign','sp-co-board','sp-talk|june']]]){
   const inside=await page.evaluate(async([id,m])=>{const D=HearthDebug,wait=ms=>new Promise(r=>setTimeout(r,ms));document.getElementById('closeModal')?.click();D.goScene('city-coralita');await wait(150);D.state.minute=m;D.handleAction('sp-co-room',id);await wait(300);return D.scene},[id,m]);
   await settle(400);const c=await skyCrawl('inside '+id,list);
   const out=await page.evaluate(async()=>{const D=HearthDebug,wait=ms=>new Promise(r=>setTimeout(r,ms));document.getElementById('closeModal')?.click();D.goScene('city-coralita');await wait(200);return D.scene});
   cc.push({label:id,inside,out,taps:c.taps,bad:c.bad})}
+ // v6.3.2: snorkelling goes down to the reef, and the lamp climb goes up to the lamp room
+ const deep=await page.evaluate(async()=>{const D=HearthDebug,wait=ms=>new Promise(r=>setTimeout(r,ms)),out={};document.getElementById('closeModal')?.click();
+  const co=D.state.skyport?.cor;if(co){co.snorkelDay=0;co.lampDay=0}
+  D.goScene('city-coralita');await wait(150);D.state.minute=600;D.handleAction('sp-co-room','dive');await wait(200);D.handleAction('sp-co-snorkel');await wait(400);out.reef=D.scene;
+  document.getElementById('closeModal')?.click();D.goScene('city-coralita');await wait(150);D.state.minute=700;D.handleAction('sp-co-room','lamp');await wait(200);D.handleAction('sp-co-lamp');await wait(400);out.top=D.scene;
+  document.getElementById('closeModal')?.click();D.goScene('city-coralita');await wait(200);out.back=D.scene;return out});
+ check(deep.reef==='city-coralita-reef'&&deep.top==='city-coralita-lamproom'&&deep.back==='city-coralita'&&errors.length===0&&sceneErrors.length===0,'snorkelling takes Poppy down to the reef, and the lamp climb up to the lamp room ('+JSON.stringify(deep)+')');
  const cwant={dive:'city-coralita-dive',cone:'city-coralita-cone',lamp:'city-coralita-lighthouse',inn:'city-coralita-inn'};
  check(cc.every(c=>!c.bad.length)&&cc.filter(c=>cwant[c.label]).every(c=>c.inside===cwant[c.label]&&c.out==='city-coralita')&&errors.length===0&&sceneErrors.length===0&&cc.reduce((n,c)=>n+c.taps,0)>=15,'Poppy can walk Coralita, the dive shop, the Conch & Cone, the lighthouse and the inn, and tap everything without an error ('+JSON.stringify(cc)+(errors.length||sceneErrors.length?' '+[...errors,...sceneErrors].slice(0,3).join(' | '):'')+')');
  const mv=await page.evaluate(async()=>{const D=HearthDebug,wait=ms=>new Promise(r=>setTimeout(r,ms));D.state.minute=600;D.handleAction('sp-invite-yes','marisol');await wait(60);D.handleAction('sp-go-home','');await wait(200);D.goScene('town');await wait(300);
